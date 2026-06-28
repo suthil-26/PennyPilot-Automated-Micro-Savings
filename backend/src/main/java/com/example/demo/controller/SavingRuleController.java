@@ -7,9 +7,9 @@ import java.util.List;
 @RequestMapping("/api/saving-rules")
 public class SavingRuleController {
     private final SavingRuleService service;
-    public SavingRuleController(SavingRuleService savingRulesRuleService saving){
-
-
-    }
+    public SavingRuleController(SavingRuleService savingRulesRuleService service){
+        this.service=service;
     
+}
+@PostMapping
 }
