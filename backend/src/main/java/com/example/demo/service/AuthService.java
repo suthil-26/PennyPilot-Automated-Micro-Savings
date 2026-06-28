@@ -1,20 +1,12 @@
 package com.example.demo.service;
 
-import java.util.List;
+import com.example.demo.dto.AuthDTO;
+import com.example.demo.dto.RegisterRequest;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
+public interface AuthService {
 
-import com.example.demo.model.User;
-import com.example.demo.repository.UserRepository;
+    String register(RegisterRequest request);
 
-@Service
-public class AuthService {
-@Autowired
-private UserRepository ur;
-     public List<User>getUsers()
-     {
-        return ur.();
-     }
- 
+    String login(AuthDTO request);
+
 }
