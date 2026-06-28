@@ -1,5 +1,8 @@
 package com.example.demo.repository;
 
-public interface BankAccountRepository {
+import com.example.demo.entity.BankAccount;
+import org.springframework.data.jpa.repository.JpaRepository;
 
+public interface BankAccountRepository
+        extends JpaRepository<BankAccount, Long> {
 }

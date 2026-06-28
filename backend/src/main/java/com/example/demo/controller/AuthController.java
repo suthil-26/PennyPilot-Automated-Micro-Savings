@@ -1,24 +1,25 @@
 package com.example.demo.controller;
 
-import java.util.List;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
-
-import com.example.demo.model.User;
+import com.example.demo.dto.AuthDTO;
+import com.example.demo.dto.RegisterRequest;
 import com.example.demo.service.AuthService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
+@RequestMapping("/api/auth")
 public class AuthController {
-@Autowired
-private AuthService as;
-@GetMapping("/get")
-public List<User> getUser(){
-    return as.getUser(@RequestBody User u){
-        return as.getUser(u);
+
+    @Autowired
+    private AuthService service;
+
+    @PostMapping("/register")
+    public String register(@RequestBody RegisterRequest request) {
+        return service.register(request);
     }
 
-}
+    @PostMapping("/login")
+    public String login(@RequestBody AuthDTO request) {
+        return service.login(request);
+    }
 }
