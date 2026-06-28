@@ -6,6 +6,10 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/saving-rules")
 public class SavingRuleController {
-    private final SavingRuleService
+    private final SavingRuleService service;
+    public SavingRuleController(SavingRuleService savingRulesRuleService saving){
+
+
+    }
     
 }
