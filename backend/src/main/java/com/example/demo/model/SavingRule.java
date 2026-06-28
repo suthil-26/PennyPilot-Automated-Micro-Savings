@@ -11,6 +11,8 @@ import jakarta.persistence.Table;
 @Table(name="tbl_saving_rule")
 public class SavingRule {
     @Id
-    @GeneratedValue(strategy=Generate)
+    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    private Long id;
+    
 
 }
