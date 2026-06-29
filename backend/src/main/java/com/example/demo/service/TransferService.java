@@ -1,6 +1,6 @@
 package com.example.demo.service;
 
-import com.example.demo.entity.Transfer;
+import com.example.demo.model.Transfer;
 import com.example.demo.repository.TransferRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
