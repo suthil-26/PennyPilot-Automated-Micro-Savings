@@ -1,0 +1,37 @@
+package com.example.demo.service;
+
+import com.example.demo.entity.Transfer;
+import com.example.demo.repository.TransferRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class TransferService {
+
+    @Autowired
+    private TransferRepository repository;
+
+    public List<Transfer> getAllTransfers() {
+        return repository.findAll();
+    }
+
+    public Optional<Transfer> getTransferById(Long id) {
+        return repository.findById(id);
+    }
+
+    public Transfer saveTransfer(Transfer transfer) {
+        return repository.save(transfer);
+    }
+
+    public Transfer updateTransfer(Long id, Transfer transfer) {
+        transfer.setId(id);
+        return repository.save(transfer);
+    }
+
+    public void deleteTransfer(Long id) {
+        repository.deleteById(id);
+    }
+}
