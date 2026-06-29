@@ -13,7 +13,7 @@ public class SimulationController {
     private SimulationService service;
 
     @PostMapping("/purchase")
-    public String simulatePurchase(@RequestBody SimulationDTO dto) {
+    public String simulatePurchase(@RequestBody SimulationController dto) {
         return service.simulatePurchase(dto);
     }
 }
