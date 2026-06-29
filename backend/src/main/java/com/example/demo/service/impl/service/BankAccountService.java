@@ -6,13 +6,13 @@ import java.util.List;
 
 public interface BankAccountService {
 
-    BankAccount save(BankAccount account);
+    BankAccountController save(BankAccountController account);
 
-    List<BankAccount> getAll();
+    List<BankAccountController> getAll();
 
-    BankAccount getById(Long id);
+    BankAccountController getById(Long id);
 
-    BankAccount update(Long id, BankAccount account);
+    BankAccountController update(Long id, BankAccountController account);
 
     void delete(Long id);
 
