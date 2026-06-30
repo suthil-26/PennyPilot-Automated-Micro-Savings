@@ -30,11 +30,19 @@ public class SavingRuleServiceImpl implements SavingRuleService {
         return savingRuleRepository.findById(id);
     }
 
-    @Override
-    public SavingRule update(Long id, SavingRule savingRule) {
-        savingRule.setId(id);
-        return savingRuleRepository.save(savingRule);
-    }
+   @Override
+public SavingRule update(Long id, SavingRule savingRule) {
+
+    SavingRule existing = savingRuleRepository.findById(id).orElseThrow();
+
+    existing.setRuleName(savingRule.getRuleName());
+    existing.setRuleType(savingRule.getRuleType());
+    existing.setMatchPercentage(savingRule.getMatchPercentage());
+    existing.setActive(savingRule.getActive());
+    existing.setUser(savingRule.getUser());
+
+    return savingRuleRepository.save(existing);
+}
 
     @Override
     public void delete(Long id) {
