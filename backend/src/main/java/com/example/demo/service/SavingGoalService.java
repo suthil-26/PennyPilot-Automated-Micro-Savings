@@ -26,9 +26,17 @@ public class SavingGoalService {
     }
 
     public SavingGoal updateSavingGoal(Long id, SavingGoal savingGoal) {
-        savingGoal.setId(id);
-        return repository.save(savingGoal);
-    }
+
+    SavingGoal existing = repository.findById(id).orElseThrow();
+
+    existing.setTitle(savingGoal.getTitle());
+    existing.setTargetAmount(savingGoal.getTargetAmount());
+    existing.setCurrentAmount(savingGoal.getCurrentAmount());
+    existing.setStatus(savingGoal.getStatus());
+    existing.setUser(savingGoal.getUser());
+
+    return repository.save(existing);
+}
 
     public void deleteSavingGoal(Long id) {
         repository.deleteById(id);
