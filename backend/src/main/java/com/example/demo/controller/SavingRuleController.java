@@ -30,16 +30,9 @@ public class SavingRuleController {
 
         savingRule.setRuleName(dto.getRuleName());
         savingRule.setRuleType(dto.getRuleType());
-        savingRule.setMatchPercentage(dto.getPercentage());
+        savingRule.setMatchPercentage(dto.getMatchPercentage());
         savingRule.setActive(dto.getActive());
-
-        if (savingRule.getRuleName() == null || savingRule.getRuleName().isBlank()) {
-            throw new IllegalArgumentException("Rule name cannot be empty");
-        }
-
-        if (savingRule.getRuleType() == null || savingRule.getRuleType().isBlank()) {
-            throw new IllegalArgumentException("Rule type cannot be empty");
-        }
+        savingRule.setUser(dto.getUser());
 
         SavingRule saved = service.save(savingRule);
 
@@ -53,6 +46,7 @@ public class SavingRuleController {
 
     @GetMapping("/{id}")
     public ResponseEntity<SavingRule> getById(@PathVariable Long id) {
+
         return service.getById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
@@ -68,7 +62,9 @@ public class SavingRuleController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
+
         service.delete(id);
+
         return ResponseEntity.noContent().build();
     }
 }

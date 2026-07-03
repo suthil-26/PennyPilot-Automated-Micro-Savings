@@ -6,11 +6,12 @@ public class SavingRuleDTO {
 
     private String ruleName;
     private String ruleType;
-    private Double percentage;
+    private Double matchPercentage;
     private Boolean active;
     private User user;
 
-    public SavingRuleDTO() {}
+    public SavingRuleDTO() {
+    }
 
     public String getRuleName() {
         return ruleName;
@@ -28,12 +29,12 @@ public class SavingRuleDTO {
         this.ruleType = ruleType;
     }
 
-    public Double getPercentage() {
-        return percentage;
+    public Double getMatchPercentage() {
+        return matchPercentage;
     }
 
-    public void setPercentage(Double percentage) {
-        this.percentage = percentage;
+    public void setMatchPercentage(Double matchPercentage) {
+        this.matchPercentage = matchPercentage;
     }
 
     public Boolean getActive() {
