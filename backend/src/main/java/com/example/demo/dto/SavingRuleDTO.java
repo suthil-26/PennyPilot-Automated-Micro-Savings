@@ -1,11 +1,14 @@
 package com.example.demo.dto;
 
+import com.example.demo.model.User;
+
 public class SavingRuleDTO {
 
     private String ruleName;
     private String ruleType;
     private Double percentage;
     private Boolean active;
+    private User user;
 
     public SavingRuleDTO() {}
 
@@ -39,5 +42,13 @@ public class SavingRuleDTO {
 
     public void setActive(Boolean active) {
         this.active = active;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
     }
 }
