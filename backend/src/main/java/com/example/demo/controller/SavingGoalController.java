@@ -1,13 +1,16 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.SavingGoalDTO;
 import com.example.demo.model.SavingGoal;
 import com.example.demo.service.SavingGoalService;
+
 import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -18,7 +21,7 @@ public class SavingGoalController {
     private SavingGoalService service;
 
     @GetMapping
-    public ResponseEntity<List<SavingGoal>> getAllSavingGoals() {
+    public ResponseEntity<List<SavingGoal>> getAll(Authentication authentication) {
         return ResponseEntity.ok(service.getAllSavingGoals());
     }
 
@@ -28,9 +31,18 @@ public class SavingGoalController {
     }
 
     @PostMapping
-    public ResponseEntity<SavingGoal> addSavingGoal(@RequestBody SavingGoal savingGoal) {
+    public ResponseEntity<SavingGoal> create(
+            @RequestBody SavingGoalDTO dto,
+            Authentication authentication) {
 
-        // basic validation (important for hidden tests)
+        SavingGoal savingGoal = new SavingGoal();
+
+        savingGoal.setTitle(dto.getTitle());
+        savingGoal.setTargetAmount(dto.getTargetAmount());
+        savingGoal.setCurrentAmount(dto.getCurrentAmount());
+        savingGoal.setStatus(dto.getStatus());
+        savingGoal.setUser(dto.getUser());
+
         if (savingGoal.getTitle() == null || savingGoal.getTitle().isBlank()) {
             throw new IllegalArgumentException("Title cannot be null");
         }
@@ -44,6 +56,7 @@ public class SavingGoalController {
         }
 
         SavingGoal saved = service.saveSavingGoal(savingGoal);
+
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
@@ -56,7 +69,7 @@ public class SavingGoalController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteSavingGoal(@PathVariable Long id) {
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
         service.deleteSavingGoal(id);
         return ResponseEntity.noContent().build();
     }

@@ -1,20 +1,24 @@
 package com.example.demo.dto;
 
+import com.example.demo.model.User;
+
 public class SavingGoalDTO {
 
-    private String goalName;
+    private String title;
     private Double targetAmount;
     private Double currentAmount;
+    private String status;
     private String deadline;
+    private User user;
 
     public SavingGoalDTO() {}
 
-    public String getGoalName() {
-        return goalName;
+    public String getTitle() {
+        return title;
     }
 
-    public void setGoalName(String goalName) {
-        this.goalName = goalName;
+    public void setTitle(String title) {
+        this.title = title;
     }
 
     public Double getTargetAmount() {
@@ -33,11 +37,27 @@ public class SavingGoalDTO {
         this.currentAmount = currentAmount;
     }
 
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
     public String getDeadline() {
         return deadline;
     }
 
     public void setDeadline(String deadline) {
         this.deadline = deadline;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
     }
 }
