@@ -1,4 +1,4 @@
-package com.example.demo.service;
+package com.example.demo.controller;
 
 import com.example.demo.dto.BankAccountDTO;
 import com.example.demo.model.BankAccount;
