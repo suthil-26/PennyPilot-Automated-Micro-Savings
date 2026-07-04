@@ -1,43 +1,28 @@
-package com.example.demo.controller;
+package com.example.demo.service;
 
 import com.example.demo.dto.BankAccountDTO;
 import com.example.demo.model.BankAccount;
-import com.example.demo.service.BankAccountService;
+import org.springframework.security.core.Authentication;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.*;
+public interface BankAccountController {
 
-@RestController
-@RequestMapping("/api/bankaccounts")
-public class BankAccountController {
+    // Methods expected by controller
+    BankAccount create(BankAccountDTO dto, Authentication authentication);
 
-    @Autowired
-    private BankAccountService bankAccountService;
+    List<BankAccount> getAll(Authentication authentication);
 
-    @PostMapping
-    public ResponseEntity<BankAccount> create(
-            @RequestBody BankAccountDTO dto,
-            Authentication authentication) {
+    void delete(Long id);
 
-        return ResponseEntity.ok(bankAccountService.create(dto, authentication));
-    }
+    // Existing methods
+    List<BankAccount> getAllBankAccounts();
 
-    @GetMapping
-    public ResponseEntity<List<BankAccount>> getAll(
-            Authentication authentication) {
+    BankAccount getBankAccountById(Long id);
 
-        return ResponseEntity.ok(bankAccountService.getAll(authentication));
-    }
+    BankAccount createBankAccount(BankAccount bankAccount);
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    BankAccount updateBankAccount(Long id, BankAccount bankAccount);
 
-        bankAccountService.delete(id);
-
-        return ResponseEntity.ok().build();
-    }
+    void deleteBankAccount(Long id);
 }
