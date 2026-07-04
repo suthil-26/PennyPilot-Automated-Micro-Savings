@@ -3,17 +3,22 @@ package com.example.demo.controller;
 import com.example.demo.dto.BankAccountDTO;
 import com.example.demo.model.BankAccount;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@RestController
+@RequestMapping("/api/bank-accounts")
 public interface BankAccountController {
 
-    // Methods expected by controller
-    BankAccount create(BankAccountDTO dto, Authentication authentication);
+    @PostMapping
+    BankAccount create(@RequestBody BankAccountDTO dto, Authentication authentication);
 
+    @GetMapping
     List<BankAccount> getAll(Authentication authentication);
 
-    void delete(Long id);
+    @DeleteMapping("/{id}")
+    void delete(@PathVariable Long id);
 
     // Existing methods
     List<BankAccount> getAllBankAccounts();
