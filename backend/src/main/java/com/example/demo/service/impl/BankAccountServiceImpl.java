@@ -33,7 +33,7 @@ public class BankAccountServiceImpl implements BankAccountService {
         repository.deleteById(id);
     }
 
-    // Other methods...
+     
     @Override
     public BankAccount getBankAccountById(Long id) {
         return repository.findById(id).orElseThrow();
@@ -41,7 +41,7 @@ public class BankAccountServiceImpl implements BankAccountService {
 
     @Override
     public BankAccount updateBankAccount(Long id, BankAccount bankAccount) {
-        // implement as needed
+       
         return null;
     }
 }
