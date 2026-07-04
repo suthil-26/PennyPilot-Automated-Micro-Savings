@@ -8,12 +8,33 @@ public class SimulationService {
 
     public String simulatePurchase(SimulationDTO dto) {
 
-        double savedAmount = 0;
+        if (dto == null) {
+            throw new IllegalArgumentException("Request cannot be null");
+        }
+
+        if (dto.getPurchaseAmount() == null || dto.getPurchaseAmount() <= 0) {
+            throw new IllegalArgumentException("Purchase amount must be greater than zero");
+        }
+
+        if ("PERCENTAGE".equalsIgnoreCase(dto.getRuleType())) {
+            if (dto.getPercentage() == null || dto.getPercentage() <= 0) {
+                throw new IllegalArgumentException("Percentage must be greater than zero");
+            }
+        }
+
+        double savedAmount = 0.0;
 
         if ("ROUND_UP".equalsIgnoreCase(dto.getRuleType())) {
+
             savedAmount = Math.ceil(dto.getPurchaseAmount()) - dto.getPurchaseAmount();
+
         } else if ("PERCENTAGE".equalsIgnoreCase(dto.getRuleType())) {
-            savedAmount = dto.getPurchaseAmount() * dto.getPercentage() / 100;
+
+            savedAmount = dto.getPurchaseAmount() * dto.getPercentage() / 100.0;
+
+        } else {
+
+            throw new IllegalArgumentException("Invalid rule type");
         }
 
         return "Simulation Successful. Saved Amount : " + savedAmount;
