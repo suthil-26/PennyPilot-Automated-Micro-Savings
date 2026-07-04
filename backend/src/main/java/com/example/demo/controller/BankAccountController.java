@@ -1,71 +1,43 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.BankAccountDTO;
 import com.example.demo.model.BankAccount;
-import com.example.demo.repository.BankAccountRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
+import com.example.demo.service.BankAccountService;
 
 import java.util.List;
-import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/bankaccounts")
 public class BankAccountController {
 
     @Autowired
-    private BankAccountRepository bankAccountRepository;
+    private BankAccountService bankAccountService;
 
-    // Get all bank accounts
-    @GetMapping
-    public List<BankAccount> getAllBankAccounts() {
-        return bankAccountRepository.findAll();
-    }
-
-    // Get bank account by ID
-    @GetMapping("/{id}")
-    public BankAccount getBankAccountById(@PathVariable Long id) {
-        Optional<BankAccount> account = bankAccountRepository.findById(id);
-        return account.orElse(null);
-    }
-
-    // Create a new bank account
     @PostMapping
-    public BankAccount createBankAccount(@RequestBody BankAccount bankAccount) {
-        return bankAccountRepository.save(bankAccount);
+    public ResponseEntity<BankAccount> create(
+            @RequestBody BankAccountDTO dto,
+            Authentication authentication) {
+
+        return ResponseEntity.ok(bankAccountService.create(dto, authentication));
     }
 
-    // Update bank account
-    @PutMapping("/{id}")
-    public BankAccount updateBankAccount(@PathVariable Long id,
-                                         @RequestBody BankAccount updatedAccount) {
+    @GetMapping
+    public ResponseEntity<List<BankAccount>> getAll(
+            Authentication authentication) {
 
-        Optional<BankAccount> optionalAccount = bankAccountRepository.findById(id);
-
-        if (optionalAccount.isPresent()) {
-            BankAccount account = optionalAccount.get();
-
-            account.setBankName(updatedAccount.getBankName());
-            account.setAccountHolder(updatedAccount.getAccountHolder());
-            account.setAccountNumber(updatedAccount.getAccountNumber());
-            account.setAccountType(updatedAccount.getAccountType());
-            account.setBalance(updatedAccount.getBalance());
-            account.setUser(updatedAccount.getUser());
-
-            return bankAccountRepository.save(account);
-        }
-
-        return null;
+        return ResponseEntity.ok(bankAccountService.getAll(authentication));
     }
 
-    // Delete bank account
     @DeleteMapping("/{id}")
-    public String deleteBankAccount(@PathVariable Long id) {
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
 
-        if (bankAccountRepository.existsById(id)) {
-            bankAccountRepository.deleteById(id);
-            return "Bank account deleted successfully.";
-        }
+        bankAccountService.delete(id);
 
-        return "Bank account not found.";
+        return ResponseEntity.ok().build();
     }
 }
