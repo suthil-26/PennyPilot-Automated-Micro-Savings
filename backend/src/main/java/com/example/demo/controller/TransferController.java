@@ -1,43 +1,35 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.TransferDTO;
 import com.example.demo.model.Transfer;
 import com.example.demo.service.TransferService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/transfers")
+@RequestMapping("/api/transfers")
 public class TransferController {
 
     @Autowired
-    private TransferService service;
-
-    @GetMapping
-    public List<Transfer> getAllTransfers() {
-        return service.getAllTransfers();
-    }
-
-    @GetMapping("/{id}")
-    public Optional<Transfer> getTransferById(@PathVariable Long id) {
-        return service.getTransferById(id);
-    }
+    private TransferService transferService;
 
     @PostMapping
-    public Transfer addTransfer(@RequestBody Transfer transfer) {
-        return service.saveTransfer(transfer);
+    public ResponseEntity<Transfer> create(@RequestBody TransferDTO dto) {
+        return ResponseEntity.ok(transferService.create(dto));
     }
 
-    @PutMapping("/{id}")
-    public Transfer updateTransfer(@PathVariable Long id,
-                                   @RequestBody Transfer transfer) {
-        return service.updateTransfer(id, transfer);
+    @GetMapping
+    public ResponseEntity<List<Transfer>> getAll() {
+        return ResponseEntity.ok(transferService.getAll());
     }
 
     @DeleteMapping("/{id}")
-    public void deleteTransfer(@PathVariable Long id) {
-        service.deleteTransfer(id);
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        transferService.delete(id);
+        return ResponseEntity.ok().build();
     }
 }

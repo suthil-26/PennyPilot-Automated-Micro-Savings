@@ -6,6 +6,7 @@ import com.example.demo.service.SavingRuleService;
 
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -15,10 +16,10 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/saving-rules")
 public class SavingRuleController {
 
-    private final SavingRuleService service;
+    @Autowired
+    private SavingRuleService savingRuleService;
 
-    public SavingRuleController(SavingRuleService service) {
-        this.service = service;
+    public SavingRuleController() {
     }
 
     @PostMapping
@@ -34,20 +35,20 @@ public class SavingRuleController {
         savingRule.setActive(dto.getActive());
         savingRule.setUser(dto.getUser());
 
-        SavingRule saved = service.save(savingRule);
+        SavingRule saved = savingRuleService.save(savingRule);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
     @GetMapping
     public ResponseEntity<List<SavingRule>> getAll(Authentication authentication) {
-        return ResponseEntity.ok(service.getAll());
+        return ResponseEntity.ok(savingRuleService.getAll());
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<SavingRule> getById(@PathVariable Long id) {
 
-        return service.getById(id)
+        return savingRuleService.getById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
@@ -57,13 +58,13 @@ public class SavingRuleController {
             @PathVariable Long id,
             @RequestBody SavingRule savingRule) {
 
-        return ResponseEntity.ok(service.update(id, savingRule));
+        return ResponseEntity.ok(savingRuleService.update(id, savingRule));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
 
-        service.delete(id);
+        savingRuleService.delete(id);
 
         return ResponseEntity.noContent().build();
     }
