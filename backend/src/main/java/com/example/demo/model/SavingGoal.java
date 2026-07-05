@@ -18,13 +18,14 @@ public class SavingGoal {
 
     private Double currentAmount = 0.0;
 
-    private String status = "ACTIVE"; // ACTIVE or COMPLETED
+    private String status = "ACTIVE";
 
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    public SavingGoal() {}
+    public SavingGoal() {
+    }
 
     public SavingGoal(String title, Double targetAmount, Double currentAmount,
                       String status, User user) {
@@ -35,26 +36,67 @@ public class SavingGoal {
         this.user = user;
     }
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public Long getId() {
+        return id;
+    }
 
-    public String getTitle() { return title; }
-    public void setTitle(String title) { this.title = title; }
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-    public Double getTargetAmount() { return targetAmount; }
-    public void setTargetAmount(Double targetAmount) { this.targetAmount = targetAmount; }
+    public String getTitle() {
+        return title;
+    }
 
-    public Double getCurrentAmount() { return currentAmount; }
-    public void setCurrentAmount(Double currentAmount) {
-        this.currentAmount = currentAmount;
-        if (this.currentAmount >= this.targetAmount) {
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public Double getTargetAmount() {
+        return targetAmount;
+    }
+
+    public void setTargetAmount(Double targetAmount) {
+        this.targetAmount = targetAmount;
+
+        if (this.currentAmount != null &&
+            this.targetAmount != null &&
+            this.currentAmount >= this.targetAmount) {
             this.status = "COMPLETED";
         }
     }
 
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
+    public Double getCurrentAmount() {
+        return currentAmount;
+    }
 
-    public User getUser() { return user; }
-    public void setUser(User user) { this.user = user; }
+    public void setCurrentAmount(Double currentAmount) {
+
+        if (currentAmount == null) {
+            this.currentAmount = 0.0;
+        } else {
+            this.currentAmount = currentAmount;
+        }
+
+        if (this.targetAmount != null &&
+            this.currentAmount >= this.targetAmount) {
+            this.status = "COMPLETED";
+        }
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    }
 }
