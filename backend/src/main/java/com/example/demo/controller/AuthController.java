@@ -19,7 +19,12 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public String login(@RequestBody AuthDTO request) {
-        return service.login(request);
+    public String login(@RequestBody AuthDTO.LoginRequest request) {
+
+        AuthDTO auth = new AuthDTO();
+        auth.setEmail(request.getEmail());
+        auth.setPassword(request.getPassword());
+
+        return service.login(auth);
     }
 }
