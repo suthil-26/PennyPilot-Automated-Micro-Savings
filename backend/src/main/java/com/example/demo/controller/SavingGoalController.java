@@ -3,14 +3,13 @@ package com.example.demo.controller;
 import com.example.demo.dto.SavingGoalDTO;
 import com.example.demo.model.SavingGoal;
 import com.example.demo.service.SavingGoalService;
-
-import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/saving-goals")
@@ -38,8 +37,20 @@ public class SavingGoalController {
 
         savingGoal.setTitle(dto.getTitle());
         savingGoal.setTargetAmount(dto.getTargetAmount());
-        savingGoal.setCurrentAmount(dto.getCurrentAmount());
-        savingGoal.setStatus(dto.getStatus());
+
+        // Prevent NullPointerException
+        if (dto.getCurrentAmount() == null) {
+            savingGoal.setCurrentAmount(0.0);
+        } else {
+            savingGoal.setCurrentAmount(dto.getCurrentAmount());
+        }
+
+        if (dto.getStatus() == null || dto.getStatus().isBlank()) {
+            savingGoal.setStatus("ACTIVE");
+        } else {
+            savingGoal.setStatus(dto.getStatus());
+        }
+
         savingGoal.setUser(dto.getUser());
 
         if (savingGoal.getTitle() == null || savingGoal.getTitle().trim().isEmpty()) {
@@ -67,11 +78,11 @@ public class SavingGoalController {
         return ResponseEntity.ok(savingGoalService.update(id, savingGoal));
     }
 
-  @DeleteMapping("/{id}")
-public ResponseEntity<String> delete(@PathVariable Long id) {
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> delete(@PathVariable Long id) {
 
-    savingGoalService.delete(id);
+        savingGoalService.delete(id);
 
-    return ResponseEntity.ok("Saving goal deleted successfully.");
-}
+        return ResponseEntity.ok("Saving goal deleted successfully.");
+    }
 }
