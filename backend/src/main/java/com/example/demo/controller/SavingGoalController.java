@@ -67,11 +67,11 @@ public class SavingGoalController {
         return ResponseEntity.ok(savingGoalService.update(id, savingGoal));
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<String> delete(@PathVariable Long id) {
+  @DeleteMapping("/{id}")
+public ResponseEntity<String> delete(@PathVariable Long id) {
 
-        savingGoalService.delete(id);
+    savingGoalService.delete(id);
 
-        return ResponseEntity.ok("Saving goal deleted successfully.");
-    }
+    return ResponseEntity.ok("Saving goal deleted successfully.");
+}
 }
