@@ -37,6 +37,6 @@ public class SimulationService {
             throw new IllegalArgumentException("Invalid rule type");
         }
 
-        return "Simulation Successful. Saved Amount : " + savedAmount;
+        return "Simulation successful. Saved Amount : " + savedAmount;
     }
 }
