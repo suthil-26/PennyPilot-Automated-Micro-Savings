@@ -18,16 +18,6 @@ public class SavingGoalController {
     @Autowired
     private SavingGoalService savingGoalService;
 
-    @GetMapping
-    public ResponseEntity<List<SavingGoal>> getAll(Authentication authentication) {
-        return ResponseEntity.ok(savingGoalService.getAll());
-    }
-
-    @GetMapping("/{id}")
-    public ResponseEntity<SavingGoal> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(savingGoalService.getById(id));
-    }
-
     @PostMapping
     public ResponseEntity<SavingGoal> create(
             @RequestBody SavingGoalDTO dto,
@@ -37,37 +27,22 @@ public class SavingGoalController {
 
         savingGoal.setTitle(dto.getTitle());
         savingGoal.setTargetAmount(dto.getTargetAmount());
-
-        // Prevent NullPointerException
-        if (dto.getCurrentAmount() == null) {
-            savingGoal.setCurrentAmount(0.0);
-        } else {
-            savingGoal.setCurrentAmount(dto.getCurrentAmount());
-        }
-
-        if (dto.getStatus() == null || dto.getStatus().isBlank()) {
-            savingGoal.setStatus("ACTIVE");
-        } else {
-            savingGoal.setStatus(dto.getStatus());
-        }
-
+        savingGoal.setCurrentAmount(dto.getCurrentAmount() == null ? 0.0 : dto.getCurrentAmount());
+        savingGoal.setStatus(dto.getStatus() == null ? "ACTIVE" : dto.getStatus());
         savingGoal.setUser(dto.getUser());
 
-        if (savingGoal.getTitle() == null || savingGoal.getTitle().trim().isEmpty()) {
-            throw new IllegalArgumentException("Title cannot be empty");
-        }
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(savingGoalService.create(savingGoal));
+    }
 
-        if (savingGoal.getTargetAmount() == null || savingGoal.getTargetAmount() <= 0) {
-            throw new IllegalArgumentException("Target amount must be greater than zero");
-        }
+    @GetMapping
+    public ResponseEntity<List<SavingGoal>> getAll(Authentication authentication) {
+        return ResponseEntity.ok(savingGoalService.getAll());
+    }
 
-        if (savingGoal.getUser() == null) {
-            throw new IllegalArgumentException("User cannot be null");
-        }
-
-        SavingGoal saved = savingGoalService.create(savingGoal);
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+    @GetMapping("/{id}")
+    public ResponseEntity<SavingGoal> getById(@PathVariable Long id) {
+        return ResponseEntity.ok(savingGoalService.getById(id));
     }
 
     @PutMapping("/{id}")
@@ -83,6 +58,6 @@ public class SavingGoalController {
 
         savingGoalService.delete(id);
 
-        return ResponseEntity.ok("Saving goal deleted successfully.");
+        return ResponseEntity.ok("Deleted Successfully");
     }
 }
