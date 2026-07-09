@@ -1,12 +1,9 @@
 package com.example.demo.controller;
 
-import com.example.demo.dto.BankAccountDTO;
 import com.example.demo.model.BankAccount;
 import com.example.demo.service.BankAccountService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -15,34 +12,23 @@ import java.util.List;
 @RequestMapping("/api/bank-accounts")
 public class BankAccountController {
 
-    @Autowired
-    private BankAccountService bankAccountService;
+    private final BankAccountService bankAccountService;
 
-    public BankAccountController() {
+    public BankAccountController(BankAccountService bankAccountService) {
+        this.bankAccountService = bankAccountService;
     }
 
     @GetMapping
-    public ResponseEntity<List<BankAccount>> getAll(Authentication authentication) {
-        return ResponseEntity.ok(bankAccountService.getAllBankAccounts());
+    public List<BankAccount> getAll() {
+        return bankAccountService.getAllBankAccounts();
     }
 
     @PostMapping
-    public ResponseEntity<BankAccount> create(
-            @RequestBody BankAccountDTO dto,
-            Authentication authentication) {
+    public ResponseEntity<BankAccount> create(@RequestBody BankAccount bankAccount) {
 
-        BankAccount account = new BankAccount();
+        BankAccount created = bankAccountService.createBankAccount(bankAccount);
 
-        account.setBankName(dto.getBankName());
-        account.setAccountHolder(dto.getAccountHolder());
-        account.setAccountNumber(dto.getAccountNumber());
-        account.setAccountType(dto.getAccountType());
-        account.setBalance(dto.getBalance());
-        account.setUser(dto.getUser());
-
-        BankAccount saved = bankAccountService.createBankAccount(account);
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     @DeleteMapping("/{id}")
