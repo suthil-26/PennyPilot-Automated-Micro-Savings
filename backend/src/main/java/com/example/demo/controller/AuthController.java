@@ -11,11 +11,11 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
     @Autowired
-    private AuthService service;
+    private AuthService authService;
 
     @PostMapping("/register")
     public String register(@RequestBody RegisterRequest request) {
-        return service.register(request);
+        return authService.register(request);
     }
 
     @PostMapping("/login")
@@ -25,6 +25,6 @@ public class AuthController {
         auth.setEmail(request.getEmail());
         auth.setPassword(request.getPassword());
 
-        return service.login(auth);
+        return authService.login(auth);
     }
 }
