@@ -58,6 +58,6 @@ public class SavingGoalController {
 
         savingGoalService.delete(id);
 
-        return ResponseEntity.ok("Deleted Successfully");
+        return ResponseEntity.ok("SavingGoal deleted successfully.");
     }
 }
