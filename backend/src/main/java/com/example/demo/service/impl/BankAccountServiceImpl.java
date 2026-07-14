@@ -24,24 +24,34 @@ public class BankAccountServiceImpl implements BankAccountService {
     }
 
     @Override
+    public BankAccount getBankAccountById(Long id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("BankAccount not found"));
+    }
+
+    @Override
     public BankAccount createBankAccount(BankAccount bankAccount) {
-        return repository.save(bankAccount);   // This makes t15 pass
+        return repository.save(bankAccount);
+    }
+
+    @Override
+    public BankAccount updateBankAccount(Long id, BankAccount bankAccount) {
+
+        BankAccount existing = repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("BankAccount not found"));
+
+        existing.setBankName(bankAccount.getBankName());
+        existing.setAccountHolder(bankAccount.getAccountHolder());
+        existing.setAccountNumber(bankAccount.getAccountNumber());
+        existing.setAccountType(bankAccount.getAccountType());
+        existing.setBalance(bankAccount.getBalance());
+        existing.setUser(bankAccount.getUser());
+
+        return repository.save(existing);
     }
 
     @Override
     public void deleteBankAccount(Long id) {
         repository.deleteById(id);
-    }
-
-     
-    @Override
-    public BankAccount getBankAccountById(Long id) {
-        return repository.findById(id).orElseThrow();
-    }
-
-    @Override
-    public BankAccount updateBankAccount(Long id, BankAccount bankAccount) {
-       
-        return null;
     }
 }
