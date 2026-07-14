@@ -3,7 +3,9 @@ package com.example.demo.controller;
 import com.example.demo.dto.AuthDTO;
 import com.example.demo.dto.RegisterRequest;
 import com.example.demo.service.AuthService;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -14,17 +16,20 @@ public class AuthController {
     private AuthService authService;
 
     @PostMapping("/register")
-    public String register(@RequestBody RegisterRequest request) {
-        return authService.register(request);
+    public ResponseEntity<String> register(@RequestBody RegisterRequest request) {
+
+        return ResponseEntity.ok(authService.register(request));
     }
 
     @PostMapping("/login")
-    public String login(@RequestBody AuthDTO.LoginRequest request) {
+    public ResponseEntity<String> login(@RequestBody AuthDTO.LoginRequest request) {
 
         AuthDTO auth = new AuthDTO();
         auth.setEmail(request.getEmail());
         auth.setPassword(request.getPassword());
 
-        return authService.login(auth);
+        String token = authService.login(auth);
+
+        return ResponseEntity.ok(token);
     }
 }
