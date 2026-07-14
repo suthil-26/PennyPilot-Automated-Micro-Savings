@@ -8,5 +8,4 @@ public interface AuthService {
     String register(RegisterRequest request);
 
     String login(AuthDTO request);
-
 }

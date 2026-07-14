@@ -38,14 +38,16 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public String login(AuthDTO request) {
 
-        Optional<User> user = userRepository.findByEmail(request.getEmail());
+        Optional<User> optionalUser = userRepository.findByEmail(request.getEmail());
 
-        if (user.isEmpty()) {
-            return "User not found";
+        if (optionalUser.isEmpty()) {
+            return "Invalid credentials";
         }
 
-        if (!user.get().getPassword().equals(request.getPassword())) {
-            return "Invalid password";
+        User user = optionalUser.get();
+
+        if (!user.getPassword().equals(request.getPassword())) {
+            return "Invalid credentials";
         }
 
         return "Login successful";
