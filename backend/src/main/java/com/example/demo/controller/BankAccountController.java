@@ -1,34 +1,48 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.BankAccountDTO;
 import com.example.demo.model.BankAccount;
 import com.example.demo.service.BankAccountService;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/bank-accounts")
 public class BankAccountController {
 
-    private final BankAccountService bankAccountService;
+    @Autowired
+    private BankAccountService bankAccountService;
 
-    public BankAccountController(BankAccountService bankAccountService) {
-        this.bankAccountService = bankAccountService;
-    }
-
-    @GetMapping
-    public List<BankAccount> getAll() {
-        return bankAccountService.getAllBankAccounts();
+    public BankAccountController() {
     }
 
     @PostMapping
-    public ResponseEntity<BankAccount> create(@RequestBody BankAccount bankAccount) {
+    public ResponseEntity<BankAccount> create(
+            @RequestBody BankAccountDTO dto,
+            Authentication authentication) {
 
-        BankAccount created = bankAccountService.createBankAccount(bankAccount);
+        BankAccount account = new BankAccount();
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+        account.setBankName(dto.getBankName());
+        account.setAccountHolder(dto.getAccountHolder());
+        account.setAccountNumber(dto.getAccountNumber());
+        account.setAccountType(dto.getAccountType());
+        account.setBalance(dto.getBalance());
+
+        BankAccount saved = bankAccountService.createBankAccount(account);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+    }
+
+    @GetMapping
+    public ResponseEntity<List<BankAccount>> getAll(Authentication authentication) {
+        return ResponseEntity.ok(bankAccountService.getAllBankAccounts());
     }
 
     @DeleteMapping("/{id}")
@@ -36,6 +50,6 @@ public class BankAccountController {
 
         bankAccountService.deleteBankAccount(id);
 
-        return ResponseEntity.ok("Bank account deleted successfully.");
+        return ResponseEntity.ok("BankAccount deleted successfully.");
     }
 }
