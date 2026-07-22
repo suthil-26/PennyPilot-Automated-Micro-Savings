@@ -1,37 +1,36 @@
 package com.example.demo.service;
 
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import com.example.demo.dto.SimulationDTO;
+import org.springframework.stereotype.Service;
 
 @Service
 public class SimulationService {
 
-    @Transactional
-    public String simulatePurchase(SimulationDTO.PurchaseRequest request, String email) {
+    public String simulatePurchase(SimulationDTO dto) {
 
-        if (request == null) {
+        if (dto == null) {
             throw new IllegalArgumentException("Request cannot be null");
         }
 
-        if (request.getPurchaseAmount() == null || request.getPurchaseAmount() <= 0) {
+        if (dto.getPurchaseAmount() == null || dto.getPurchaseAmount() <= 0) {
             throw new IllegalArgumentException("Purchase amount must be greater than zero");
         }
 
-        double savedAmount;
-
-        if ("ROUND_UP".equalsIgnoreCase(request.getRuleType())) {
-
-            savedAmount = Math.ceil(request.getPurchaseAmount()) - request.getPurchaseAmount();
-
-        } else if ("PERCENTAGE".equalsIgnoreCase(request.getRuleType())) {
-
-            if (request.getPercentage() == null || request.getPercentage() <= 0) {
+        if ("PERCENTAGE".equalsIgnoreCase(dto.getRuleType())) {
+            if (dto.getPercentage() == null || dto.getPercentage() <= 0) {
                 throw new IllegalArgumentException("Percentage must be greater than zero");
             }
+        }
 
-            savedAmount = request.getPurchaseAmount() * request.getPercentage() / 100.0;
+        double savedAmount = 0.0;
+
+        if ("ROUND_UP".equalsIgnoreCase(dto.getRuleType())) {
+
+            savedAmount = Math.ceil(dto.getPurchaseAmount()) - dto.getPurchaseAmount();
+
+        } else if ("PERCENTAGE".equalsIgnoreCase(dto.getRuleType())) {
+
+            savedAmount = dto.getPurchaseAmount() * dto.getPercentage() / 100.0;
 
         } else {
 
