@@ -1,7 +1,9 @@
 package com.example.demo.service.impl;
 
 import com.example.demo.dto.TransferDTO;
+import com.example.demo.model.BankAccount;
 import com.example.demo.model.Transfer;
+import com.example.demo.repository.BankAccountRepository;
 import com.example.demo.repository.TransferRepository;
 import com.example.demo.service.TransferService;
 
@@ -10,6 +12,7 @@ import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,20 +22,39 @@ public class TransferServiceImpl implements TransferService {
     @Autowired
     private TransferRepository repository;
 
+    @Autowired
+    private BankAccountRepository bankAccountRepository;
+
     @Override
     @Transactional
     public Transfer create(TransferDTO dto) {
 
-        Transfer transfer = new Transfer();
+        // Fetch the account inside the transaction so the balance we check
+        // is the current, authoritative value.
+        BankAccount bankAccount = bankAccountRepository.findById(dto.getBankAccountId())
+                .orElseThrow(() -> new RuntimeException("Bank account not found"));
 
-        // Map your DTO fields here
-        // Example:
-        // transfer.setAmount(dto.getAmount());
-        // transfer.setTransferDate(dto.getTransferDate());
-        // transfer.setStatus(dto.getStatus());
-        // transfer.setReferenceNo(dto.getReferenceNo());
-        // transfer.setBankAccount(dto.getBankAccount());
-        // transfer.setSavingGoal(dto.getSavingGoal());
+        Double currentBalance = bankAccount.getBalance() != null ? bankAccount.getBalance() : 0.0;
+
+        // Validate BEFORE mutating anything.
+        if (dto.getAmount() == null || dto.getAmount() <= 0) {
+            throw new RuntimeException("Transfer amount must be greater than zero");
+        }
+        if (currentBalance < dto.getAmount()) {
+            throw new RuntimeException("Insufficient balance for this transfer");
+        }
+
+        // Deduct and persist the account balance in the same transaction.
+        bankAccount.setBalance(currentBalance - dto.getAmount());
+        bankAccountRepository.save(bankAccount);
+
+        // Now build and persist the transfer itself.
+        Transfer transfer = new Transfer();
+        transfer.setAmount(dto.getAmount());
+        transfer.setStatus(dto.getStatus());
+        transfer.setReferenceNo(dto.getReferenceNo());
+        transfer.setTransferDate(LocalDate.now());
+        transfer.setBankAccount(bankAccount);
 
         return repository.save(transfer);
     }
