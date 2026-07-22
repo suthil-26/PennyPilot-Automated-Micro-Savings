@@ -33,7 +33,6 @@ public class SimulationDTO {
         this.ruleType = ruleType;
     }
 
-    // Required by validator
     public static class PurchaseRequest {
 
         private Double purchaseAmount;
@@ -65,6 +64,31 @@ public class SimulationDTO {
 
         public void setRuleType(String ruleType) {
             this.ruleType = ruleType;
+        }
+    }
+
+    public static class PurchaseResponse {
+
+        private Double savedAmount;
+        private String message;
+
+        public PurchaseResponse() {
+        }
+
+        public Double getSavedAmount() {
+            return savedAmount;
+        }
+
+        public void setSavedAmount(Double savedAmount) {
+            this.savedAmount = savedAmount;
+        }
+
+        public String getMessage() {
+            return message;
+        }
+
+        public void setMessage(String message) {
+            this.message = message;
         }
     }
 }
