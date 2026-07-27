@@ -7,8 +7,10 @@ public class BankAccountDTO {
     private String accountNumber;
     private String accountType;
     private Double balance;
+    private Long userId;
 
-    public BankAccountDTO() {}
+    public BankAccountDTO() {
+    }
 
     public String getBankName() {
         return bankName;
@@ -48,5 +50,13 @@ public class BankAccountDTO {
 
     public void setBalance(Double balance) {
         this.balance = balance;
+    }
+
+    public Long getUserId() {
+        return userId;
+    }
+
+    public void setUserId(Long userId) {
+        this.userId = userId;
     }
 }
