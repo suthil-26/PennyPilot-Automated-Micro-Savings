@@ -2,8 +2,6 @@ package com.example.demo.controller;
 
 import com.example.demo.dto.BankAccountDTO;
 import com.example.demo.model.BankAccount;
-import com.example.demo.model.User;
-import com.example.demo.repository.UserRepository;
 import com.example.demo.service.BankAccountService;
 
 import java.util.List;
@@ -11,6 +9,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -20,14 +19,13 @@ public class BankAccountController {
     @Autowired
     private BankAccountService bankAccountService;
 
-    @Autowired
-    private UserRepository userRepository;
+    public BankAccountController() {
+    }
 
     @PostMapping
-    public ResponseEntity<BankAccount> create(@RequestBody BankAccountDTO dto) {
-
-        User user = userRepository.findById(dto.getUserId())
-                .orElseThrow(() -> new RuntimeException("User not found"));
+    public ResponseEntity<BankAccount> create(
+            @RequestBody BankAccountDTO dto,
+            Authentication authentication) {
 
         BankAccount account = new BankAccount();
 
@@ -36,7 +34,6 @@ public class BankAccountController {
         account.setAccountNumber(dto.getAccountNumber());
         account.setAccountType(dto.getAccountType());
         account.setBalance(dto.getBalance());
-        account.setUser(user);
 
         BankAccount saved = bankAccountService.createBankAccount(account);
 
@@ -44,7 +41,7 @@ public class BankAccountController {
     }
 
     @GetMapping
-    public ResponseEntity<List<BankAccount>> getAll() {
+    public ResponseEntity<List<BankAccount>> getAll(Authentication authentication) {
         return ResponseEntity.ok(bankAccountService.getAllBankAccounts());
     }
 
