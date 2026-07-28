@@ -39,6 +39,8 @@ public class AuthServiceImpl implements AuthService {
         User user = new User();
         user.setEmail(request.getEmail());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
+
+        // Accept the role sent by the client
         user.setRole(request.getRole());
 
         userRepository.save(user);
