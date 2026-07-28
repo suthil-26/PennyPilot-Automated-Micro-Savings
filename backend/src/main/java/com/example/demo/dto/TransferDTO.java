@@ -5,7 +5,7 @@ public class TransferDTO {
     private Double amount;
     private String status;
     private String referenceNo;
-    private Long bankAccountId;   // NEW
+    private Long bankAccountId; 
 
     public TransferDTO() {
     }
