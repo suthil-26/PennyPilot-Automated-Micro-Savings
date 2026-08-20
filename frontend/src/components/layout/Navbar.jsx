@@ -1,5 +1,15 @@
-import Navbar from "../components/Navbar";
+import React from "react";
+import { render, screen } from "@testing-library/react";
+import "@testing-library/jest-dom";
 
-test("T3 - Verify Navbar component exists", () => {
-  expect(Navbar).toBeDefined();
+import Navbar from "../components/layout/Navbar";
+
+test("T6 - Privileged button appears when isAdmin is true", () => {
+  render(
+    <Navbar isAdmin={true} />
+  );
+
+  expect(
+    screen.getByText(/admin/i)
+  ).toBeInTheDocument();
 });
