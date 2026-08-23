@@ -1,4 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
+import AuthService from "../services/AuthService";
 
 const initialState = {
   user: null,
@@ -11,14 +12,16 @@ const authSlice = createSlice({
   initialState,
   reducers: {
     setCredentials: (state, action) => {
-      state.user = action.payload.user;
-      state.token = action.payload.token;
-      state.role = action.payload.role;
+      const { user, token, role } = action.payload;
+      state.user = user;
+      state.token = token;
+      state.role = role;
     },
     logout: (state) => {
       state.user = null;
       state.token = null;
       state.role = null;
+      AuthService.logout(); // clear localStorage too
     },
   },
 });
