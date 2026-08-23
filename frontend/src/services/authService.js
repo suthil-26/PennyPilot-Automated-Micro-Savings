@@ -1,4 +1,5 @@
 import axios from "axios";
+import authSlice from "./slices/authSlice";
 
 const API="http://localhost:8080";
 
