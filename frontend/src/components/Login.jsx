@@ -1,145 +1,55 @@
- import React, { useState } from "react";
+import React, { useState } from "react";
 import { useDispatch } from "react-redux";
-import { login } from "../store/slices/authSlice";
-import AuthService from "../services/authService";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
+import { loginSuccess } from "../store/slices/authSlice";
 
 function Login() {
-
-  const dispatch = useDispatch();
-
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
 
-  const [message, setMessage] = useState("");
-  const [type, setType] = useState("");
-
-  const handleLogin = async (e) => {
-
+  const handleSubmit = async (e) => {
     e.preventDefault();
-
     try {
-
-      const response = await AuthService.login({
+      const response = await axios.post("http://localhost:8080/api/auth/login", {
         email,
-        password
+        password,
       });
+      const { token, role } = response.data;
 
+      localStorage.setItem("token", token);
+      localStorage.setItem("role", role);
 
-      localStorage.setItem(
-        "token",
-        response.token
-      );
-
-
-      localStorage.setItem(
-        "role",
-        response.role
-      );
-
-
-      dispatch(
-        login(response)
-      );
-
-
-      setType("success");
-      setMessage("Login successful");
-
-
-      setTimeout(() => {
-        setMessage("");
-      }, 3000);
-
-
-    } catch(error) {
-
-
-      if(error.response && error.response.status === 401){
-
-        localStorage.removeItem("token");
-        localStorage.removeItem("role");
-
-      }
-
-
-      setType("warning");
-      setMessage("Login failed");
-
-
-      setTimeout(() => {
-        setMessage("");
-      }, 3000);
-
+      dispatch(loginSuccess({ email, role, token }));
+      navigate("/dashboard");
+    } catch (err) {
+      setError("Invalid email or password");
     }
-
   };
 
-
   return (
-
-    <div>
-
-      <h2>Login</h2>
-
-
-      {message && (
-
-        <div className={type}>
-
-          {message}
-
-        </div>
-
-      )}
-
-
-
-      <form onSubmit={handleLogin}>
-
-
-        <input
-
-          type="email"
-
-          placeholder="Enter email"
-
-          value={email}
-
-          onChange={(e)=>setEmail(e.target.value)}
-
-        />
-
-
-
-        <input
-
-          type="password"
-
-          placeholder="Enter password"
-
-          value={password}
-
-          onChange={(e)=>setPassword(e.target.value)}
-
-        />
-
-
-
-        <button type="submit">
-
-          Login
-
-        </button>
-
-
-      </form>
-
-
-    </div>
-
+    <form onSubmit={handleSubmit}>
+      <input
+        type="email"
+        placeholder="e.g. saver@pennypilot.com"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        required
+      />
+      <input
+        type="password"
+        placeholder="Enter password"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        required
+      />
+      {error && <div>{error}</div>}
+      <button type="submit">Login</button>
+    </form>
   );
-
 }
-
 
 export default Login;

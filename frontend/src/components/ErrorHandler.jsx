@@ -1,25 +1,8 @@
- import React from "react";
+import React from "react";
 
-function ErrorHandler({ alerts = [] }) {
-
-  return (
-
-    <div>
-
-      {alerts.map((alert, index) => (
-
-        <div key={index}>
-
-          {alert.message}
-
-        </div>
-
-      ))}
-
-    </div>
-
-  );
-
+function ErrorHandler({ error }) {
+  if (!error) return null;
+  return <div data-testid="error-handler">{error}</div>;
 }
 
 export default ErrorHandler;
