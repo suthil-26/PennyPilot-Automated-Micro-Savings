@@ -1,67 +1,32 @@
 import React, { useState } from "react";
+import axios from "axios";
 
 function SimulationTool() {
-
   const [amount, setAmount] = useState("");
-  const [message, setMessage] = useState("");
+  const [bankAccountId, setBankAccountId] = useState("");
+  const [savingGoalId, setSavingGoalId] = useState("");
+  const [resultText, setResultText] = useState("");
 
-
-  const triggerRule = () => {
-
-    if (Number(amount) > 0) {
-
-      setMessage("Automated Rule Triggered");
-
-    } else {
-
-      setMessage("Enter valid amount");
-
-    }
-
+  const handleSimulate = async () => {
+    const token = localStorage.getItem("token");
+    const response = await axios.post(
+      "http://localhost:8080/api/simulation/purchase",
+      { amount: parseFloat(amount), bankAccountId, savingGoalId },
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    const { savedAmount, ruleApplied } = response.data;
+    setResultText(`Simulation Result: Saved ${savedAmount} via rule ${ruleApplied}.`);
   };
 
-
   return (
-
     <div>
-
-      <h2>Smart Simulator</h2>
-
-
-      <input
-
-        placeholder="Enter amount"
-
-        value={amount}
-
-        onChange={(e) => setAmount(e.target.value)}
-
-      />
-
-
-      <button onClick={triggerRule}>
-
-        Trigger Rule
-
-      </button>
-
-
-      {message && (
-
-        <p>
-
-          {message}
-
-        </p>
-
-      )}
-
-
+      <input placeholder="Purchase Amount" value={amount} onChange={(e) => setAmount(e.target.value)} />
+      <input placeholder="Bank Account ID" value={bankAccountId} onChange={(e) => setBankAccountId(e.target.value)} />
+      <input placeholder="Saving Goal ID" value={savingGoalId} onChange={(e) => setSavingGoalId(e.target.value)} />
+      <button onClick={handleSimulate}>Simulate Purchase</button>
+      {resultText && <div data-testid="simulation-result">{resultText}</div>}
     </div>
-
   );
-
 }
-
 
 export default SimulationTool;
