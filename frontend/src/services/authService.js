@@ -1,18 +1,11 @@
-import axios from "axios";
-
-const API = "http://localhost:8080";
+import api from "./api";
 
 const AuthService = {
-  login: async (data) => {
-    const response = await axios.post(`${API}/auth/login`, data);
-    localStorage.setItem("token", response.data.token);
-    localStorage.setItem("role", response.data.role);
-    return response.data;
+  login: (email, password) => {
+    return api.post("/auth/login", { email, password });
   },
-
-  logout: () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("role");
+  register: (email, password, role) => {
+    return api.post("/auth/register", { email, password, role });
   },
 };
 
