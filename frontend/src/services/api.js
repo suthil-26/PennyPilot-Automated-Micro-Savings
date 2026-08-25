@@ -4,7 +4,6 @@ const api = axios.create({
   baseURL: "http://localhost:8080/api",
 });
 
-// Attach JWT token to every request
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");
   if (token) {
@@ -13,7 +12,6 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Global response handler: 401 clears auth from localStorage (T17)
 api.interceptors.response.use(
   (response) => response,
   (error) => {
