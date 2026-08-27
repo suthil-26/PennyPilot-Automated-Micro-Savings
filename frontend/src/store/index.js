@@ -1,6 +1,6 @@
 // src/store/index.js
 import { configureStore } from "@reduxjs/toolkit";
-import userReducer from "./userSlice"; // adjust path if different
+import userReducer from "./userSlice"; // adjust path if needed
 
 const store = configureStore({
   reducer: {
