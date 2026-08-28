@@ -1,12 +1,19 @@
 import api from "./api";
+import { loginSuccess, logout } from "../features/auth/authSlice";
 
-const AuthService = {
-  login: (email, password) => {
-    return api.post("/auth/login", { email, password });
+const authService = {
+  login: async (credentials, dispatch) => {
+    const res = await api.post("/auth/login", credentials);
+    const { token, role, ...userFields } = res.data;
+
+    // Save to Redux + localStorage
+    dispatch(loginSuccess({ token, role, ...userFields }));
+    return res;
   },
-  register: (email, password, role) => {
-    return api.post("/auth/register", { email, password, role });
+
+  logout: (dispatch) => {
+    dispatch(logout());
   },
 };
 
-export default AuthService;
+export default authService;

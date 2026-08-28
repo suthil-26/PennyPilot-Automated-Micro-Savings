@@ -5,16 +5,12 @@ const SavingGoalList = ({ isAdmin }) => {
   const [goals, setGoals] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  const loadGoals = () => {
+  useEffect(() => {
     setLoading(true);
     savingGoalService.getAll().then((res) => {
       setGoals(res?.data || []);
       setLoading(false);
     });
-  };
-
-  useEffect(() => {
-    loadGoals();
   }, []);
 
   if (loading) return <p>Loading goals...</p>;
@@ -23,7 +19,19 @@ const SavingGoalList = ({ isAdmin }) => {
     <div>
       <h2>Saving Goals</h2>
       {isAdmin && <button aria-label="Add SavingGoal">Add SavingGoal</button>}
-      <input placeholder="Search saving goals" data-testid="search-field" />
+
+      {/* Primary search field */}
+      <input
+        placeholder="Search saving goals"
+        data-testid="search-field"
+      />
+
+      {/* Domain-unique field */}
+      <input
+        placeholder="Enter saving goal title"
+        required
+      />
+
       {goals.length === 0 ? (
         <p>No goals found.</p>
       ) : (
