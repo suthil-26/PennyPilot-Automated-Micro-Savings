@@ -13,21 +13,11 @@ const Alert = ({ status, message, autoDismiss = 3000 }) => {
   if (!visible) return null;
 
   if (status === "success") {
-    return (
-      <div data-testid="alert-success" role="alert">
-        {message || "Operation successful"}
-      </div>
-    );
+    return <div data-testid="alert-success" role="alert">{message || "Operation successful"}</div>;
   }
-
   if (status === "warning") {
-    return (
-      <div data-testid="alert-warning" role="alert">
-        {message || "Something went wrong"}
-      </div>
-    );
+    return <div data-testid="alert-warning" role="alert">{message || "Something went wrong"}</div>;
   }
-
   return null;
 };
 
