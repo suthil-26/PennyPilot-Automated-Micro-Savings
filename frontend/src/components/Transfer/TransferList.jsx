@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import transferService from "../../services/transferService";
 
 const TransferList = () => {
-  const [transfers, setTransfers] = useState([]);   // ✅ initialize with empty array
+  const [transfers, setTransfers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -11,7 +11,7 @@ const TransferList = () => {
     transferService
       .getAll()
       .then((res) => {
-        setTransfers(res?.data || []);              // ✅ safe fallback
+        setTransfers(res?.data || []);
         setLoading(false);
       })
       .catch((err) => {

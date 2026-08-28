@@ -1,9 +1,9 @@
 import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
-  goals: [],        // list of saving goals
-  loading: false,   // track async operations
-  error: null,      // store error messages
+  goals: [],
+  loading: false,
+  error: null,
 };
 
 const savingGoalSlice = createSlice({
@@ -19,9 +19,7 @@ const savingGoalSlice = createSlice({
       state.goals.push(action.payload);
     },
     updateGoal: (state, action) => {
-      const index = state.goals.findIndex(
-        (goal) => goal.id === action.payload.id
-      );
+      const index = state.goals.findIndex((goal) => goal.id === action.payload.id);
       if (index !== -1) {
         state.goals[index] = action.payload;
       }
@@ -39,13 +37,7 @@ const savingGoalSlice = createSlice({
   },
 });
 
-export const {
-  setGoals,
-  addGoal,
-  updateGoal,
-  deleteGoal,
-  setLoading,
-  setError,
-} = savingGoalSlice.actions;
+export const { setGoals, addGoal, updateGoal, deleteGoal, setLoading, setError } =
+  savingGoalSlice.actions;
 
 export default savingGoalSlice.reducer;

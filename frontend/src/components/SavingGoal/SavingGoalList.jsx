@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 import savingGoalService from "../../services/savingGoalService";
 
-const SavingGoalList = () => {
-  const [goals, setGoals] = useState([]);   // ✅ initialize with empty array
+const SavingGoalList = ({ isAdmin }) => {
+  const [goals, setGoals] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -11,7 +11,7 @@ const SavingGoalList = () => {
     savingGoalService
       .getAll()
       .then((res) => {
-        setGoals(res?.data || []);          // ✅ safe fallback
+        setGoals(res?.data || []);
         setLoading(false);
       })
       .catch((err) => {
@@ -30,14 +30,13 @@ const SavingGoalList = () => {
   return (
     <div>
       <h2>Saving Goals</h2>
+      {isAdmin && <button aria-label="Add SavingGoal">Add SavingGoal</button>}
       {goals?.length === 0 ? (
         <p>No goals found.</p>
       ) : (
         <ul>
           {goals.map((goal) => (
-            <li key={goal.id}>
-              {goal.name} - {goal.amount}
-            </li>
+            <li key={goal.id}>{goal.name} - {goal.amount}</li>
           ))}
         </ul>
       )}
