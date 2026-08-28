@@ -4,20 +4,13 @@ import savingGoalService from "../../services/savingGoalService";
 const SavingGoalList = ({ isAdmin }) => {
   const [goals, setGoals] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
 
   const loadGoals = () => {
     setLoading(true);
-    savingGoalService
-      .getAll()
-      .then((res) => {
-        setGoals(res?.data || []);
-        setLoading(false);
-      })
-      .catch((err) => {
-        setError(err.message);
-        setLoading(false);
-      });
+    savingGoalService.getAll().then((res) => {
+      setGoals(res?.data || []);
+      setLoading(false);
+    });
   };
 
   useEffect(() => {
@@ -25,14 +18,13 @@ const SavingGoalList = ({ isAdmin }) => {
   }, []);
 
   if (loading) return <p>Loading goals...</p>;
-  if (error) return <p>Error: {error}</p>;
 
   return (
     <div>
       <h2>Saving Goals</h2>
       {isAdmin && <button aria-label="Add SavingGoal">Add SavingGoal</button>}
       <input placeholder="Search saving goals" data-testid="search-field" />
-      {goals?.length === 0 ? (
+      {goals.length === 0 ? (
         <p>No goals found.</p>
       ) : (
         <ul>
