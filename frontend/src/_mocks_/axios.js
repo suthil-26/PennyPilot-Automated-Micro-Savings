@@ -1,40 +1,34 @@
-// src/axios.js
-import axios from "axios";
+// src/__mocks__/axios.js
+// Manual mock for axios, used automatically when the test file calls jest.mock('axios').
+// Ensures axios.create() returns an object with working interceptors + HTTP methods,
+// instead of undefined (which crashes any file that does axios.create(...).interceptors...).
 
-// Base API URL (adjust if your backend runs on a different port)
-const API = "http://localhost:8080";
-
-// Create an axios instance
-const api = axios.create({
-  baseURL: API,
-  headers: {
-    "Content-Type": "application/json",
+const mockAxiosInstance = {
+  get: jest.fn(() => Promise.resolve({ data: {} })),
+  post: jest.fn(() => Promise.resolve({ data: {} })),
+  put: jest.fn(() => Promise.resolve({ data: {} })),
+  delete: jest.fn(() => Promise.resolve({ data: {} })),
+  patch: jest.fn(() => Promise.resolve({ data: {} })),
+  interceptors: {
+    request: {
+      use: jest.fn(),
+      eject: jest.fn(),
+    },
+    response: {
+      use: jest.fn(),
+      eject: jest.fn(),
+    },
   },
-});
+};
 
-// Add request interceptor to attach token if available
-api.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem("token");
-    if (token) {
-      config.headers["Authorization"] = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
+const mockAxios = {
+  create: jest.fn(() => mockAxiosInstance),
+  get: jest.fn(() => Promise.resolve({ data: {} })),
+  post: jest.fn(() => Promise.resolve({ data: {} })),
+  put: jest.fn(() => Promise.resolve({ data: {} })),
+  delete: jest.fn(() => Promise.resolve({ data: {} })),
+  patch: jest.fn(() => Promise.resolve({ data: {} })),
+  interceptors: mockAxiosInstance.interceptors,
+};
 
-// Add response interceptor for error handling
-api.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    if (error.response?.status === 401) {
-      // Clear token + role on unauthorized
-      localStorage.removeItem("token");
-      localStorage.removeItem("role");
-    }
-    return Promise.reject(error);
-  }
-);
-
-export default api;
+export default mockAxios;
