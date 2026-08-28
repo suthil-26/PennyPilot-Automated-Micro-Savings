@@ -1,36 +1,48 @@
 import React, { useEffect, useState } from "react";
 import transferService from "../../services/transferService";
 
-function TransferList({ role }) {
-  const [transfers, setTransfers] = useState([]);
+const TransferList = () => {
+  const [transfers, setTransfers] = useState([]);   // ✅ initialize with empty array
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
 
   const loadTransfers = () => {
-    transferService.getAll().then((res) => setTransfers(res.data));
+    setLoading(true);
+    transferService
+      .getAll()
+      .then((res) => {
+        setTransfers(res?.data || []);              // ✅ safe fallback
+        setLoading(false);
+      })
+      .catch((err) => {
+        setError(err.message);
+        setLoading(false);
+      });
   };
 
   useEffect(() => {
     loadTransfers();
   }, []);
 
-  const handleDelete = async (id) => {
-    await transferService.remove(id);
-    loadTransfers();
-  };
+  if (loading) return <p>Loading transfers...</p>;
+  if (error) return <p>Error: {error}</p>;
 
   return (
     <div>
-      {role === "ADMIN" && <button>Add Transfer</button>}
-      {transfers.map((t) => (
-        <div key={t.id} data-testid={`transfer-${t.id}`}>
-          <span>{t.amount}</span>
-          <span>{t.referenceNo}</span>
-          {role === "ADMIN" && (
-            <button onClick={() => handleDelete(t.id)}>Delete</button>
-          )}
-        </div>
-      ))}
+      <h2>Transfers</h2>
+      {transfers?.length === 0 ? (
+        <p>No transfers found.</p>
+      ) : (
+        <ul>
+          {transfers.map((transfer) => (
+            <li key={transfer.id}>
+              {transfer.sourceAccount} → {transfer.targetAccount} : {transfer.amount}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
-}
+};
 
 export default TransferList;
