@@ -1,6 +1,7 @@
-import React, { useRef } from "react";
+import React, { useState, useRef } from "react";
 
 const SavingGoalForm = () => {
+  const [title, setTitle] = useState("");
   const titleRef = useRef(null);
 
   const handleEdit = () => {
@@ -10,8 +11,15 @@ const SavingGoalForm = () => {
   };
 
   return (
-    <form>
-      <input ref={titleRef} placeholder="SavingGoal Title" required />
+    <form onSubmit={(e) => e.preventDefault()}>
+      <input
+        ref={titleRef}
+        placeholder="SavingGoal Title"
+        required
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+      />
+      <div data-testid="title-preview">{title}</div>
       <input placeholder="Enter Target Amount" />
       <input placeholder="Enter Current Amount" />
       <button type="button" onClick={handleEdit}>Edit</button>
