@@ -1,49 +1,52 @@
 import React, { useEffect, useState } from "react";
 import savingRuleService from "../../services/savingRuleService";
 
-function SavingRuleList() {
-  const [rules, setRules] = useState([]);
-  const [filterType, setFilterType] = useState("");
+const SavingRuleList = ({ filterType }) => {
+  const [rules, setRules] = useState([]);   
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
 
   const loadRules = () => {
-    savingRuleService.getAll().then((res) => setRules(res.data));
+    setLoading(true);
+    savingRuleService
+      .getAll()
+      .then((res) => {
+        setRules(res?.data || []);       
+        setLoading(false);
+      })
+      .catch((err) => {
+        setError(err.message);
+        setLoading(false);
+      });
   };
 
   useEffect(() => {
     loadRules();
-  }, []);
-
-  const handleFilterChange = (e) => {
-    setFilterType(e.target.value);
-    savingRuleService.getAll();
-  };
-
-  const handleDelete = async (id) => {
-    await savingRuleService.remove(id);
-    loadRules();
-  };
+  }, [filterType]); 
 
   const displayedRules = filterType
-    ? rules.filter((r) => r.ruleType === filterType)
+    ? rules?.filter((r) => r.ruleType === filterType)
     : rules;
+
+  if (loading) return <p>Loading rules...</p>;
+  if (error) return <p>Error: {error}</p>;
 
   return (
     <div>
-      <select data-testid="filter-dropdown" value={filterType} onChange={handleFilterChange}>
-        <option value="">All</option>
-        <option value="ROUND_UP">ROUND_UP</option>
-        <option value="PERCENTAGE">PERCENTAGE</option>
-      </select>
-
-      {displayedRules.map((rule) => (
-        <div key={rule.id} data-testid={`rule-${rule.id}`}>
-          <span>{rule.ruleName}</span>
-          <span>{rule.ruleType}</span>
-          <button onClick={() => handleDelete(rule.id)}>Delete</button>
-        </div>
-      ))}
+      <h2>Saving Rules</h2>
+      {displayedRules?.length === 0 ? (
+        <p>No rules found.</p>
+      ) : (
+        <ul>
+          {displayedRules.map((rule) => (
+            <li key={rule.id}>
+              {rule.name} - {rule.description}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
-}
+};
 
 export default SavingRuleList;

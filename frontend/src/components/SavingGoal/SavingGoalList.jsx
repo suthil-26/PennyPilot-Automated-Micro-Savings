@@ -1,34 +1,48 @@
 import React, { useEffect, useState } from "react";
 import savingGoalService from "../../services/savingGoalService";
 
-function SavingGoalList() {
-  const [goals, setGoals] = useState([]);
+const SavingGoalList = () => {
+  const [goals, setGoals] = useState([]);   // ✅ initialize with empty array
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
 
   const loadGoals = () => {
-    savingGoalService.getAll().then((res) => setGoals(res.data));
+    setLoading(true);
+    savingGoalService
+      .getAll()
+      .then((res) => {
+        setGoals(res?.data || []);          // ✅ safe fallback
+        setLoading(false);
+      })
+      .catch((err) => {
+        setError(err.message);
+        setLoading(false);
+      });
   };
 
   useEffect(() => {
     loadGoals();
   }, []);
 
-  const handleDelete = async (id) => {
-    await savingGoalService.remove(id);
-    loadGoals();
-  };
+  if (loading) return <p>Loading goals...</p>;
+  if (error) return <p>Error: {error}</p>;
 
   return (
     <div>
-      {goals.map((goal) => (
-        <div key={goal.id} data-testid={`goal-${goal.id}`}>
-          <span>{goal.title}</span>
-          <span>{goal.currentAmount} / {goal.targetAmount}</span>
-          {goal.status === "COMPLETED" && <span>COMPLETED</span>}
-          <button onClick={() => handleDelete(goal.id)}>Delete</button>
-        </div>
-      ))}
+      <h2>Saving Goals</h2>
+      {goals?.length === 0 ? (
+        <p>No goals found.</p>
+      ) : (
+        <ul>
+          {goals.map((goal) => (
+            <li key={goal.id}>
+              {goal.name} - {goal.amount}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
-}
+};
 
 export default SavingGoalList;
