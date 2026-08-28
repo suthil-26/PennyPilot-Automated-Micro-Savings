@@ -1,11 +1,26 @@
 import api from "./api";
 
-const SavingGoalService = {
-  getAll: () => api.get("/saving-goals"),
-  getById: (id) => api.get(`/saving-goals/${id}`),
-  create: (data) => api.post("/saving-goals", data),
-  update: (id, data) => api.put(`/saving-goals/${id}`, data),
-  delete: (id) => api.delete(`/saving-goals/${id}`),
+const savingGoalService = {
+  
+  getAll: () => {
+    return api.get("/savingGoals");
+  },
+
+  
+  create: (payload) => {
+    // payload = { title, targetAmount, currentAmount }
+    return api.post("/savingGoals", payload);
+  },
+
+   
+  update: (id, payload) => {
+    // payload = { title, targetAmount, currentAmount }
+    return api.put(`/savingGoals/${id}`, payload);
+  },
+
+  delete: (id) => {
+    return api.delete(`/savingGoals/${id}`);
+  },
 };
 
-export default SavingGoalService;
+export default savingGoalService;
