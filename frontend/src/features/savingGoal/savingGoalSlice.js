@@ -32,4 +32,20 @@ const savingGoalSlice = createSlice({
     setLoading: (state) => {
       state.loading = true;
     },
-    setError: (state
+    setError: (state, action) => {
+      state.error = action.payload;
+      state.loading = false;
+    },
+  },
+});
+
+export const {
+  setGoals,
+  addGoal,
+  updateGoal,
+  deleteGoal,
+  setLoading,
+  setError,
+} = savingGoalSlice.actions;
+
+export default savingGoalSlice.reducer;
