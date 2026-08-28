@@ -1,4 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
   user: null,
@@ -6,20 +6,16 @@ const initialState = {
 };
 
 const authSlice = createSlice({
-  name: 'auth',
+  name: "auth",
   initialState,
   reducers: {
     loginSuccess: (state, action) => {
       state.user = action.payload;
       state.isAuthenticated = true;
-      if (action.payload?.token) localStorage.setItem('token', action.payload.token);
-      if (action.payload?.role) localStorage.setItem('role', action.payload.role);
     },
     logout: (state) => {
       state.user = null;
       state.isAuthenticated = false;
-      localStorage.removeItem('token');
-      localStorage.removeItem('role');
     },
   },
 });
