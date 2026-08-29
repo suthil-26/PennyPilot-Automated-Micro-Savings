@@ -1,4 +1,3 @@
-// src/components/layout/Navbar.jsx
 import React from "react";
 
 const Navbar = () => (

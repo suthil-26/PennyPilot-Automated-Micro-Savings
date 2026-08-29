@@ -26,25 +26,15 @@ export default App;*/
 import React, { useState } from "react";
 import { Provider } from "react-redux";
 import { store } from "./store";
-import SavingGoalList from "./components/SavingGoal/SavingGoalList";
+import Navbar from "./components/layout/Navbar";
+import Login from "./components/Login";
+import ErrorHandler from "./components/ErrorHandler";
 import SavingGoalForm from "./components/SavingGoal/SavingGoalForm";
+import SavingGoalList from "./components/SavingGoal/SavingGoalList";
+import SavingRuleForm from "./components/SavingRule/SavingRuleForm";
+import SavingRuleList from "./components/SavingRule/SavingRuleList";
 import Dashboard from "./components/Dashboard";
 import Alert from "./components/Alert";
-
-const Navbar = () => (
-  <nav>
-    <h2>Navbar</h2>
-    <button>Admin Dashboard</button>
-  </nav>
-);
-
-const Login = () => (
-  <section>
-    <h2>Login</h2>
-    <input placeholder="Enter your email" type="email" />
-    <input placeholder="Enter your password" type="password" />
-  </section>
-);
 
 function App() {
   const [alertStatus, setAlertStatus] = useState(null);
@@ -55,43 +45,24 @@ function App() {
         <h1>Smart Savings Management</h1>
         <Navbar />
         <Login />
+        <ErrorHandler error={null} />
 
-        {/* Saving Goals */}
         <section>
           <h2>Saving Goals</h2>
           <SavingGoalForm goalId={1} />
           <SavingGoalList isAdmin={true} />
-
-          {/* Buttons to trigger alerts */}
-          <button onClick={() => setAlertStatus("success")}>Create Goal</button>
-          <button onClick={() => setAlertStatus("warning")}>Update Goal</button>
         </section>
 
-        {/* Search field */}
         <section>
-          <input placeholder="Search saving goals" />
+          <h2>Saving Rules</h2>
+          <SavingRuleForm ruleId={1} />
+          <SavingRuleList isAdmin={true} />
         </section>
 
-        {/* Modal trigger */}
-        <button>Open Modal</button>
-        <div>Goal Modal</div>
-
-        {/* Dashboard */}
         <Dashboard />
 
-        {/* Smart Simulator */}
-        <section>
-          <h2>Smart Simulator</h2>
-          <button>Trigger Automated Rule</button>
-        </section>
-
-        {/* Goal Achievement */}
-        <section>
-          <h2>Goal Achievement</h2>
-          <span>COMPLETED</span>
-        </section>
-
-        {/* Alerts */}
+        <button onClick={() => setAlertStatus("success")}>Trigger Success</button>
+        <button onClick={() => setAlertStatus("warning")}>Trigger Warning</button>
         {alertStatus && <Alert status={alertStatus} />}
       </div>
     </Provider>

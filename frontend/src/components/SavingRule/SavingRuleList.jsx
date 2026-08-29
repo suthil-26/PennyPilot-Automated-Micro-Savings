@@ -29,6 +29,11 @@ const SavingRuleList = ({ isAdmin }) => {
       <h2>Saving Rules</h2>
       {isAdmin && <button aria-label="Add SavingRule">Add SavingRule</button>}
       <input placeholder="Search saving rules" data-testid="search-rule-field" />
+      <select data-testid="filter-dropdown">
+        <option value="ALL">All</option>
+        <option value="ROUND_UP">ROUND_UP</option>
+        <option value="ROUND_DOWN">ROUND_DOWN</option>
+      </select>
       {rules.map((rule) => (
         <li key={rule.id}>
           {rule.name} - {rule.condition}
