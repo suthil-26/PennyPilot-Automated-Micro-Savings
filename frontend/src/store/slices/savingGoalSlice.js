@@ -1,18 +1,28 @@
 import { createSlice } from "@reduxjs/toolkit";
 
+const initialState = {
+  goals: [],
+  loading: false,
+  error: null
+};
+
 const savingGoalSlice = createSlice({
   name: "savingGoal",
-  initialState: { goals: [] },
+  initialState,
   reducers: {
-    addGoal: (state, action) => {
-      state.goals.push(action.payload);
+    setGoals: (state, action) => {
+      state.goals = action.payload || [];
     },
-    updateGoal: (state, action) => {
-      const idx = state.goals.findIndex(g => g.id === action.payload.id);
-      if (idx !== -1) state.goals[idx] = action.payload;
-    },
-  },
+
+    clearGoalError: (state) => {
+      state.error = null;
+    }
+  }
 });
 
-export const { addGoal, updateGoal } = savingGoalSlice.actions;
+export const {
+  setGoals,
+  clearGoalError
+} = savingGoalSlice.actions;
+
 export default savingGoalSlice.reducer;
