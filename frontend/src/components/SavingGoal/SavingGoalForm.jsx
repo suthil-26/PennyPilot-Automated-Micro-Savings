@@ -4,16 +4,36 @@ import React, {
   useState
 } from "react";
 
+import {
+  useSelector
+} from "react-redux";
+
 import savingGoalService from "../../services/savingGoalService";
+
 import {
   triggerNotification
 } from "../NotificationStack";
 
 function SavingGoalForm({
   goal,
+  editId,
   onSaved,
   onCancel
 }) {
+  const goals =
+    useSelector(
+      (state) =>
+        state.savingGoal?.goals || []
+    );
+
+  const selectedGoal =
+    editId !== undefined
+      ? goals.find(
+          (item) =>
+            item.id === editId
+        )
+      : goal;
+
   const [title, setTitle] =
     useState("");
 
@@ -32,22 +52,33 @@ function SavingGoalForm({
   const titleRef =
     useRef(null);
 
-  const modalRef =
+  const formRef =
     useRef(null);
 
-  const editing = Boolean(goal?.id);
+  const editing =
+    Boolean(
+      editId !== undefined
+        ? editId
+        : goal?.id
+    );
 
   useEffect(() => {
-    if (goal) {
-      setTitle(goal.title || "");
+    if (selectedGoal) {
+      setTitle(
+        selectedGoal.title || ""
+      );
+
       setTargetAmount(
-        goal.targetAmount ?? ""
+        selectedGoal.targetAmount ?? ""
       );
+
       setCurrentAmount(
-        goal.currentAmount ?? ""
+        selectedGoal.currentAmount ?? ""
       );
+
       setStatus(
-        goal.status || "ACTIVE"
+        selectedGoal.status ||
+        "ACTIVE"
       );
     } else {
       setTitle("");
@@ -55,13 +86,13 @@ function SavingGoalForm({
       setCurrentAmount("");
       setStatus("ACTIVE");
     }
-  }, [goal]);
+  }, [selectedGoal]);
 
   useEffect(() => {
     if (editing) {
       titleRef.current?.focus();
 
-      modalRef.current?.scrollIntoView?.({
+      formRef.current?.scrollIntoView?.({
         behavior: "smooth",
         block: "center"
       });
@@ -70,6 +101,7 @@ function SavingGoalForm({
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+
     setError("");
 
     if (!title.trim()) {
@@ -86,9 +118,15 @@ function SavingGoalForm({
       return;
     }
 
+    const target =
+      parseFloat(targetAmount);
+
+    const current =
+      parseFloat(currentAmount) || 0;
+
     if (
-      !targetAmount ||
-      Number(targetAmount) <= 0
+      Number.isNaN(target) ||
+      target <= 0
     ) {
       const message =
         "Target amount must be greater than zero";
@@ -105,18 +143,23 @@ function SavingGoalForm({
 
     const data = {
       title: title.trim(),
-      targetAmount: Number(
-        targetAmount
-      ),
-      currentAmount:
-        Number(currentAmount) || 0,
-      status
+      targetAmount: target,
+      currentAmount: current,
+      status:
+        current >= target
+          ? "COMPLETED"
+          : status
     };
 
     try {
       if (editing) {
+        const id =
+          editId !== undefined
+            ? editId
+            : goal.id;
+
         await savingGoalService.update(
-          goal.id,
+          id,
           data
         );
 
@@ -152,7 +195,7 @@ function SavingGoalForm({
 
   return (
     <section
-      ref={modalRef}
+      ref={formRef}
       data-testid="saving-goal-modal"
     >
       <h2>
@@ -170,13 +213,20 @@ function SavingGoalForm({
           ref={titleRef}
           id="goal-title"
           type="text"
-          placeholder="Enter saving goal title"
+          placeholder="SavingGoal Title"
           value={title}
+          autoFocus={editing}
           onChange={(event) =>
-            setTitle(event.target.value)
+            setTitle(
+              event.target.value
+            )
           }
           required
         />
+
+        <div data-testid="title-preview">
+          {title}
+        </div>
 
         <label htmlFor="target-amount">
           Target Amount
@@ -185,7 +235,7 @@ function SavingGoalForm({
         <input
           id="target-amount"
           type="number"
-          placeholder="Enter target amount"
+          placeholder="Enter Target Amount"
           value={targetAmount}
           onChange={(event) =>
             setTargetAmount(
@@ -202,7 +252,7 @@ function SavingGoalForm({
         <input
           id="current-amount"
           type="number"
-          placeholder="Enter current amount"
+          placeholder="Enter Current Amount"
           value={currentAmount}
           onChange={(event) =>
             setCurrentAmount(
@@ -219,7 +269,9 @@ function SavingGoalForm({
           id="goal-status"
           value={status}
           onChange={(event) =>
-            setStatus(event.target.value)
+            setStatus(
+              event.target.value
+            )
           }
         >
           <option value="ACTIVE">
@@ -238,9 +290,7 @@ function SavingGoalForm({
         )}
 
         <button type="submit">
-          {editing
-            ? "Update Saving Goal"
-            : "Save Saving Goal"}
+          Save SavingGoal
         </button>
 
         {onCancel && (

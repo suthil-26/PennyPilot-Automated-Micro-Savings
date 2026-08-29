@@ -3,6 +3,7 @@ import React, {
 } from "react";
 
 import savingRuleService from "../../services/savingRuleService";
+
 import {
   triggerNotification
 } from "../NotificationStack";
@@ -12,7 +13,9 @@ function SavingRuleForm({
   onSaved
 }) {
   const [ruleName, setRuleName] =
-    useState(rule?.ruleName || "");
+    useState(
+      rule?.ruleName || ""
+    );
 
   const [ruleType, setRuleType] =
     useState(
@@ -36,7 +39,9 @@ function SavingRuleForm({
       ruleName,
       ruleType,
       matchPercentage:
-        Number(matchPercentage) || 0,
+        parseFloat(
+          matchPercentage
+        ) || 0,
       active
     };
 
@@ -100,6 +105,7 @@ function SavingRuleForm({
 
         <select
           id="rule-type"
+          aria-label="Rule Type"
           value={ruleType}
           onChange={(event) =>
             setRuleType(
@@ -115,6 +121,10 @@ function SavingRuleForm({
             PERCENTAGE
           </option>
         </select>
+
+        <div data-testid="type-preview">
+          {ruleType}
+        </div>
 
         <label htmlFor="match-percentage">
           Match Percentage
@@ -148,9 +158,7 @@ function SavingRuleForm({
         />
 
         <button type="submit">
-          {rule?.id
-            ? "Update Saving Rule"
-            : "Save Saving Rule"}
+          Save Saving Rule
         </button>
       </form>
     </section>
