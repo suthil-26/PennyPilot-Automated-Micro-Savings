@@ -1,25 +1,16 @@
 import { createSlice } from "@reduxjs/toolkit";
 
-const initialState = {
-  user: null,
-  isAuthenticated: false,
-};
-
 const authSlice = createSlice({
   name: "auth",
-  initialState,
+  initialState: { user: null, isAuthenticated: false },
   reducers: {
     loginSuccess: (state, action) => {
-      state.user = { ...action.payload };
+      state.user = action.payload;
       state.isAuthenticated = true;
-      localStorage.setItem("token", action.payload.token);
-      localStorage.setItem("role", action.payload.role);
     },
     logout: (state) => {
       state.user = null;
       state.isAuthenticated = false;
-      localStorage.removeItem("token");
-      localStorage.removeItem("role");
     },
   },
 });
