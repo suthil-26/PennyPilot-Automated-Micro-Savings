@@ -10,6 +10,7 @@ import {
 } from "react-router-dom";
 
 import { Provider } from "react-redux";
+
 import store from "./store";
 
 import Navbar from "./components/layout/Navbar";
@@ -45,6 +46,7 @@ function GoalsPage() {
 
   const refresh = () => {
     setEditingGoal(null);
+
     setRefreshKey(
       (value) => value + 1
     );
@@ -77,6 +79,7 @@ function RulesPage() {
 
   const refresh = () => {
     setEditingRule(null);
+
     setRefreshKey(
       (value) => value + 1
     );
@@ -106,6 +109,7 @@ function AccountsPage() {
 
   const refresh = () => {
     setEditingAccount(null);
+
     setRefreshKey(
       (value) => value + 1
     );
@@ -127,14 +131,10 @@ function AccountsPage() {
 }
 
 function TransfersPage() {
-  const [editingTransfer, setEditingTransfer] =
-    useState(null);
-
   const [refreshKey, setRefreshKey] =
     useState(0);
 
   const refresh = () => {
-    setEditingTransfer(null);
     setRefreshKey(
       (value) => value + 1
     );
@@ -143,13 +143,12 @@ function TransfersPage() {
   return (
     <main>
       <TransferForm
-        transfer={editingTransfer}
         onSaved={refresh}
       />
 
       <TransferList
         role="ADMIN"
-        onEdit={setEditingTransfer}
+        isAdmin={true}
         refreshKey={refreshKey}
       />
     </main>
@@ -161,7 +160,8 @@ function App() {
     localStorage.getItem("role");
 
   const isAdmin =
-    String(role || "").toUpperCase() ===
+    String(role || "")
+      .toUpperCase() ===
     "ADMIN";
 
   return (

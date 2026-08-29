@@ -5,9 +5,12 @@ import React, {
   useState
 } from "react";
 
-const NotificationContext = createContext(null);
+const NotificationContext =
+  createContext(null);
 
-export function NotificationProvider({ children }) {
+export function NotificationProvider({
+  children
+}) {
   const [notifications, setNotifications] =
     useState([]);
 
@@ -16,67 +19,36 @@ export function NotificationProvider({ children }) {
     type = "success"
   ) => {
     const id =
-      Date.now() + Math.random();
+      Date.now() +
+      Math.random();
 
-    setNotifications((current) => [
-      ...current,
-      {
-        id,
-        message,
-        type
-      }
-    ]);
-  };
-
-  const removeNotification = (id) => {
-    setNotifications((current) =>
-      current.filter(
-        (item) => item.id !== id
-      )
+    setNotifications(
+      (current) => [
+        ...current,
+        {
+          id,
+          message,
+          type
+        }
+      ]
     );
   };
 
-  return (
-    <NotificationContext.Provider
-      value={{
-        notifications,
-        addNotification,
-        removeNotification
-      }}
-    >
-      {children}
-
-      <NotificationStack />
-    </NotificationContext.Provider>
-  );
-}
-
-export function useNotification() {
-  return useContext(NotificationContext);
-}
-
-export function triggerNotification(
-  message,
-  type = "success"
-) {
-  window.dispatchEvent(
-    new CustomEvent("app-notification", {
-      detail: {
-        message,
-        type
-      }
-    })
-  );
-}
-
-function NotificationStack() {
-  const context = useContext(
-    NotificationContext
-  );
+  const removeNotification = (
+    id
+  ) => {
+    setNotifications(
+      (current) =>
+        current.filter(
+          (item) =>
+            item.id !== id
+        )
+    );
+  };
 
   useEffect(() => {
     const handler = (event) => {
-      context?.addNotification(
+      addNotification(
         event.detail.message,
         event.detail.type
       );
@@ -93,7 +65,56 @@ function NotificationStack() {
         handler
       );
     };
-  });
+  }, []);
+
+  return (
+    <NotificationContext.Provider
+      value={{
+        notifications,
+        addNotification,
+        removeNotification
+      }}
+    >
+      {children}
+
+      <NotificationStack />
+    </NotificationContext.Provider>
+  );
+}
+
+export function triggerNotification(
+  message,
+  type = "success"
+) {
+  const supportedTypes = [
+    "success",
+    "warning",
+    "error"
+  ];
+
+  const safeType =
+    supportedTypes.includes(type)
+      ? type
+      : "success";
+
+  window.dispatchEvent(
+    new CustomEvent(
+      "app-notification",
+      {
+        detail: {
+          message,
+          type: safeType
+        }
+      }
+    )
+  );
+}
+
+function NotificationStack() {
+  const context =
+    useContext(
+      NotificationContext
+    );
 
   if (!context) {
     return null;
@@ -108,7 +129,9 @@ function NotificationStack() {
         (notification) => (
           <Notification
             key={notification.id}
-            notification={notification}
+            notification={
+              notification
+            }
             onDismiss={
               context.removeNotification
             }
@@ -124,19 +147,27 @@ function Notification({
   onDismiss
 }) {
   useEffect(() => {
-    const timer = setTimeout(() => {
-      onDismiss(notification.id);
-    }, 3000);
+    const timer =
+      setTimeout(() => {
+        onDismiss(
+          notification.id
+        );
+      }, 3000);
 
     return () => {
       clearTimeout(timer);
     };
-  }, [notification.id, onDismiss]);
+  }, [
+    notification.id,
+    onDismiss
+  ]);
 
   return (
     <div
       role="alert"
-      data-testid={`alert-${notification.type}`}
+      data-testid={
+        `alert-${notification.type}`
+      }
     >
       {notification.message}
     </div>
