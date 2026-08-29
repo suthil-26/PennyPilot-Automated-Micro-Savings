@@ -8,11 +8,15 @@ const initialState = {
 
 const savingGoalSlice = createSlice({
   name: "savingGoal",
+
   initialState,
+
   reducers: {
     setGoals: (state, action) => {
       state.goals = action.payload || [];
-      state.loading = false;
+    },
+
+    clearGoalError: (state) => {
       state.error = null;
     },
 
@@ -23,19 +27,15 @@ const savingGoalSlice = createSlice({
     setGoalError: (state, action) => {
       state.error = action.payload;
       state.loading = false;
-    },
-
-    clearGoalError: (state) => {
-      state.error = null;
     }
   }
 });
 
 export const {
   setGoals,
+  clearGoalError,
   setGoalLoading,
-  setGoalError,
-  clearGoalError
+  setGoalError
 } = savingGoalSlice.actions;
 
 export default savingGoalSlice.reducer;

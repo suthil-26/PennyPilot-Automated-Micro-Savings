@@ -1,25 +1,51 @@
 import { createSlice } from "@reduxjs/toolkit";
 
+const initialState = {
+  user: null,
+  token: null,
+  role: null,
+  isAuthenticated: false
+};
+
 const authSlice = createSlice({
   name: "auth",
-  initialState: {
-    user: null,
-    isAuthenticated: false,
-  },
+
+  initialState,
+
   reducers: {
     loginSuccess: (state, action) => {
-      state.user = action.payload;
+      const payload = action.payload || {};
+
+      if (payload.user) {
+        state.user = payload.user;
+      } else {
+        state.user = payload;
+      }
+
+      state.token =
+        payload.token ||
+        payload.jwt ||
+        null;
+
+      state.role =
+        payload.role ||
+        payload.user?.role ||
+        null;
+
       state.isAuthenticated = true;
     },
-    logout: (state) => {
-      state.user = null;
-      state.isAuthenticated = false;
-    },
-  },
+
+    logout: () => {
+      return {
+        ...initialState
+      };
+    }
+  }
 });
 
-// ✅ Export the actions so tests can call store.dispatch(logout())
-export const { loginSuccess, logout } = authSlice.actions;
+export const {
+  loginSuccess,
+  logout
+} = authSlice.actions;
 
-// ✅ Export the reducer so it can be registered in store/index.js
 export default authSlice.reducer;
