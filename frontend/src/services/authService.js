@@ -1,16 +1,18 @@
+// src/services/authService.js
 import api from "./api";
-import { loginSuccess, logout } from "../store/slices/authSlice";  // <-- correct path
 
-const authService = {
-  login: async (credentials, dispatch) => {
-    const res = await api.post("/auth/login", credentials);
-    const { token, role, ...userFields } = res.data;
-    dispatch(loginSuccess({ token, role, ...userFields }));
-    return res;
+const AuthService = {
+  login: async (data) => {
+    const response = await api.post("/auth/login", data);
+    localStorage.setItem("token", response.data.token);
+    localStorage.setItem("role", response.data.role);
+    return response.data;
   },
-  logout: (dispatch) => {
-    dispatch(logout());
+
+  logout: () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("role");
   },
 };
 
-export default authService;
+export default AuthService;
