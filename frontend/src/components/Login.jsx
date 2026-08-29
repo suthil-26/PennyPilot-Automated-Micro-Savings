@@ -1,31 +1,27 @@
 import React, { useState } from "react";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
-
-import authService from "../services/authService";
+import axios from "axios";
 import { loginSuccess } from "../store/slices/authSlice";
 
 function Login() {
   const [email, setEmail] = useState("");
-  const [password, setPassword] =
-    useState("");
-
-  const [error, setError] =
-    useState("");
+  const [password, setPassword] = useState("");
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setError("");
 
     try {
-      const response =
-        await authService.login(
+      const response = await axios.post(
+        "/api/auth/login",
+        {
           email,
           password
-        );
+        }
+      );
 
       const data = response.data || {};
 
@@ -35,30 +31,18 @@ function Login() {
         data.accessToken ||
         "";
 
-      const user =
-        data.user || {
-          id: data.id,
-          email: data.email || email,
-          role: data.role,
-          name: data.name,
-          firstName: data.firstName,
-          lastName: data.lastName
-        };
-
       const role =
         data.role ||
-        user.role ||
-        "USER";
+        data.user?.role ||
+        "";
 
-      localStorage.setItem(
-        "token",
-        token
-      );
-
-      localStorage.setItem(
-        "role",
+      const user = data.user || {
+        email,
         role
-      );
+      };
+
+      localStorage.setItem("token", token);
+      localStorage.setItem("role", role);
 
       dispatch(
         loginSuccess({
@@ -69,42 +53,22 @@ function Login() {
       );
 
       navigate("/");
-    } catch (err) {
-      if (
-        err.response?.status === 401
-      ) {
-        setError(
-          "Invalid email or password"
-        );
-      } else if (
-        err.response?.status === 500
-      ) {
-        setError(
-          "Internal Server Error"
-        );
-      } else {
-        setError(
-          err.response?.data?.message ||
-            "Login failed"
-        );
-      }
+    } catch (error) {
+      alert(
+        error.response?.data?.message ||
+        "Login failed"
+      );
     }
   };
 
   return (
-    <main data-testid="login">
-      <h1>Login</h1>
+    <div>
+      <h2>Login</h2>
 
       <form onSubmit={handleSubmit}>
-        <label htmlFor="email">
-          Email
-        </label>
-
         <input
-          id="email"
           type="email"
-          name="email"
-          placeholder="Enter email"
+          placeholder="e.g. saver@pennypilot.com"
           value={email}
           onChange={(event) =>
             setEmail(event.target.value)
@@ -112,35 +76,21 @@ function Login() {
           required
         />
 
-        <label htmlFor="password">
-          Password
-        </label>
-
         <input
-          id="password"
           type="password"
-          name="password"
           placeholder="Enter password"
           value={password}
           onChange={(event) =>
-            setPassword(
-              event.target.value
-            )
+            setPassword(event.target.value)
           }
           required
         />
-
-        {error && (
-          <div role="alert">
-            {error}
-          </div>
-        )}
 
         <button type="submit">
           Login
         </button>
       </form>
-    </main>
+    </div>
   );
 }
 
