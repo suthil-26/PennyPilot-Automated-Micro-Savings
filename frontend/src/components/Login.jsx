@@ -1,7 +1,8 @@
 import React, { useState } from "react";
-import axios from "axios";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
+
+import authService from "../services/authService";
 import { loginSuccess } from "../store/slices/authSlice";
 
 function Login() {
@@ -17,10 +18,10 @@ function Login() {
     setError("");
 
     try {
-      const response = await axios.post("/api/auth/login", {
+      const response = await authService.login(
         email,
         password
-      });
+      );
 
       const data = response.data || {};
 
@@ -30,9 +31,15 @@ function Login() {
         data.accessToken ||
         "";
 
+      const user = data.user || {
+        id: data.id,
+        email: data.email || email,
+        role: data.role
+      };
+
       const role =
         data.role ||
-        data.user?.role ||
+        user.role ||
         "";
 
       localStorage.setItem("token", token);
@@ -40,10 +47,7 @@ function Login() {
 
       dispatch(
         loginSuccess({
-          user: data.user || {
-            email,
-            role
-          },
+          user,
           token,
           role
         })
@@ -51,55 +55,71 @@ function Login() {
 
       navigate("/");
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-        "Invalid email or password"
-      );
+      if (err.response?.status === 401) {
+        setError("Invalid email or password");
+      } else if (err.response?.status === 500) {
+        setError("Internal Server Error");
+      } else {
+        setError(
+          err.response?.data?.message ||
+          "Login failed"
+        );
+      }
     }
   };
 
   return (
-    <div className="login-container">
-      <h2>Login</h2>
+    <main>
+      <h1>Login</h1>
 
       <form onSubmit={handleSubmit}>
         <div>
-          <label htmlFor="email">Email</label>
+          <label htmlFor="login-email">
+            Email
+          </label>
 
           <input
-            id="email"
+            id="login-email"
+            name="email"
             type="email"
             placeholder="e.g. saver@pennypilot.com"
             value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            onChange={(event) =>
+              setEmail(event.target.value)
+            }
             required
           />
         </div>
 
         <div>
-          <label htmlFor="password">Password</label>
+          <label htmlFor="login-password">
+            Password
+          </label>
 
           <input
-            id="password"
+            id="login-password"
+            name="password"
             type="password"
             placeholder="Enter password"
             value={password}
-            onChange={(event) => setPassword(event.target.value)}
+            onChange={(event) =>
+              setPassword(event.target.value)
+            }
             required
           />
         </div>
 
         {error && (
-          <p role="alert">
+          <div role="alert">
             {error}
-          </p>
+          </div>
         )}
 
         <button type="submit">
           Login
         </button>
       </form>
-    </div>
+    </main>
   );
 }
 

@@ -1,15 +1,24 @@
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import { logout } from "../../store/slices/authSlice";
 
-function Navbar({ role }) {
+import { logout } from "../../store/slices/authSlice";
+import authService from "../../services/authService";
+
+function Navbar({ isAdmin = false, role }) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
+  const storedRole =
+    role || localStorage.getItem("role");
+
+  const adminUser =
+    isAdmin ||
+    String(storedRole || "").toUpperCase() ===
+      "ADMIN";
+
   const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("role");
+    authService.logout();
 
     dispatch(logout());
 
@@ -34,11 +43,15 @@ function Navbar({ role }) {
         Bank Accounts
       </Link>
 
-      {role === "ADMIN" && (
+      {adminUser && (
         <Link to="/transfers">
-          Transfers
+          Add Transfer
         </Link>
       )}
+
+      <Link to="/simulation">
+        Simulation
+      </Link>
 
       <button
         type="button"
