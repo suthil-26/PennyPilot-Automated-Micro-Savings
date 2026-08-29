@@ -29,7 +29,7 @@ import { store } from "./store";
 import SavingGoalList from "./components/SavingGoal/SavingGoalList";
 import SavingGoalForm from "./components/SavingGoal/SavingGoalForm";
 import Dashboard from "./components/Dashboard";
-
+import Alert from "./components/Alert";
 
 const Navbar = () => (
   <nav>
