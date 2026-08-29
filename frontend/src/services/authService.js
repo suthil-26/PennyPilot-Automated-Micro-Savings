@@ -1,18 +1,13 @@
-// src/services/authService.js
-import api from "./api";
+import axios from "axios";
 
-const AuthService = {
-  login: async (data) => {
-    const response = await api.post("/auth/login", data);
-    localStorage.setItem("token", response.data.token);
-    localStorage.setItem("role", response.data.role);
-    return response.data;
-  },
-
-  logout: () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("role");
-  },
+export const login = async (email, password) => {
+  return axios.post("/api/auth/login", {
+    email,
+    password
+  });
 };
 
-export default AuthService;
+export const logout = () => {
+  localStorage.removeItem("token");
+  localStorage.removeItem("role");
+};
