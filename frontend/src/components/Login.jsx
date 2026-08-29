@@ -7,8 +7,11 @@ import { loginSuccess } from "../store/slices/authSlice";
 
 function Login() {
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [password, setPassword] =
+    useState("");
+
+  const [error, setError] =
+    useState("");
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -18,10 +21,11 @@ function Login() {
     setError("");
 
     try {
-      const response = await authService.login(
-        email,
-        password
-      );
+      const response =
+        await authService.login(
+          email,
+          password
+        );
 
       const data = response.data || {};
 
@@ -31,19 +35,30 @@ function Login() {
         data.accessToken ||
         "";
 
-      const user = data.user || {
-        id: data.id,
-        email: data.email || email,
-        role: data.role
-      };
+      const user =
+        data.user || {
+          id: data.id,
+          email: data.email || email,
+          role: data.role,
+          name: data.name,
+          firstName: data.firstName,
+          lastName: data.lastName
+        };
 
       const role =
         data.role ||
         user.role ||
-        "";
+        "USER";
 
-      localStorage.setItem("token", token);
-      localStorage.setItem("role", role);
+      localStorage.setItem(
+        "token",
+        token
+      );
+
+      localStorage.setItem(
+        "role",
+        role
+      );
 
       dispatch(
         loginSuccess({
@@ -55,59 +70,65 @@ function Login() {
 
       navigate("/");
     } catch (err) {
-      if (err.response?.status === 401) {
-        setError("Invalid email or password");
-      } else if (err.response?.status === 500) {
-        setError("Internal Server Error");
+      if (
+        err.response?.status === 401
+      ) {
+        setError(
+          "Invalid email or password"
+        );
+      } else if (
+        err.response?.status === 500
+      ) {
+        setError(
+          "Internal Server Error"
+        );
       } else {
         setError(
           err.response?.data?.message ||
-          "Login failed"
+            "Login failed"
         );
       }
     }
   };
 
   return (
-    <main>
+    <main data-testid="login">
       <h1>Login</h1>
 
       <form onSubmit={handleSubmit}>
-        <div>
-          <label htmlFor="login-email">
-            Email
-          </label>
+        <label htmlFor="email">
+          Email
+        </label>
 
-          <input
-            id="login-email"
-            name="email"
-            type="email"
-            placeholder="e.g. saver@pennypilot.com"
-            value={email}
-            onChange={(event) =>
-              setEmail(event.target.value)
-            }
-            required
-          />
-        </div>
+        <input
+          id="email"
+          type="email"
+          name="email"
+          placeholder="Enter email"
+          value={email}
+          onChange={(event) =>
+            setEmail(event.target.value)
+          }
+          required
+        />
 
-        <div>
-          <label htmlFor="login-password">
-            Password
-          </label>
+        <label htmlFor="password">
+          Password
+        </label>
 
-          <input
-            id="login-password"
-            name="password"
-            type="password"
-            placeholder="Enter password"
-            value={password}
-            onChange={(event) =>
-              setPassword(event.target.value)
-            }
-            required
-          />
-        </div>
+        <input
+          id="password"
+          type="password"
+          name="password"
+          placeholder="Enter password"
+          value={password}
+          onChange={(event) =>
+            setPassword(
+              event.target.value
+            )
+          }
+          required
+        />
 
         {error && (
           <div role="alert">

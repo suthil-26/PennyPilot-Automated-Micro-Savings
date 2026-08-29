@@ -2,19 +2,22 @@ import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 
-import { logout } from "../../store/slices/authSlice";
 import authService from "../../services/authService";
+import { logout } from "../../store/slices/authSlice";
 
-function Navbar({ isAdmin = false, role }) {
+function Navbar({
+  isAdmin = false,
+  role
+}) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const storedRole =
+  const actualRole =
     role || localStorage.getItem("role");
 
-  const adminUser =
+  const admin =
     isAdmin ||
-    String(storedRole || "").toUpperCase() ===
+    String(actualRole || "").toUpperCase() ===
       "ADMIN";
 
   const handleLogout = () => {
@@ -26,7 +29,7 @@ function Navbar({ isAdmin = false, role }) {
   };
 
   return (
-    <nav>
+    <nav data-testid="navbar">
       <Link to="/">
         Dashboard
       </Link>
@@ -43,14 +46,14 @@ function Navbar({ isAdmin = false, role }) {
         Bank Accounts
       </Link>
 
-      {adminUser && (
+      {admin && (
         <Link to="/transfers">
           Add Transfer
         </Link>
       )}
 
       <Link to="/simulation">
-        Simulation
+        Smart Simulator
       </Link>
 
       <button

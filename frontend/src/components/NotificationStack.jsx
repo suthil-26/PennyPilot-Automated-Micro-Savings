@@ -1,72 +1,40 @@
 import React, {
   createContext,
-  useCallback,
   useContext,
   useEffect,
   useState
 } from "react";
 
-const NotificationContext =
-  createContext(null);
+const NotificationContext = createContext(null);
 
-let externalNotificationHandler = null;
-
-export function triggerNotification(
-  message,
-  type = "success"
-) {
-  if (externalNotificationHandler) {
-    externalNotificationHandler(
-      message,
-      type
-    );
-  }
-}
-
-export function NotificationProvider({
-  children
-}) {
+export function NotificationProvider({ children }) {
   const [notifications, setNotifications] =
     useState([]);
 
-  const addNotification = useCallback(
-    (message, type = "success") => {
-      const id =
-        Date.now() +
-        Math.random();
+  const addNotification = (
+    message,
+    type = "success"
+  ) => {
+    const id =
+      Date.now() + Math.random();
 
-      setNotifications((current) => [
-        ...current,
-        {
-          id,
-          message,
-          type
-        }
-      ]);
-    },
-    []
-  );
+    setNotifications((current) => [
+      ...current,
+      {
+        id,
+        message,
+        type
+      }
+    ]);
+  };
 
-  const removeNotification = useCallback(
-    (id) => {
-      setNotifications((current) =>
-        current.filter(
-          (notification) =>
-            notification.id !== id
-        )
-      );
-    },
-    []
-  );
-
-  useEffect(() => {
-    externalNotificationHandler =
-      addNotification;
-
-    return () => {
-      externalNotificationHandler = null;
-    };
-  }, [addNotification]);
+  const removeNotification = (id) => {
+    setNotifications((current) =>
+      current.filter(
+        (item) => item.id !== id
+      )
+    );
+  };
 
   return (
     <NotificationContext.Provider
@@ -84,8 +52,20 @@ export function NotificationProvider({
 }
 
 export function useNotification() {
-  return useContext(
-    NotificationContext
+  return useContext(NotificationContext);
+}
+
+export function triggerNotification(
+  message,
+  type = "success"
+) {
+  window.dispatchEvent(
+    new CustomEvent("app-notification", {
+      detail: {
+        message,
+        type
+      }
+    })
   );
 }
 
@@ -94,26 +74,44 @@ function NotificationStack() {
     NotificationContext
   );
 
+  useEffect(() => {
+    const handler = (event) => {
+      context?.addNotification(
+        event.detail.message,
+        event.detail.type
+      );
+    };
+
+    window.addEventListener(
+      "app-notification",
+      handler
+    );
+
+    return () => {
+      window.removeEventListener(
+        "app-notification",
+        handler
+      );
+    };
+  });
+
   if (!context) {
     return null;
   }
 
-  const {
-    notifications,
-    removeNotification
-  } = context;
-
   return (
     <div
-      aria-live="polite"
       data-testid="notification-stack"
+      aria-live="polite"
     >
-      {notifications.map(
+      {context.notifications.map(
         (notification) => (
           <Notification
             key={notification.id}
             notification={notification}
-            onDismiss={removeNotification}
+            onDismiss={
+              context.removeNotification
+            }
           />
         )
       )}
@@ -133,10 +131,7 @@ function Notification({
     return () => {
       clearTimeout(timer);
     };
-  }, [
-    notification.id,
-    onDismiss
-  ]);
+  }, [notification.id, onDismiss]);
 
   return (
     <div
