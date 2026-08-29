@@ -2,11 +2,42 @@ import React, { useState } from "react";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+
 import { loginSuccess } from "../store/slices/authSlice";
 
+function getRoleFromToken(token) {
+  try {
+    const parts = token.split(".");
+
+    if (parts.length !== 3) {
+      return "";
+    }
+
+    const payload = JSON.parse(
+      atob(parts[1])
+    );
+
+    const role =
+      payload.role ||
+      payload.authorities?.[0] ||
+      payload.roles?.[0] ||
+      "";
+
+    return String(role).replace(
+      /^ROLE_/,
+      ""
+    );
+  } catch (error) {
+    return "";
+  }
+}
+
 function Login() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] =
+    useState("");
+
+  const [password, setPassword] =
+    useState("");
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -23,26 +54,48 @@ function Login() {
         }
       );
 
-      const data = response.data || {};
+      const data = response.data;
 
-      const token =
-        data.token ||
-        data.jwt ||
-        data.accessToken ||
-        "";
+      let token = "";
+      let role = "";
+      let user = null;
 
-      const role =
-        data.role ||
-        data.user?.role ||
-        "";
+      if (typeof data === "string") {
+        token = data;
+        role = getRoleFromToken(data);
+        user = {
+          email,
+          role
+        };
+      } else {
+        token =
+          data?.token ||
+          data?.jwt ||
+          data?.accessToken ||
+          "";
 
-      const user = data.user || {
-        email,
+        role =
+          data?.role ||
+          data?.user?.role ||
+          "";
+
+        user =
+          data?.user ||
+          {
+            email,
+            role
+          };
+      }
+
+      localStorage.setItem(
+        "token",
+        token
+      );
+
+      localStorage.setItem(
+        "role",
         role
-      };
-
-      localStorage.setItem("token", token);
-      localStorage.setItem("role", role);
+      );
 
       dispatch(
         loginSuccess({
@@ -62,11 +115,16 @@ function Login() {
   };
 
   return (
-    <div>
-      <h2>Login</h2>
+    <main>
+      <h1>Login</h1>
 
       <form onSubmit={handleSubmit}>
+        <label htmlFor="login-email">
+          Email
+        </label>
+
         <input
+          id="login-email"
           type="email"
           placeholder="e.g. saver@pennypilot.com"
           value={email}
@@ -76,7 +134,12 @@ function Login() {
           required
         />
 
+        <label htmlFor="login-password">
+          Password
+        </label>
+
         <input
+          id="login-password"
           type="password"
           placeholder="Enter password"
           value={password}
@@ -90,7 +153,7 @@ function Login() {
           Login
         </button>
       </form>
-    </div>
+    </main>
   );
 }
 

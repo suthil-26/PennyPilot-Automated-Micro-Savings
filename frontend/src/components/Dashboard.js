@@ -10,16 +10,27 @@ function Dashboard() {
     useState([]);
 
   useEffect(() => {
+    const token =
+      localStorage.getItem("token");
+
+    if (!token) {
+      window.location.href =
+        "/login";
+
+      return;
+    }
+
     const loadGoals = async () => {
       try {
         const response =
           await savingGoalService.getAll();
 
-        setGoals(
+        const data =
           Array.isArray(response.data)
             ? response.data
-            : []
-        );
+            : [];
+
+        setGoals(data);
       } catch (error) {
         setGoals([]);
       }
@@ -28,12 +39,12 @@ function Dashboard() {
     loadGoals();
   }, []);
 
-  const totalTarget =
+  const totalLiquidity =
     goals.reduce(
       (sum, goal) =>
         sum +
         Number(
-          goal.targetAmount || 0
+          goal.currentAmount || 0
         ),
       0
     );
@@ -48,67 +59,68 @@ function Dashboard() {
       0
     );
 
+  const totalTarget =
+    goals.reduce(
+      (sum, goal) =>
+        sum +
+        Number(
+          goal.targetAmount || 0
+        ),
+      0
+    );
+
   return (
     <main data-testid="dashboard">
       <h1>
         Smart Savings Dashboard
       </h1>
 
-      <div
-        data-testid="chart-container"
-        className="chart-container"
-      >
+      <section>
         <h2>
-          Saving Progress Chart
+          Total Liquidity
         </h2>
 
-        <div
-          role="img"
-          aria-label="Saving progress chart"
-        >
-          <p>
-            Total Target:{" "}
-            {totalTarget}
-          </p>
-
-          <p>
-            Total Saved:{" "}
-            {totalSaved}
-          </p>
-
-          <progress
-            value={totalSaved}
-            max={
-              totalTarget || 1
-            }
-          />
-        </div>
-      </div>
-
-      <div>
         <p>
-          Total Goals: {goals.length}
+          ${totalLiquidity.toFixed(2)}
         </p>
 
         <p>
-          Completed Goals:{" "}
+          Active Saving Goals:{" "}
           {
             goals.filter(
               (goal) =>
                 String(
-                  goal.status
-                ).toUpperCase() ===
-                  "COMPLETED" ||
-                Number(
-                  goal.currentAmount || 0
-                ) >=
-                  Number(
-                    goal.targetAmount || 0
-                  )
+                  goal.status || ""
+                ).toUpperCase() !==
+                "COMPLETED"
             ).length
           }
         </p>
-      </div>
+      </section>
+
+      <section>
+        <h2>
+          Daily Savings Velocity
+        </h2>
+
+        <div
+          data-testid="chart-container"
+          aria-label="Daily Savings Velocity Chart"
+        >
+          <p>
+            Target: {totalTarget}
+          </p>
+
+          <p>
+            Saved: {totalSaved}
+          </p>
+
+          <progress
+            value={totalSaved}
+            max={totalTarget || 1}
+          />
+        </div>
+      </section>
     </main>
   );
 }
