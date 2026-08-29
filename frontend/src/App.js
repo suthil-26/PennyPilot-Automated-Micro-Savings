@@ -1,4 +1,7 @@
-import React from "react";
+import React, {
+  useState
+} from "react";
+
 import {
   BrowserRouter,
   Routes,
@@ -7,7 +10,7 @@ import {
 } from "react-router-dom";
 
 import { Provider } from "react-redux";
-import { store } from "./store";
+import store from "./store";
 
 import Navbar from "./components/layout/Navbar";
 
@@ -33,11 +36,133 @@ import {
   NotificationProvider
 } from "./components/NotificationStack";
 
+function GoalsPage() {
+  const [editingGoal, setEditingGoal] =
+    useState(null);
+
+  const [refreshKey, setRefreshKey] =
+    useState(0);
+
+  const refresh = () => {
+    setEditingGoal(null);
+    setRefreshKey(
+      (value) => value + 1
+    );
+  };
+
+  return (
+    <main>
+      <SavingGoalForm
+        goal={editingGoal}
+        onSaved={refresh}
+        onCancel={() =>
+          setEditingGoal(null)
+        }
+      />
+
+      <SavingGoalList
+        onEdit={setEditingGoal}
+        refreshKey={refreshKey}
+      />
+    </main>
+  );
+}
+
+function RulesPage() {
+  const [editingRule, setEditingRule] =
+    useState(null);
+
+  const [refreshKey, setRefreshKey] =
+    useState(0);
+
+  const refresh = () => {
+    setEditingRule(null);
+    setRefreshKey(
+      (value) => value + 1
+    );
+  };
+
+  return (
+    <main>
+      <SavingRuleForm
+        rule={editingRule}
+        onSaved={refresh}
+      />
+
+      <SavingRuleList
+        onEdit={setEditingRule}
+        refreshKey={refreshKey}
+      />
+    </main>
+  );
+}
+
+function AccountsPage() {
+  const [editingAccount, setEditingAccount] =
+    useState(null);
+
+  const [refreshKey, setRefreshKey] =
+    useState(0);
+
+  const refresh = () => {
+    setEditingAccount(null);
+    setRefreshKey(
+      (value) => value + 1
+    );
+  };
+
+  return (
+    <main>
+      <BankAccountForm
+        account={editingAccount}
+        onSaved={refresh}
+      />
+
+      <BankAccountList
+        onEdit={setEditingAccount}
+        refreshKey={refreshKey}
+      />
+    </main>
+  );
+}
+
+function TransfersPage() {
+  const [editingTransfer, setEditingTransfer] =
+    useState(null);
+
+  const [refreshKey, setRefreshKey] =
+    useState(0);
+
+  const refresh = () => {
+    setEditingTransfer(null);
+    setRefreshKey(
+      (value) => value + 1
+    );
+  };
+
+  return (
+    <main>
+      <TransferForm
+        transfer={editingTransfer}
+        onSaved={refresh}
+      />
+
+      <TransferList
+        role="ADMIN"
+        onEdit={setEditingTransfer}
+        refreshKey={refreshKey}
+      />
+    </main>
+  );
+}
+
 function App() {
-  const role = localStorage.getItem("role");
+  const role =
+    localStorage.getItem("role");
 
   const isAdmin =
-    String(role || "").toUpperCase() === "ADMIN";
+    String(role || "").toUpperCase() ===
+    "ADMIN";
 
   return (
     <Provider store={store}>
@@ -66,44 +191,24 @@ function App() {
 
             <Route
               path="/goals"
-              element={
-                <div>
-                  <SavingGoalForm />
-                  <SavingGoalList />
-                </div>
-              }
+              element={<GoalsPage />}
             />
 
             <Route
               path="/rules"
-              element={
-                <div>
-                  <SavingRuleForm />
-                  <SavingRuleList />
-                </div>
-              }
+              element={<RulesPage />}
             />
 
             <Route
               path="/accounts"
-              element={
-                <div>
-                  <BankAccountForm />
-                  <BankAccountList />
-                </div>
-              }
+              element={<AccountsPage />}
             />
 
             <Route
               path="/transfers"
               element={
                 isAdmin ? (
-                  <div>
-                    <TransferForm />
-                    <TransferList
-                      role={role}
-                    />
-                  </div>
+                  <TransfersPage />
                 ) : (
                   <Navigate
                     to="/"
@@ -115,7 +220,9 @@ function App() {
 
             <Route
               path="/simulation"
-              element={<SimulationTool />}
+              element={
+                <SimulationTool />
+              }
             />
 
             <Route
