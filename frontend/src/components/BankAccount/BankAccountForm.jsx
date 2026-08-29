@@ -1,180 +1,181 @@
-import React, { useEffect, useState } from "react";
+import React, {
+  useState
+} from "react";
+
 import bankAccountService from "../../services/bankAccountService";
+import {
+  triggerNotification
+} from "../NotificationStack";
 
 function BankAccountForm({
-  editId,
   account,
-  onSaved,
-  onCancel
+  onSaved
 }) {
-  const [bankName, setBankName] = useState("");
-  const [accountHolder, setAccountHolder] = useState("");
-  const [accountNumber, setAccountNumber] = useState("");
-  const [accountType, setAccountType] = useState("");
-  const [balance, setBalance] = useState("");
-  const [error, setError] = useState("");
+  const [bankName, setBankName] =
+    useState(account?.bankName || "");
 
-  useEffect(() => {
-    if (editId && account) {
-      setBankName(account.bankName || "");
-      setAccountHolder(account.accountHolder || "");
-      setAccountNumber(account.accountNumber || "");
-      setAccountType(account.accountType || "");
-      setBalance(account.balance ?? "");
-    } else if (!editId) {
-      setBankName("");
-      setAccountHolder("");
-      setAccountNumber("");
-      setAccountType("");
-      setBalance("");
-    }
-  }, [editId, account]);
+  const [accountHolder, setAccountHolder] =
+    useState(
+      account?.accountHolder || ""
+    );
+
+  const [accountNumber, setAccountNumber] =
+    useState(
+      account?.accountNumber || ""
+    );
+
+  const [accountType, setAccountType] =
+    useState(
+      account?.accountType || "SAVINGS"
+    );
+
+  const [balance, setBalance] =
+    useState(account?.balance ?? "");
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setError("");
 
     const data = {
       bankName,
       accountHolder,
       accountNumber,
       accountType,
-      balance: balance === ""
-        ? 0
-        : parseFloat(balance)
+      balance: Number(balance) || 0
     };
 
     try {
-      if (editId) {
-        await bankAccountService.update(editId, data);
+      if (account?.id) {
+        await bankAccountService.update(
+          account.id,
+          data
+        );
+
+        triggerNotification(
+          "Bank account updated successfully",
+          "success"
+        );
       } else {
-        await bankAccountService.create(data);
+        await bankAccountService.create(
+          data
+        );
+
+        triggerNotification(
+          "Bank account created successfully",
+          "success"
+        );
       }
 
-      if (onSaved) {
-        onSaved();
-      }
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-        "Unable to save bank account"
+      onSaved?.();
+    } catch (error) {
+      triggerNotification(
+        error.response?.data?.message ||
+          "Bank account operation failed",
+        "warning"
       );
     }
   };
 
   return (
-    <div>
-      <h2>
-        {editId
-          ? "Edit Bank Account"
-          : "Add Bank Account"}
-      </h2>
+    <section>
+      <h2>Bank Account</h2>
 
       <form onSubmit={handleSubmit}>
-        <div>
-          <label htmlFor="bank-name">
-            Bank Name
-          </label>
+        <label htmlFor="bank-name">
+          Bank Name
+        </label>
 
-          <input
-            id="bank-name"
-            type="text"
-            placeholder="Enter Bank Name"
-            value={bankName}
-            onChange={(event) =>
-              setBankName(event.target.value)
-            }
-            required
-          />
-        </div>
+        <input
+          id="bank-name"
+          type="text"
+          placeholder="Enter bank name"
+          value={bankName}
+          onChange={(event) =>
+            setBankName(
+              event.target.value
+            )
+          }
+          required
+        />
 
-        <div>
-          <label htmlFor="account-holder">
-            Account Holder
-          </label>
+        <label htmlFor="account-holder">
+          Account Holder
+        </label>
 
-          <input
-            id="account-holder"
-            type="text"
-            placeholder="Enter Account Holder"
-            value={accountHolder}
-            onChange={(event) =>
-              setAccountHolder(event.target.value)
-            }
-            required
-          />
-        </div>
+        <input
+          id="account-holder"
+          type="text"
+          placeholder="Enter account holder name"
+          value={accountHolder}
+          onChange={(event) =>
+            setAccountHolder(
+              event.target.value
+            )
+          }
+          required
+        />
 
-        <div>
-          <label htmlFor="account-number">
-            Account Number
-          </label>
+        <label htmlFor="account-number">
+          Account Number
+        </label>
 
-          <input
-            id="account-number"
-            type="text"
-            placeholder="Enter Account Number"
-            value={accountNumber}
-            onChange={(event) =>
-              setAccountNumber(event.target.value)
-            }
-            required
-          />
-        </div>
+        <input
+          id="account-number"
+          type="text"
+          placeholder="Enter bank account number"
+          value={accountNumber}
+          onChange={(event) =>
+            setAccountNumber(
+              event.target.value
+            )
+          }
+          required
+        />
 
-        <div>
-          <label htmlFor="account-type">
-            Account Type
-          </label>
+        <label htmlFor="account-type">
+          Account Type
+        </label>
 
-          <input
-            id="account-type"
-            type="text"
-            placeholder="Enter Account Type"
-            value={accountType}
-            onChange={(event) =>
-              setAccountType(event.target.value)
-            }
-          />
-        </div>
+        <select
+          id="account-type"
+          value={accountType}
+          onChange={(event) =>
+            setAccountType(
+              event.target.value
+            )
+          }
+        >
+          <option value="SAVINGS">
+            SAVINGS
+          </option>
 
-        <div>
-          <label htmlFor="balance">
-            Balance
-          </label>
+          <option value="CURRENT">
+            CURRENT
+          </option>
+        </select>
 
-          <input
-            id="balance"
-            type="number"
-            step="any"
-            placeholder="Enter Balance"
-            value={balance}
-            onChange={(event) =>
-              setBalance(event.target.value)
-            }
-          />
-        </div>
+        <label htmlFor="balance">
+          Balance
+        </label>
 
-        {error && (
-          <p role="alert">
-            {error}
-          </p>
-        )}
+        <input
+          id="balance"
+          type="number"
+          placeholder="Enter account balance"
+          value={balance}
+          onChange={(event) =>
+            setBalance(
+              event.target.value
+            )
+          }
+        />
 
         <button type="submit">
-          Save Bank Account
+          {account?.id
+            ? "Update Bank Account"
+            : "Create Bank Account"}
         </button>
-
-        {onCancel && (
-          <button
-            type="button"
-            onClick={onCancel}
-          >
-            Cancel
-          </button>
-        )}
       </form>
-    </div>
+    </section>
   );
 }
 

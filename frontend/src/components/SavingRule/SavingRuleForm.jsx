@@ -1,162 +1,159 @@
-import React, { useEffect, useState } from "react";
+import React, {
+  useState
+} from "react";
+
 import savingRuleService from "../../services/savingRuleService";
+import {
+  triggerNotification
+} from "../NotificationStack";
 
-function SavingRuleForm({ editId, rule, onSaved, onCancel }) {
-  const [ruleName, setRuleName] = useState("");
-  const [ruleType, setRuleType] = useState("ROUND_UP");
-  const [matchPercentage, setMatchPercentage] = useState("");
-  const [active, setActive] = useState(true);
-  const [error, setError] = useState("");
+function SavingRuleForm({
+  rule,
+  onSaved
+}) {
+  const [ruleName, setRuleName] =
+    useState(rule?.ruleName || "");
 
-  useEffect(() => {
-    if (editId && rule) {
-      setRuleName(rule.ruleName || "");
-      setRuleType(rule.ruleType || "ROUND_UP");
-      setMatchPercentage(rule.matchPercentage ?? "");
-      setActive(
-        rule.active === undefined ? true : rule.active
-      );
-    } else if (!editId) {
-      setRuleName("");
-      setRuleType("ROUND_UP");
-      setMatchPercentage("");
-      setActive(true);
-    }
-  }, [editId, rule]);
+  const [ruleType, setRuleType] =
+    useState(
+      rule?.ruleType || "ROUND_UP"
+    );
+
+  const [matchPercentage, setMatchPercentage] =
+    useState(
+      rule?.matchPercentage ?? ""
+    );
+
+  const [active, setActive] =
+    useState(
+      rule?.active ?? true
+    );
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setError("");
 
     const data = {
       ruleName,
       ruleType,
       matchPercentage:
-        matchPercentage === ""
-          ? 0
-          : parseFloat(matchPercentage),
+        Number(matchPercentage) || 0,
       active
     };
 
     try {
-      if (editId) {
-        await savingRuleService.update(editId, data);
+      if (rule?.id) {
+        await savingRuleService.update(
+          rule.id,
+          data
+        );
+
+        triggerNotification(
+          "Saving rule updated successfully",
+          "success"
+        );
       } else {
-        await savingRuleService.create(data);
+        await savingRuleService.create(
+          data
+        );
+
+        triggerNotification(
+          "Saving rule created successfully",
+          "success"
+        );
       }
 
-      if (onSaved) {
-        onSaved();
-      }
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-        "Unable to save saving rule"
+      onSaved?.();
+    } catch (error) {
+      triggerNotification(
+        error.response?.data?.message ||
+          "Saving rule operation failed",
+        "warning"
       );
     }
   };
 
   return (
-    <div>
-      <h2>
-        {editId ? "Edit Saving Rule" : "Add Saving Rule"}
-      </h2>
+    <section>
+      <h2>Saving Rule</h2>
 
       <form onSubmit={handleSubmit}>
-        <div>
-          <label htmlFor="rule-name">
-            Rule Name
-          </label>
+        <label htmlFor="rule-name">
+          Rule Name
+        </label>
 
-          <input
-            id="rule-name"
-            type="text"
-            placeholder="Rule Name"
-            value={ruleName}
-            onChange={(event) =>
-              setRuleName(event.target.value)
-            }
-            required
-          />
-        </div>
+        <input
+          id="rule-name"
+          type="text"
+          placeholder="Enter saving rule name"
+          value={ruleName}
+          onChange={(event) =>
+            setRuleName(
+              event.target.value
+            )
+          }
+          required
+        />
 
-        <div>
-          <label htmlFor="rule-type">
-            Rule Type
-          </label>
+        <label htmlFor="rule-type">
+          Rule Type
+        </label>
 
-          <select
-            id="rule-type"
-            value={ruleType}
-            onChange={(event) =>
-              setRuleType(event.target.value)
-            }
-            aria-label="Rule Type"
-          >
-            <option value="ROUND_UP">
-              ROUND_UP
-            </option>
+        <select
+          id="rule-type"
+          value={ruleType}
+          onChange={(event) =>
+            setRuleType(
+              event.target.value
+            )
+          }
+        >
+          <option value="ROUND_UP">
+            ROUND_UP
+          </option>
 
-            <option value="PERCENTAGE">
-              PERCENTAGE
-            </option>
-          </select>
-        </div>
+          <option value="PERCENTAGE">
+            PERCENTAGE
+          </option>
+        </select>
 
-        <div data-testid="type-preview">
-          {ruleType}
-        </div>
+        <label htmlFor="match-percentage">
+          Match Percentage
+        </label>
 
-        <div>
-          <label htmlFor="match-percentage">
-            Match Percentage
-          </label>
+        <input
+          id="match-percentage"
+          type="number"
+          placeholder="Enter match percentage"
+          value={matchPercentage}
+          onChange={(event) =>
+            setMatchPercentage(
+              event.target.value
+            )
+          }
+        />
 
-          <input
-            id="match-percentage"
-            type="number"
-            step="any"
-            placeholder="Match Percentage"
-            value={matchPercentage}
-            onChange={(event) =>
-              setMatchPercentage(event.target.value)
-            }
-          />
-        </div>
+        <label htmlFor="rule-active">
+          Active
+        </label>
 
-        <div>
-          <label>
-            <input
-              type="checkbox"
-              checked={active}
-              onChange={(event) =>
-                setActive(event.target.checked)
-              }
-            />
-            Active
-          </label>
-        </div>
-
-        {error && (
-          <p role="alert">
-            {error}
-          </p>
-        )}
+        <input
+          id="rule-active"
+          type="checkbox"
+          checked={active}
+          onChange={(event) =>
+            setActive(
+              event.target.checked
+            )
+          }
+        />
 
         <button type="submit">
-          Save SavingRule
+          {rule?.id
+            ? "Update Saving Rule"
+            : "Save Saving Rule"}
         </button>
-
-        {onCancel && (
-          <button
-            type="button"
-            onClick={onCancel}
-          >
-            Cancel
-          </button>
-        )}
       </form>
-    </div>
+    </section>
   );
 }
 

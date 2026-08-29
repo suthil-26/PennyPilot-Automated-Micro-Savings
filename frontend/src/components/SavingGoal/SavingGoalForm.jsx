@@ -1,149 +1,246 @@
-import React, { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
+import React, {
+  useEffect,
+  useRef,
+  useState
+} from "react";
+
 import savingGoalService from "../../services/savingGoalService";
+import {
+  triggerNotification
+} from "../NotificationStack";
 
-function SavingGoalForm({ editId, onSaved, onCancel }) {
-  const goal = useSelector((state) =>
-    state.savingGoal.goals?.find(
-      (item) => String(item.id) === String(editId)
-    )
-  );
+function SavingGoalForm({
+  goal,
+  onSaved,
+  onCancel
+}) {
+  const [title, setTitle] =
+    useState("");
 
-  const [title, setTitle] = useState("");
-  const [targetAmount, setTargetAmount] = useState("");
-  const [currentAmount, setCurrentAmount] = useState("");
-  const [error, setError] = useState("");
+  const [targetAmount, setTargetAmount] =
+    useState("");
+
+  const [currentAmount, setCurrentAmount] =
+    useState("");
+
+  const [status, setStatus] =
+    useState("ACTIVE");
+
+  const [error, setError] =
+    useState("");
+
+  const titleRef =
+    useRef(null);
+
+  const modalRef =
+    useRef(null);
+
+  const editing = Boolean(goal?.id);
 
   useEffect(() => {
-    if (editId && goal) {
+    if (goal) {
       setTitle(goal.title || "");
-      setTargetAmount(goal.targetAmount ?? "");
-      setCurrentAmount(goal.currentAmount ?? "");
-    }
-
-    if (!editId) {
+      setTargetAmount(
+        goal.targetAmount ?? ""
+      );
+      setCurrentAmount(
+        goal.currentAmount ?? ""
+      );
+      setStatus(
+        goal.status || "ACTIVE"
+      );
+    } else {
       setTitle("");
       setTargetAmount("");
       setCurrentAmount("");
+      setStatus("ACTIVE");
     }
-  }, [editId, goal]);
+  }, [goal]);
 
   useEffect(() => {
-    if (editId) {
-      const formContainer = document.querySelector(
-        "[data-testid='saving-goal-form']"
-      );
+    if (editing) {
+      titleRef.current?.focus();
 
-      if (
-        formContainer &&
-        typeof formContainer.scrollIntoView === "function"
-      ) {
-        formContainer.scrollIntoView({
-          behavior: "smooth"
-        });
-      }
+      modalRef.current?.scrollIntoView?.({
+        behavior: "smooth",
+        block: "center"
+      });
     }
-  }, [editId]);
+  }, [editing]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
 
+    if (!title.trim()) {
+      const message =
+        "Goal title is required";
+
+      setError(message);
+
+      triggerNotification(
+        message,
+        "warning"
+      );
+
+      return;
+    }
+
+    if (
+      !targetAmount ||
+      Number(targetAmount) <= 0
+    ) {
+      const message =
+        "Target amount must be greater than zero";
+
+      setError(message);
+
+      triggerNotification(
+        message,
+        "warning"
+      );
+
+      return;
+    }
+
     const data = {
-      title: title,
-      targetAmount: parseFloat(targetAmount),
-      currentAmount: parseFloat(currentAmount)
+      title: title.trim(),
+      targetAmount: Number(
+        targetAmount
+      ),
+      currentAmount:
+        Number(currentAmount) || 0,
+      status
     };
 
     try {
-      if (editId) {
-        await savingGoalService.update(editId, data);
+      if (editing) {
+        await savingGoalService.update(
+          goal.id,
+          data
+        );
+
+        triggerNotification(
+          "Saving goal updated successfully",
+          "success"
+        );
       } else {
-        await savingGoalService.create(data);
+        await savingGoalService.create(
+          data
+        );
+
+        triggerNotification(
+          "Saving goal created successfully",
+          "success"
+        );
       }
 
-      if (onSaved) {
-        onSaved();
-      }
+      onSaved?.();
     } catch (err) {
-      setError(
+      const message =
         err.response?.data?.message ||
-        "Unable to save saving goal"
+        "Saving goal operation failed";
+
+      setError(message);
+
+      triggerNotification(
+        message,
+        "warning"
       );
     }
   };
 
   return (
-    <div data-testid="saving-goal-form">
+    <section
+      ref={modalRef}
+      data-testid="saving-goal-modal"
+    >
       <h2>
-        {editId ? "Edit Saving Goal" : "Add Saving Goal"}
+        {editing
+          ? "Edit Saving Goal"
+          : "Create Saving Goal"}
       </h2>
 
       <form onSubmit={handleSubmit}>
-        <div>
-          <label htmlFor="goal-title">
-            Title
-          </label>
+        <label htmlFor="goal-title">
+          Goal Title
+        </label>
 
-          <input
-            id="goal-title"
-            type="text"
-            placeholder="SavingGoal Title"
-            value={title}
-            autoFocus={Boolean(editId)}
-            onChange={(event) => setTitle(event.target.value)}
-            required
-          />
-        </div>
+        <input
+          ref={titleRef}
+          id="goal-title"
+          type="text"
+          placeholder="Enter saving goal title"
+          value={title}
+          onChange={(event) =>
+            setTitle(event.target.value)
+          }
+          required
+        />
 
-        <div data-testid="title-preview">
-          {title}
-        </div>
+        <label htmlFor="target-amount">
+          Target Amount
+        </label>
 
-        <div>
-          <label htmlFor="target-amount">
-            Target Amount
-          </label>
+        <input
+          id="target-amount"
+          type="number"
+          placeholder="Enter target amount"
+          value={targetAmount}
+          onChange={(event) =>
+            setTargetAmount(
+              event.target.value
+            )
+          }
+          required
+        />
 
-          <input
-            id="target-amount"
-            type="number"
-            step="any"
-            placeholder="Enter Target Amount"
-            value={targetAmount}
-            onChange={(event) =>
-              setTargetAmount(event.target.value)
-            }
-            required
-          />
-        </div>
+        <label htmlFor="current-amount">
+          Current Amount
+        </label>
 
-        <div>
-          <label htmlFor="current-amount">
-            Current Amount
-          </label>
+        <input
+          id="current-amount"
+          type="number"
+          placeholder="Enter current amount"
+          value={currentAmount}
+          onChange={(event) =>
+            setCurrentAmount(
+              event.target.value
+            )
+          }
+        />
 
-          <input
-            id="current-amount"
-            type="number"
-            step="any"
-            placeholder="Enter Current Amount"
-            value={currentAmount}
-            onChange={(event) =>
-              setCurrentAmount(event.target.value)
-            }
-            required
-          />
-        </div>
+        <label htmlFor="goal-status">
+          Status
+        </label>
+
+        <select
+          id="goal-status"
+          value={status}
+          onChange={(event) =>
+            setStatus(event.target.value)
+          }
+        >
+          <option value="ACTIVE">
+            ACTIVE
+          </option>
+
+          <option value="COMPLETED">
+            COMPLETED
+          </option>
+        </select>
 
         {error && (
-          <p role="alert">
+          <div role="alert">
             {error}
-          </p>
+          </div>
         )}
 
         <button type="submit">
-          Save SavingGoal
+          {editing
+            ? "Update Saving Goal"
+            : "Save Saving Goal"}
         </button>
 
         {onCancel && (
@@ -155,7 +252,7 @@ function SavingGoalForm({ editId, onSaved, onCancel }) {
           </button>
         )}
       </form>
-    </div>
+    </section>
   );
 }
 
