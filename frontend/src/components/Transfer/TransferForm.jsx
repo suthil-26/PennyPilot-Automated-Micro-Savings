@@ -1,146 +1,191 @@
-import React, { useEffect, useState } from "react";
+import React, {
+  useState
+} from "react";
+
 import transferService from "../../services/transferService";
+import {
+  triggerNotification
+} from "../NotificationStack";
 
 function TransferForm({
-  editId,
   transfer,
-  onSaved,
-  onCancel
+  onSaved
 }) {
-  const [amount, setAmount] = useState("");
-  const [bankAccountId, setBankAccountId] = useState("");
-  const [savingGoalId, setSavingGoalId] = useState("");
-  const [error, setError] = useState("");
+  const [amount, setAmount] =
+    useState(
+      transfer?.amount ?? ""
+    );
 
-  useEffect(() => {
-    if (editId && transfer) {
-      setAmount(transfer.amount ?? "");
+  const [transferDate, setTransferDate] =
+    useState(
+      transfer?.transferDate || ""
+    );
 
-      setBankAccountId(
-        transfer.bankAccount?.id ??
-        transfer.bankAccountId ??
-        ""
-      );
+  const [status, setStatus] =
+    useState(
+      transfer?.status || "PENDING"
+    );
 
-      setSavingGoalId(
-        transfer.savingGoal?.id ??
-        transfer.savingGoalId ??
-        ""
-      );
-    } else if (!editId) {
-      setAmount("");
-      setBankAccountId("");
-      setSavingGoalId("");
-    }
-  }, [editId, transfer]);
+  const [bankAccountId, setBankAccountId] =
+    useState(
+      transfer?.bankAccount?.id || ""
+    );
+
+  const [savingGoalId, setSavingGoalId] =
+    useState(
+      transfer?.savingGoal?.id || ""
+    );
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setError("");
 
     const data = {
-      amount: parseFloat(amount),
-      bankAccountId: Number(bankAccountId),
-      savingGoalId: Number(savingGoalId)
+      amount: Number(amount),
+      transferDate,
+      status,
+      bankAccount: bankAccountId
+        ? { id: Number(bankAccountId) }
+        : null,
+      savingGoal: savingGoalId
+        ? { id: Number(savingGoalId) }
+        : null
     };
 
     try {
-      if (editId) {
-        await transferService.update(editId, data);
+      if (transfer?.id) {
+        await transferService.update(
+          transfer.id,
+          data
+        );
+
+        triggerNotification(
+          "Transfer updated successfully",
+          "success"
+        );
       } else {
-        await transferService.create(data);
+        await transferService.create(
+          data
+        );
+
+        triggerNotification(
+          "Transfer created successfully",
+          "success"
+        );
       }
 
-      if (onSaved) {
-        onSaved();
-      }
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-        "Unable to save transfer"
+      onSaved?.();
+    } catch (error) {
+      triggerNotification(
+        error.response?.data?.message ||
+          "Transfer operation failed",
+        "warning"
       );
     }
   };
 
   return (
-    <div>
-      <h2>
-        {editId ? "Edit Transfer" : "Add Transfer"}
-      </h2>
+    <section>
+      <h2>Transfer</h2>
 
       <form onSubmit={handleSubmit}>
-        <div>
-          <label htmlFor="transfer-amount">
-            Amount
-          </label>
+        <label htmlFor="transfer-amount">
+          Transfer Amount
+        </label>
 
-          <input
-            id="transfer-amount"
-            type="number"
-            step="any"
-            placeholder="Enter Amount"
-            value={amount}
-            onChange={(event) =>
-              setAmount(event.target.value)
-            }
-            required
-          />
-        </div>
+        <input
+          id="transfer-amount"
+          type="number"
+          placeholder="Enter transfer amount"
+          value={amount}
+          onChange={(event) =>
+            setAmount(
+              event.target.value
+            )
+          }
+          required
+        />
 
-        <div>
-          <label htmlFor="bank-account-id">
-            Bank Account ID
-          </label>
+        <label htmlFor="transfer-date">
+          Transfer Date
+        </label>
 
-          <input
-            id="bank-account-id"
-            type="number"
-            placeholder="Bank Account ID"
-            value={bankAccountId}
-            onChange={(event) =>
-              setBankAccountId(event.target.value)
-            }
-            required
-          />
-        </div>
+        <input
+          id="transfer-date"
+          type="date"
+          value={transferDate}
+          onChange={(event) =>
+            setTransferDate(
+              event.target.value
+            )
+          }
+          required
+        />
 
-        <div>
-          <label htmlFor="saving-goal-id">
-            Saving Goal ID
-          </label>
+        <label htmlFor="transfer-status">
+          Status
+        </label>
 
-          <input
-            id="saving-goal-id"
-            type="number"
-            placeholder="Saving Goal ID"
-            value={savingGoalId}
-            onChange={(event) =>
-              setSavingGoalId(event.target.value)
-            }
-            required
-          />
-        </div>
+        <select
+          id="transfer-status"
+          value={status}
+          onChange={(event) =>
+            setStatus(
+              event.target.value
+            )
+          }
+        >
+          <option value="PENDING">
+            PENDING
+          </option>
 
-        {error && (
-          <p role="alert">
-            {error}
-          </p>
-        )}
+          <option value="COMPLETED">
+            COMPLETED
+          </option>
+
+          <option value="FAILED">
+            FAILED
+          </option>
+        </select>
+
+        <label htmlFor="bank-account-id">
+          Bank Account ID
+        </label>
+
+        <input
+          id="bank-account-id"
+          type="number"
+          placeholder="Enter bank account ID"
+          value={bankAccountId}
+          onChange={(event) =>
+            setBankAccountId(
+              event.target.value
+            )
+          }
+        />
+
+        <label htmlFor="saving-goal-id">
+          Saving Goal ID
+        </label>
+
+        <input
+          id="saving-goal-id"
+          type="number"
+          placeholder="Enter saving goal ID"
+          value={savingGoalId}
+          onChange={(event) =>
+            setSavingGoalId(
+              event.target.value
+            )
+          }
+        />
 
         <button type="submit">
-          Save Transfer
+          {transfer?.id
+            ? "Update Transfer"
+            : "Create Transfer"}
         </button>
-
-        {onCancel && (
-          <button
-            type="button"
-            onClick={onCancel}
-          >
-            Cancel
-          </button>
-        )}
       </form>
-    </div>
+    </section>
   );
 }
 

@@ -1,100 +1,79 @@
-import React from "react";
+import React, {
+  useEffect,
+  useState
+} from "react";
+
+import transferService from "../../services/transferService";
 
 function TransferList({
-  transfers = [],
-  role = localStorage.getItem("role"),
+  role,
   onEdit,
-  onDelete,
-  onAdd
+  refreshKey = 0
 }) {
-  const isAdmin =
-    String(role || "").toUpperCase() === "ADMIN";
+  const [transfers, setTransfers] =
+    useState([]);
+
+  const loadTransfers = async () => {
+    try {
+      const response =
+        await transferService.getAll();
+
+      setTransfers(
+        Array.isArray(response.data)
+          ? response.data
+          : []
+      );
+    } catch (error) {
+      setTransfers([]);
+    }
+  };
+
+  useEffect(() => {
+    loadTransfers();
+  }, [refreshKey]);
 
   return (
-    <div>
+    <section>
       <h2>Transfers</h2>
 
-      {isAdmin && (
-        <button
-          type="button"
-          onClick={onAdd}
+      {transfers.length === 0 && (
+        <p>
+          No transfers found.
+        </p>
+      )}
+
+      {transfers.map((transfer) => (
+        <article
+          key={transfer.id}
+          data-testid={`transfer-${transfer.id}`}
         >
-          Add Transfer
-        </button>
-      )}
+          <p>
+            Amount: {transfer.amount}
+          </p>
 
-      {transfers.length === 0 ? (
-        <p>No transfers found.</p>
-      ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Amount</th>
-              <th>Transfer Date</th>
-              <th>Status</th>
-              <th>Reference No</th>
+          <p>
+            Date:{" "}
+            {transfer.transferDate}
+          </p>
 
-              {isAdmin && (
-                <th>Actions</th>
-              )}
-            </tr>
-          </thead>
+          <p>
+            Status: {transfer.status}
+          </p>
 
-          <tbody>
-            {transfers.map((transfer) => (
-              <tr key={transfer.id}>
-                <td>
-                  {transfer.id}
-                </td>
-
-                <td>
-                  {transfer.amount}
-                </td>
-
-                <td>
-                  {transfer.transferDate}
-                </td>
-
-                <td>
-                  {transfer.status}
-                </td>
-
-                <td>
-                  {transfer.referenceNo}
-                </td>
-
-                {isAdmin && (
-                  <td>
-                    {onEdit && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onEdit(transfer.id)
-                        }
-                      >
-                        Edit
-                      </button>
-                    )}
-
-                    {onDelete && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onDelete(transfer.id)
-                        }
-                      >
-                        Delete
-                      </button>
-                    )}
-                  </td>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </div>
+          {role === "ADMIN" &&
+            onEdit && (
+              <button
+                type="button"
+                onClick={() =>
+                  onEdit(transfer)
+                }
+              >
+                Edit
+              </button>
+            )}
+        </article>
+      ))}
+    </section>
   );
 }
 

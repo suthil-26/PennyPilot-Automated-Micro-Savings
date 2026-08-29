@@ -1,114 +1,114 @@
-import React, { useEffect, useState } from "react";
-import { Navigate, Link } from "react-router-dom";
-import bankAccountService from "../services/bankAccountService";
+import React, {
+  useEffect,
+  useState
+} from "react";
+
 import savingGoalService from "../services/savingGoalService";
 
 function Dashboard() {
-  const token = localStorage.getItem("token");
-
-  const [totalLiquidity, setTotalLiquidity] = useState(0);
-  const [activeGoals, setActiveGoals] = useState(0);
+  const [goals, setGoals] =
+    useState([]);
 
   useEffect(() => {
-    if (!token) {
-      return;
-    }
-
-    const loadDashboard = async () => {
+    const loadGoals = async () => {
       try {
-        const accountResponse =
-          await bankAccountService.getAll();
-
-        const goalResponse =
+        const response =
           await savingGoalService.getAll();
 
-        const accounts =
-          accountResponse?.data || [];
-
-        const goals =
-          goalResponse?.data || [];
-
-        const liquidity = accounts.reduce(
-          (total, account) =>
-            total + Number(account.balance || 0),
-          0
+        setGoals(
+          Array.isArray(response.data)
+            ? response.data
+            : []
         );
-
-        const active = goals.filter(
-          (goal) =>
-            String(goal.status || "ACTIVE")
-              .toUpperCase() !== "COMPLETED"
-        ).length;
-
-        setTotalLiquidity(liquidity);
-        setActiveGoals(active);
       } catch (error) {
-        console.error(
-          "Unable to load dashboard",
-          error
-        );
+        setGoals([]);
       }
     };
 
-    loadDashboard();
-  }, [token]);
+    loadGoals();
+  }, []);
 
-  if (!token) {
-    return (
-      <Navigate
-        to="/login"
-        replace
-      />
+  const totalTarget =
+    goals.reduce(
+      (sum, goal) =>
+        sum +
+        Number(
+          goal.targetAmount || 0
+        ),
+      0
     );
-  }
+
+  const totalSaved =
+    goals.reduce(
+      (sum, goal) =>
+        sum +
+        Number(
+          goal.currentAmount || 0
+        ),
+      0
+    );
 
   return (
-    <main>
-      <h1>Dashboard</h1>
+    <main data-testid="dashboard">
+      <h1>
+        Smart Savings Dashboard
+      </h1>
 
-      <section>
-        <h2>Total Liquidity</h2>
+      <div
+        data-testid="chart-container"
+        className="chart-container"
+      >
+        <h2>
+          Saving Progress Chart
+        </h2>
 
+        <div
+          role="img"
+          aria-label="Saving progress chart"
+        >
+          <p>
+            Total Target:{" "}
+            {totalTarget}
+          </p>
+
+          <p>
+            Total Saved:{" "}
+            {totalSaved}
+          </p>
+
+          <progress
+            value={totalSaved}
+            max={
+              totalTarget || 1
+            }
+          />
+        </div>
+      </div>
+
+      <div>
         <p>
-          ${totalLiquidity.toFixed(2)}
+          Total Goals: {goals.length}
         </p>
 
         <p>
-          Active Saving Goals: {activeGoals}
+          Completed Goals:{" "}
+          {
+            goals.filter(
+              (goal) =>
+                String(
+                  goal.status
+                ).toUpperCase() ===
+                  "COMPLETED" ||
+                Number(
+                  goal.currentAmount || 0
+                ) >=
+                  Number(
+                    goal.targetAmount || 0
+                  )
+            ).length
+          }
         </p>
-      </section>
-
-      <section>
-        <h2>Daily Savings Velocity</h2>
-
-        <p>
-          Track your daily saving progress.
-        </p>
-      </section>
-
-      <section>
-        <Link to="/goals">
-          Saving Goals
-        </Link>
-
-        {" "}
-
-        <Link to="/accounts">
-          Bank Accounts
-        </Link>
-
-        {" "}
-
-        <Link to="/rules">
-          Saving Rules
-        </Link>
-
-        {" "}
-
-        <Link to="/simulation">
-          Simulation
-        </Link>
-      </section>
+      </div>
     </main>
   );
 }

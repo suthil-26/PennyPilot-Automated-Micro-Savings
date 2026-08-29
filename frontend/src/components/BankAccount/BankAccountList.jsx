@@ -1,81 +1,82 @@
-import React from "react";
+import React, {
+  useEffect,
+  useState
+} from "react";
+
+import bankAccountService from "../../services/bankAccountService";
 
 function BankAccountList({
-  accounts = [],
   onEdit,
-  onDelete
+  refreshKey = 0
 }) {
+  const [accounts, setAccounts] =
+    useState([]);
+
+  const loadAccounts = async () => {
+    try {
+      const response =
+        await bankAccountService.getAll();
+
+      setAccounts(
+        Array.isArray(response.data)
+          ? response.data
+          : []
+      );
+    } catch (error) {
+      setAccounts([]);
+    }
+  };
+
+  useEffect(() => {
+    loadAccounts();
+  }, [refreshKey]);
+
   return (
-    <div>
+    <section>
       <h2>Bank Accounts</h2>
 
-      {accounts.length === 0 ? (
-        <p>No bank accounts found.</p>
-      ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Bank Name</th>
-              <th>Account Holder</th>
-              <th>Account Number</th>
-              <th>Balance</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {accounts.map((account) => (
-              <tr key={account.id}>
-                <td>
-                  {account.id}
-                </td>
-
-                <td>
-                  {account.bankName}
-                </td>
-
-                <td>
-                  {account.accountHolder}
-                </td>
-
-                <td>
-                  {account.accountNumber}
-                </td>
-
-                <td>
-                  {account.balance}
-                </td>
-
-                <td>
-                  {onEdit && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onEdit(account.id)
-                      }
-                    >
-                      Edit
-                    </button>
-                  )}
-
-                  {onDelete && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onDelete(account.id)
-                      }
-                    >
-                      Delete
-                    </button>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      {accounts.length === 0 && (
+        <p>
+          No bank accounts found.
+        </p>
       )}
-    </div>
+
+      {accounts.map((account) => (
+        <article
+          key={account.id}
+          data-testid={`account-${account.id}`}
+        >
+          <h3>
+            {account.bankName}
+          </h3>
+
+          <p>
+            Account Holder:{" "}
+            {account.accountHolder}
+          </p>
+
+          <p>
+            Account Number:{" "}
+            {account.accountNumber}
+          </p>
+
+          <p>
+            Balance: {account.balance}
+          </p>
+
+          {onEdit && (
+            <button
+              type="button"
+              onClick={() =>
+                onEdit(account)
+              }
+            >
+              Edit
+            </button>
+          )}
+        </article>
+      ))}
+    </section>
   );
 }
 

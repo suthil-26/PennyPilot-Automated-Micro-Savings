@@ -1,45 +1,121 @@
-import React, { useState } from "react";
-import axios from "axios";
+import React, {
+  useState
+} from "react";
+
+import savingRuleService from "../services/savingRuleService";
+import {
+  triggerNotification
+} from "./NotificationStack";
 
 function SimulationTool() {
-  const [amount, setAmount] = useState("");
-  const [result, setResult] = useState("");
-  const [error, setError] = useState("");
+  const [purchaseAmount, setPurchaseAmount] =
+    useState("");
 
-  const handleSimulation = async () => {
-    setResult("");
-    setError("");
+  const [result, setResult] =
+    useState(null);
+
+  const [loading, setLoading] =
+    useState(false);
+
+  const triggerAutomatedRule = async () => {
+    const amount =
+      Number(purchaseAmount);
+
+    if (!amount || amount <= 0) {
+      triggerNotification(
+        "Enter a valid purchase amount",
+        "warning"
+      );
+
+      return;
+    }
+
+    setLoading(true);
+    setResult(null);
 
     try {
-      const response = await axios.post(
-        "/api/simulation/purchase",
-        {
-          amount: parseFloat(amount)
-        }
+      const response =
+        await savingRuleService.getAll();
+
+      const rules =
+        Array.isArray(response.data)
+          ? response.data
+          : [];
+
+      const activeRule =
+        rules.find(
+          (rule) => rule.active
+        );
+
+      if (!activeRule) {
+        const message =
+          "No active saving rule found";
+
+        setResult({
+          message,
+          amount: 0
+        });
+
+        triggerNotification(
+          message,
+          "warning"
+        );
+
+        return;
+      }
+
+      let savingAmount = 0;
+
+      if (
+        activeRule.ruleType ===
+        "ROUND_UP"
+      ) {
+        savingAmount =
+          Math.ceil(amount) -
+          amount;
+      }
+
+      if (
+        activeRule.ruleType ===
+        "PERCENTAGE"
+      ) {
+        savingAmount =
+          amount *
+          (Number(
+            activeRule.matchPercentage
+          ) / 100);
+      }
+
+      setResult({
+        message:
+          "Automated rule triggered successfully",
+        amount:
+          Number(
+            savingAmount.toFixed(2)
+          ),
+        rule:
+          activeRule.ruleType
+      });
+
+      triggerNotification(
+        "Automated saving rule triggered",
+        "success"
       );
-
-      const data = response.data || {};
-
-      const savedAmount =
-        data.savedAmount ?? 0;
-
-      const ruleApplied =
-        data.ruleApplied ?? "";
-
-      setResult(
-        `Simulation Result: Saved $${savedAmount} via rule ${ruleApplied}.`
+    } catch (error) {
+      triggerNotification(
+        "Unable to trigger saving rule",
+        "warning"
       );
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-        "Simulation failed"
-      );
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div>
-      <h2>Simulation Tool</h2>
+    <main data-testid="simulation-tool">
+      <h1>
+        Smart Simulator
+      </h1>
 
       <label htmlFor="purchase-amount">
         Purchase Amount
@@ -48,33 +124,44 @@ function SimulationTool() {
       <input
         id="purchase-amount"
         type="number"
-        step="any"
-        placeholder="Purchase Amount"
-        value={amount}
+        placeholder="Enter purchase amount"
+        value={purchaseAmount}
         onChange={(event) =>
-          setAmount(event.target.value)
+          setPurchaseAmount(
+            event.target.value
+          )
         }
       />
 
       <button
         type="button"
-        onClick={handleSimulation}
+        onClick={
+          triggerAutomatedRule
+        }
+        disabled={loading}
       >
-        Simulate Purchase
+        Trigger Automated Rule
       </button>
 
       {result && (
-        <p>
-          {result}
-        </p>
-      )}
+        <div
+          data-testid="simulation-result"
+        >
+          <p>
+            {result.message}
+          </p>
 
-      {error && (
-        <p role="alert">
-          {error}
-        </p>
+          <p>
+            Rule: {result.rule}
+          </p>
+
+          <p>
+            Saving Amount:{" "}
+            {result.amount}
+          </p>
+        </div>
       )}
-    </div>
+    </main>
   );
 }
 
