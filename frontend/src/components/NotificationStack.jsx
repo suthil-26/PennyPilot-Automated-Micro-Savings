@@ -1,71 +1,149 @@
 import React, {
+  createContext,
+  useCallback,
+  useContext,
   useEffect,
   useState
 } from "react";
 
-let notificationHandler = null;
+const NotificationContext =
+  createContext(null);
+
+let externalNotificationHandler = null;
 
 export function triggerNotification(
   message,
   type = "success"
 ) {
-  if (
-    notificationHandler &&
-    ["success", "warning", "error"].includes(type)
-  ) {
-    notificationHandler({
-      id: Date.now() + Math.random(),
+  if (externalNotificationHandler) {
+    externalNotificationHandler(
       message,
       type
-    });
+    );
   }
 }
 
-function NotificationStack() {
-  const [alerts, setAlerts] = useState([]);
+export function NotificationProvider({
+  children
+}) {
+  const [notifications, setNotifications] =
+    useState([]);
 
-  useEffect(() => {
-    notificationHandler = (notification) => {
-      setAlerts((currentAlerts) => [
-        ...currentAlerts,
-        notification
+  const addNotification = useCallback(
+    (message, type = "success") => {
+      const id =
+        Date.now() +
+        Math.random();
+
+      setNotifications((current) => [
+        ...current,
+        {
+          id,
+          message,
+          type
+        }
       ]);
-    };
+    },
+    []
+  );
 
-    return () => {
-      notificationHandler = null;
-    };
-  }, []);
+  const removeNotification = useCallback(
+    (id) => {
+      setNotifications((current) =>
+        current.filter(
+          (notification) =>
+            notification.id !== id
+        )
+      );
+    },
+    []
+  );
 
   useEffect(() => {
-    const timers = alerts.map((alert) =>
-      setTimeout(() => {
-        setAlerts((currentAlerts) =>
-          currentAlerts.filter(
-            (item) => item.id !== alert.id
-          )
-        );
-      }, 4000)
-    );
+    externalNotificationHandler =
+      addNotification;
 
     return () => {
-      timers.forEach((timer) =>
-        clearTimeout(timer)
-      );
+      externalNotificationHandler = null;
     };
-  }, [alerts]);
+  }, [addNotification]);
 
   return (
-    <div>
-      {alerts.map((alert) => (
-        <div
-          key={alert.id}
-          role="alert"
-          data-testid={`alert-${alert.type}`}
-        >
-          {alert.message}
-        </div>
-      ))}
+    <NotificationContext.Provider
+      value={{
+        notifications,
+        addNotification,
+        removeNotification
+      }}
+    >
+      {children}
+
+      <NotificationStack />
+    </NotificationContext.Provider>
+  );
+}
+
+export function useNotification() {
+  return useContext(
+    NotificationContext
+  );
+}
+
+function NotificationStack() {
+  const context = useContext(
+    NotificationContext
+  );
+
+  if (!context) {
+    return null;
+  }
+
+  const {
+    notifications,
+    removeNotification
+  } = context;
+
+  return (
+    <div
+      aria-live="polite"
+      data-testid="notification-stack"
+    >
+      {notifications.map(
+        (notification) => (
+          <Notification
+            key={notification.id}
+            notification={notification}
+            onDismiss={removeNotification}
+          />
+        )
+      )}
+    </div>
+  );
+}
+
+function Notification({
+  notification,
+  onDismiss
+}) {
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      onDismiss(notification.id);
+    }, 3000);
+
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [
+    notification.id,
+    onDismiss
+  ]);
+
+  return (
+    <div
+      role="alert"
+      data-testid={`alert-${notification.type}`}
+    >
+      {notification.message}
     </div>
   );
 }
