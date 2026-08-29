@@ -4,31 +4,30 @@ const api = axios.create({
   baseURL: "http://localhost:8080/api"
 });
 
-// Add JWT token to every request
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("token");
 
     if (token) {
+      config.headers = config.headers || {};
       config.headers.Authorization = `Bearer ${token}`;
     }
 
     return config;
   },
-  (error) => {
-    return Promise.reject(error);
-  }
+  (error) => Promise.reject(error)
 );
 
-// Handle unauthorized responses
 api.interceptors.response.use(
-  (response) => {
-    return response;
-  },
+  (response) => response,
   (error) => {
-    if (error.response && error.response.status === 401) {
+    if (error.response?.status === 401) {
       localStorage.removeItem("token");
       localStorage.removeItem("role");
+    }
+
+    if (error.response?.status === 500) {
+      console.error("Internal Server Error");
     }
 
     return Promise.reject(error);

@@ -12,6 +12,17 @@ const savingGoalSlice = createSlice({
   reducers: {
     setGoals: (state, action) => {
       state.goals = action.payload || [];
+      state.loading = false;
+      state.error = null;
+    },
+
+    setGoalLoading: (state, action) => {
+      state.loading = action.payload;
+    },
+
+    setGoalError: (state, action) => {
+      state.error = action.payload;
+      state.loading = false;
     },
 
     clearGoalError: (state) => {
@@ -22,6 +33,8 @@ const savingGoalSlice = createSlice({
 
 export const {
   setGoals,
+  setGoalLoading,
+  setGoalError,
   clearGoalError
 } = savingGoalSlice.actions;
 

@@ -12,11 +12,11 @@ const authSlice = createSlice({
   initialState,
   reducers: {
     loginSuccess: (state, action) => {
-      const data = action.payload || {};
+      const payload = action.payload || {};
 
-      state.user = data.user || null;
-      state.token = data.token || null;
-      state.role = data.role || null;
+      state.user = payload.user || null;
+      state.token = payload.token || null;
+      state.role = payload.role || null;
       state.isAuthenticated = true;
     },
 
@@ -29,6 +29,9 @@ const authSlice = createSlice({
   }
 });
 
-export const { loginSuccess, logout } = authSlice.actions;
+export const {
+  loginSuccess,
+  logout
+} = authSlice.actions;
 
 export default authSlice.reducer;
