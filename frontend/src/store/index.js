@@ -5,7 +5,7 @@ import authReducer from "./slices/authSlice";
 export const store = configureStore({
   reducer: {
     auth: authReducer,
-    savingGoal: require("./slices/savingGoalSlice").default,   // ✅ add other slices
+    savingGoal: require("./slices/savingGoalSlice").default,    
     savingRule: require("./slices/savingRuleSlice").default,
     bankAccount: require("./slices/bankAccountSlice").default,
     transfer: require("./slices/transferSlice").default,
