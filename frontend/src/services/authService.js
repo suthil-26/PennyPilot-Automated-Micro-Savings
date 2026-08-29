@@ -1,5 +1,5 @@
 import api from "./api";
-import { loginSuccess, logout } from "../features/auth/authSlice";
+import { loginSuccess, logout } from "../store/slices/authSlice";  // <-- correct path
 
 const authService = {
   login: async (credentials, dispatch) => {
