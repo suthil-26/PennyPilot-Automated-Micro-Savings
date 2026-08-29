@@ -26,10 +26,6 @@ api.interceptors.response.use(
       localStorage.removeItem("role");
     }
 
-    if (error.response?.status === 500) {
-      console.error("Internal Server Error");
-    }
-
     return Promise.reject(error);
   }
 );

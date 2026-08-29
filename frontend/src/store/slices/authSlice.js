@@ -17,7 +17,7 @@ const authSlice = createSlice({
       state.user = payload.user || null;
       state.token = payload.token || null;
       state.role = payload.role || null;
-      state.isAuthenticated = true;
+      state.isAuthenticated = Boolean(payload.token);
     },
 
     logout: (state) => {
