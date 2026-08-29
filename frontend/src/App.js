@@ -42,7 +42,7 @@ function App() {
 
   const fetchGoals = async () => {
     try {
-      // API call can be replaced with your backend endpoint
+       
     } catch (error) {
       setAlert("Failed to load data");
     }
