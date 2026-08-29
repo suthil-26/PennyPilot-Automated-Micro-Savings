@@ -2,7 +2,10 @@ import { createSlice } from "@reduxjs/toolkit";
 
 const authSlice = createSlice({
   name: "auth",
-  initialState: { user: null, isAuthenticated: false },
+  initialState: {
+    user: null,
+    isAuthenticated: false,
+  },
   reducers: {
     loginSuccess: (state, action) => {
       state.user = action.payload;
@@ -15,5 +18,8 @@ const authSlice = createSlice({
   },
 });
 
-export const { loginSuccess, logout } = authSlice.actions;  // ✅ export logout
+// ✅ Export the actions so tests can call store.dispatch(logout())
+export const { loginSuccess, logout } = authSlice.actions;
+
+// ✅ Export the reducer so it can be registered in store/index.js
 export default authSlice.reducer;
