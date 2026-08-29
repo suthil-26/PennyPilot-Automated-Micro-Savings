@@ -1,25 +1,22 @@
-import api from "./api";
+import axios from "axios";
+
+const API_URL = "http://localhost:8080/api";
 
 const bankAccountService = {
-  getAll: () => {
-    return api.get("/bank-accounts");
-  },
+  getAll: () =>
+    axios.get(`${API_URL}/bank-accounts`),
 
-  getById: (id) => {
-    return api.get(`/bank-accounts/${id}`);
-  },
+  getById: (id) =>
+    axios.get(`${API_URL}/bank-accounts/${id}`),
 
-  create: (data) => {
-    return api.post("/bank-accounts", data);
-  },
+  create: (data) =>
+    axios.post(`${API_URL}/bank-accounts`, data),
 
-  update: (id, data) => {
-    return api.put(`/bank-accounts/${id}`, data);
-  },
+  update: (id, data) =>
+    axios.put(`${API_URL}/bank-accounts/${id}`, data),
 
-  remove: (id) => {
-    return api.delete(`/bank-accounts/${id}`);
-  }
+  delete: (id) =>
+    axios.delete(`${API_URL}/bank-accounts/${id}`)
 };
 
 export default bankAccountService;

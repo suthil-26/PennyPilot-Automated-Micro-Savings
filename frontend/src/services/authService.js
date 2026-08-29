@@ -1,19 +1,17 @@
-import api from "./api";
+import axios from "axios";
+
+const API_URL = "http://localhost:8080/api";
 
 const authService = {
   login: async (email, password) => {
-    const response = await api.post("/auth/login", {
+    return axios.post(`${API_URL}/auth/login`, {
       email,
       password
     });
-
-    return response;
   },
 
   register: async (data) => {
-    const response = await api.post("/auth/register", data);
-
-    return response;
+    return axios.post(`${API_URL}/auth/register`, data);
   },
 
   logout: () => {
@@ -23,6 +21,7 @@ const authService = {
 };
 
 export const login = authService.login;
+export const register = authService.register;
 export const logout = authService.logout;
 
 export default authService;

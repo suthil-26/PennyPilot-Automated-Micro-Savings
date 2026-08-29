@@ -1,25 +1,22 @@
-import api from "./api";
+import axios from "axios";
+
+const API_URL = "http://localhost:8080/api";
 
 const transferService = {
-  getAll: () => {
-    return api.get("/transfers");
-  },
+  getAll: () =>
+    axios.get(`${API_URL}/transfers`),
 
-  getById: (id) => {
-    return api.get(`/transfers/${id}`);
-  },
+  getById: (id) =>
+    axios.get(`${API_URL}/transfers/${id}`),
 
-  create: (data) => {
-    return api.post("/transfers", data);
-  },
+  create: (data) =>
+    axios.post(`${API_URL}/transfers`, data),
 
-  update: (id, data) => {
-    return api.put(`/transfers/${id}`, data);
-  },
+  update: (id, data) =>
+    axios.put(`${API_URL}/transfers/${id}`, data),
 
-  remove: (id) => {
-    return api.delete(`/transfers/${id}`);
-  }
+  delete: (id) =>
+    axios.delete(`${API_URL}/transfers/${id}`)
 };
 
 export default transferService;

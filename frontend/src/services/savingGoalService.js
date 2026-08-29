@@ -1,25 +1,22 @@
-import api from "./api";
+import axios from "axios";
+
+const API_URL = "http://localhost:8080/api";
 
 const savingGoalService = {
-  getAll: () => {
-    return api.get("/saving-goals");
-  },
+  getAll: () =>
+    axios.get(`${API_URL}/savinggoals`),
 
-  getById: (id) => {
-    return api.get(`/saving-goals/${id}`);
-  },
+  getById: (id) =>
+    axios.get(`${API_URL}/savinggoals/${id}`),
 
-  create: (data) => {
-    return api.post("/saving-goals", data);
-  },
+  create: (data) =>
+    axios.post(`${API_URL}/savinggoals`, data),
 
-  update: (id, data) => {
-    return api.put(`/saving-goals/${id}`, data);
-  },
+  update: (id, data) =>
+    axios.put(`${API_URL}/savinggoals/${id}`, data),
 
-  remove: (id) => {
-    return api.delete(`/saving-goals/${id}`);
-  }
+  delete: (id) =>
+    axios.delete(`${API_URL}/savinggoals/${id}`)
 };
 
 export default savingGoalService;

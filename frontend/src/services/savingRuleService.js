@@ -1,33 +1,22 @@
-import api from "./api";
+import axios from "axios";
+
+const API_URL = "http://localhost:8080/api";
 
 const savingRuleService = {
-  getAll: (ruleType) => {
-    if (ruleType) {
-      return api.get("/saving-rules", {
-        params: {
-          ruleType: ruleType
-        }
-      });
-    }
+  getAll: () =>
+    axios.get(`${API_URL}/saving-rules`),
 
-    return api.get("/saving-rules");
-  },
+  getById: (id) =>
+    axios.get(`${API_URL}/saving-rules/${id}`),
 
-  getById: (id) => {
-    return api.get(`/saving-rules/${id}`);
-  },
+  create: (data) =>
+    axios.post(`${API_URL}/saving-rules`, data),
 
-  create: (data) => {
-    return api.post("/saving-rules", data);
-  },
+  update: (id, data) =>
+    axios.put(`${API_URL}/saving-rules/${id}`, data),
 
-  update: (id, data) => {
-    return api.put(`/saving-rules/${id}`, data);
-  },
-
-  remove: (id) => {
-    return api.delete(`/saving-rules/${id}`);
-  }
+  delete: (id) =>
+    axios.delete(`${API_URL}/saving-rules/${id}`)
 };
 
 export default savingRuleService;
