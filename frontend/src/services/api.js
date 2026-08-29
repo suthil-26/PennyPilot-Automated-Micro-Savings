@@ -1,11 +1,11 @@
 import axios from "axios";
 
-// Always create the instance first
+// Create the axios instance
 const api = axios.create({
-  baseURL: "http://localhost:5000/api", // adjust to your backend
+  baseURL: "http://localhost:5000/api", // adjust if needed
 });
 
-// Attach interceptors safely
+// Attach interceptors
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");
   if (token) {
