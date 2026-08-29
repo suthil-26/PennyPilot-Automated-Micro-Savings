@@ -1,70 +1,133 @@
-/*import logo from './logo.svg';
-import './App.css';
+import React from "react";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate
+} from "react-router-dom";
 
-function App() {
-  return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
-  );
-}
-
-export default App;*/
-import React, { useState } from "react";
 import { Provider } from "react-redux";
-import { store } from "./store";
+import store from "./store";
+
 import Navbar from "./components/layout/Navbar";
+
 import Login from "./components/Login";
-import ErrorHandler from "./components/ErrorHandler";
+import Register from "./components/Register";
+
+import Dashboard from "./components/Dashboard";
+
 import SavingGoalForm from "./components/SavingGoal/SavingGoalForm";
 import SavingGoalList from "./components/SavingGoal/SavingGoalList";
+
 import SavingRuleForm from "./components/SavingRule/SavingRuleForm";
 import SavingRuleList from "./components/SavingRule/SavingRuleList";
-import Dashboard from "./components/Dashboard";
-import Alert from "./components/Alert";
+
+import BankAccountForm from "./components/BankAccount/BankAccountForm";
+import BankAccountList from "./components/BankAccount/BankAccountList";
+
+import TransferForm from "./components/Transfer/TransferForm";
+import TransferList from "./components/Transfer/TransferList";
+
+import SimulationTool from "./components/SimulationTool";
+import NotificationStack from "./components/NotificationStack";
 
 function App() {
-  const [alertStatus, setAlertStatus] = useState(null);
+  const role = localStorage.getItem("role");
 
   return (
     <Provider store={store}>
-      <div className="App">
-        <h1>Smart Savings Management</h1>
-        <Navbar />
-        <Login />
-        <ErrorHandler error={null} />
+      <BrowserRouter>
+        <Navbar role={role} />
 
-        <section>
-          <h2>Saving Goals</h2>
-          <SavingGoalForm goalId={1} />
-          <SavingGoalList isAdmin={true} />
-        </section>
+        <NotificationStack />
 
-        <section>
-          <h2>Saving Rules</h2>
-          <SavingRuleForm ruleId={1} />
-          <SavingRuleList isAdmin={true} />
-        </section>
+        <Routes>
+          {/* Authentication */}
+          <Route
+            path="/login"
+            element={<Login />}
+          />
 
-        <Dashboard />
+          <Route
+            path="/register"
+            element={<Register />}
+          />
 
-        <button onClick={() => setAlertStatus("success")}>Trigger Success</button>
-        <button onClick={() => setAlertStatus("warning")}>Trigger Warning</button>
-        {alertStatus && <Alert status={alertStatus} />}
-      </div>
+          {/* Dashboard */}
+          <Route
+            path="/"
+            element={<Dashboard />}
+          />
+
+          {/* Saving Goals */}
+          <Route
+            path="/goals"
+            element={
+              <div>
+                <SavingGoalForm />
+                <SavingGoalList />
+              </div>
+            }
+          />
+
+          {/* Saving Rules */}
+          <Route
+            path="/rules"
+            element={
+              <div>
+                <SavingRuleForm />
+                <SavingRuleList />
+              </div>
+            }
+          />
+
+          {/* Bank Accounts */}
+          <Route
+            path="/accounts"
+            element={
+              <div>
+                <BankAccountForm />
+                <BankAccountList />
+              </div>
+            }
+          />
+
+          {/* Transfers */}
+          <Route
+            path="/transfers"
+            element={
+              role === "ADMIN" ? (
+                <div>
+                  <TransferForm />
+                  <TransferList role={role} />
+                </div>
+              ) : (
+                <Navigate
+                  to="/"
+                  replace
+                />
+              )
+            }
+          />
+
+          {/* Simulation */}
+          <Route
+            path="/simulation"
+            element={<SimulationTool />}
+          />
+
+          {/* Unknown URL */}
+          <Route
+            path="*"
+            element={
+              <Navigate
+                to="/"
+                replace
+              />
+            }
+          />
+        </Routes>
+      </BrowserRouter>
     </Provider>
   );
 }

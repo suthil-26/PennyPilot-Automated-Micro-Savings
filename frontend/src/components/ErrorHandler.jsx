@@ -1,12 +1,15 @@
 import React from "react";
 
-const ErrorHandler = ({ error }) => {
-  if (!error) return null;
+function ErrorHandler({ error }) {
+  if (!error) {
+    return null;
+  }
+
   return (
     <div role="alert">
-      <p>{error.message || "An error occurred"}</p>
+      {String(error)}
     </div>
   );
-};
+}
 
 export default ErrorHandler;
