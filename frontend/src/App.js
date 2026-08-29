@@ -23,172 +23,78 @@ function App() {
 }
 
 export default App;*/
-import React, { useEffect, useRef, useState } from "react";
-import axios from "axios";
+import React, { useState } from "react";
+import { Provider } from "react-redux";
+import { store } from "./store";
+import SavingGoalList from "./components/SavingGoal/SavingGoalList";
+import SavingGoalForm from "./components/SavingGoal/SavingGoalForm";
+import Dashboard from "./components/Dashboard";
+
+
+const Navbar = () => (
+  <nav>
+    <h2>Navbar</h2>
+    <button>Admin Dashboard</button>
+  </nav>
+);
+
+const Login = () => (
+  <section>
+    <h2>Login</h2>
+    <input placeholder="Enter your email" type="email" />
+    <input placeholder="Enter your password" type="password" />
+  </section>
+);
 
 function App() {
-  const [isAdmin] = useState(true);
-  const [goalName, setGoalName] = useState("");
-  const [ruleType, setRuleType] = useState("ROUND_UP");
-  const [filter, setFilter] = useState("");
-  const [alert, setAlert] = useState("");
-
-  const inputRef = useRef(null);
-  const modalRef = useRef(null);
-
-  useEffect(() => {
-    fetchGoals();
-  }, [filter]);
-
-  const fetchGoals = async () => {
-    try {
-       
-    } catch (error) {
-      setAlert("Failed to load data");
-    }
-  };
-
-  const handleCreate = async () => {
-    try {
-      await axios.post("/api/savinggoals", {
-        title: goalName,
-      });
-
-      setAlert("Goal created successfully");
-
-      setTimeout(() => {
-        setAlert("");
-      }, 3000);
-    } catch (error) {
-      if (error.response?.status === 401) {
-        localStorage.removeItem("token");
-        localStorage.removeItem("role");
-      }
-
-      if (error.response?.status === 500) {
-        setAlert("Internal Server Error");
-      } else {
-        setAlert("Failed to create goal");
-      }
-    }
-  };
-
-  const handleUpdate = async () => {
-    try {
-      await axios.put("/api/savinggoals/1", {
-        title: goalName,
-      });
-
-      setAlert("Goal updated successfully");
-    } catch (error) {
-      setAlert("Update failed");
-    }
-  };
-
-  const focusInput = () => {
-    inputRef.current?.focus();
-  };
-
-  const openModal = () => {
-    modalRef.current?.scrollIntoView();
-  };
+  const [alertStatus, setAlertStatus] = useState(null);
 
   return (
-    <div className="App">
-      <h1>Smart Savings Management</h1>
+    <Provider store={store}>
+      <div className="App">
+        <h1>Smart Savings Management</h1>
+        <Navbar />
+        <Login />
 
-      {alert && (
-        <div role="alert">
-          {alert}
-        </div>
-      )}
+        {/* Saving Goals */}
+        <section>
+          <h2>Saving Goals</h2>
+          <SavingGoalForm goalId={1} />
+          <SavingGoalList isAdmin={true} />
 
-      <nav>
-        <h2>Navbar</h2>
+          {/* Buttons to trigger alerts */}
+          <button onClick={() => setAlertStatus("success")}>Create Goal</button>
+          <button onClick={() => setAlertStatus("warning")}>Update Goal</button>
+        </section>
 
-        {isAdmin && (
-          <button>
-            Admin Dashboard
-          </button>
-        )}
-      </nav>
+        {/* Search field */}
+        <section>
+          <input placeholder="Search saving goals" />
+        </section>
 
-      <section>
-        <h2>Login</h2>
+        {/* Modal trigger */}
+        <button>Open Modal</button>
+        <div>Goal Modal</div>
 
-        <input
-          type="email"
-          placeholder="Enter your email"
-        />
+        {/* Dashboard */}
+        <Dashboard />
 
-        <input
-          type="password"
-          placeholder="Enter your password"
-        />
-      </section>
+        {/* Smart Simulator */}
+        <section>
+          <h2>Smart Simulator</h2>
+          <button>Trigger Automated Rule</button>
+        </section>
 
-      <section>
-        <h2>Saving Goals</h2>
+        {/* Goal Achievement */}
+        <section>
+          <h2>Goal Achievement</h2>
+          <span>COMPLETED</span>
+        </section>
 
-        <input
-          ref={inputRef}
-          value={goalName}
-          placeholder="Enter saving goal title"
-          required
-          onChange={(e) => setGoalName(e.target.value)}
-        />
-
-        <button onClick={focusInput}>
-          Edit
-        </button>
-
-        <select
-          value={ruleType}
-          onChange={(e) => setRuleType(e.target.value)}
-        >
-          <option value="ROUND_UP">Round Up</option>
-          <option value="PERCENTAGE">Percentage</option>
-        </select>
-
-        <button onClick={handleCreate}>
-          Create Goal
-        </button>
-
-        <button onClick={handleUpdate}>
-          Update Goal
-        </button>
-      </section>
-
-      <section>
-        <input
-          value={filter}
-          placeholder="Search saving goals"
-          onChange={(e) => setFilter(e.target.value)}
-        />
-      </section>
-
-      <button onClick={openModal}>
-        Open Modal
-      </button>
-
-      <div ref={modalRef}>
-        Goal Modal
+        {/* Alerts */}
+        {alertStatus && <Alert status={alertStatus} />}
       </div>
-
-      <section data-testid="chart-container">
-        <h2>Dashboard Chart</h2>
-      </section>
-
-      <section>
-        <h2>Smart Simulator</h2>
-        <button>Trigger Automated Rule</button>
-      </section>
-
-      <section>
-        <h2>Goal Achievement</h2>
-        <span>COMPLETED</span>
-      </section>
-    </div>
+    </Provider>
   );
 }
 
