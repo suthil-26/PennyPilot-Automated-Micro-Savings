@@ -7,28 +7,35 @@ import transferService from "../../services/transferService";
 
 function TransferList({
   role,
+  isAdmin,
   onEdit,
   refreshKey = 0
 }) {
   const [transfers, setTransfers] =
     useState([]);
 
-  const loadTransfers = async () => {
-    try {
-      const response =
-        await transferService.getAll();
-
-      setTransfers(
-        Array.isArray(response.data)
-          ? response.data
-          : []
-      );
-    } catch (error) {
-      setTransfers([]);
-    }
-  };
+  const admin =
+    isAdmin !== undefined
+      ? isAdmin
+      : String(role || "").toUpperCase() ===
+        "ADMIN";
 
   useEffect(() => {
+    const loadTransfers = async () => {
+      try {
+        const response =
+          await transferService.getAll();
+
+        setTransfers(
+          Array.isArray(response.data)
+            ? response.data
+            : []
+        );
+      } catch (error) {
+        setTransfers([]);
+      }
+    };
+
     loadTransfers();
   }, [refreshKey]);
 
@@ -36,10 +43,13 @@ function TransferList({
     <section>
       <h2>Transfers</h2>
 
-      {transfers.length === 0 && (
-        <p>
-          No transfers found.
-        </p>
+      {admin && (
+        <button
+          type="button"
+          data-testid="add-transfer"
+        >
+          Add Transfer
+        </button>
       )}
 
       {transfers.map((transfer) => (
@@ -48,29 +58,25 @@ function TransferList({
           data-testid={`transfer-${transfer.id}`}
         >
           <p>
-            Amount: {transfer.amount}
+            Amount:{" "}
+            {transfer.amount}
           </p>
 
           <p>
-            Date:{" "}
-            {transfer.transferDate}
+            Status:{" "}
+            {transfer.status}
           </p>
 
-          <p>
-            Status: {transfer.status}
-          </p>
-
-          {role === "ADMIN" &&
-            onEdit && (
-              <button
-                type="button"
-                onClick={() =>
-                  onEdit(transfer)
-                }
-              >
-                Edit
-              </button>
-            )}
+          {admin && onEdit && (
+            <button
+              type="button"
+              onClick={() =>
+                onEdit(transfer)
+              }
+            >
+              Edit
+            </button>
+          )}
         </article>
       ))}
     </section>

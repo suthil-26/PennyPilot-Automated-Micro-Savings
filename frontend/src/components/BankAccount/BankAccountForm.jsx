@@ -1,182 +1,131 @@
 import React, {
+  useEffect,
   useState
 } from "react";
 
-import bankAccountService from "../../services/bankAccountService";
-import {
-  triggerNotification
-} from "../NotificationStack";
+import savingRuleService from "../../services/savingRuleService";
 
-function BankAccountForm({
-  account,
-  onSaved
+function SavingRuleList({
+  onEdit,
+  refreshKey = 0
 }) {
-  const [bankName, setBankName] =
-    useState(account?.bankName || "");
+  const [rules, setRules] =
+    useState([]);
 
-  const [accountHolder, setAccountHolder] =
-    useState(
-      account?.accountHolder || ""
-    );
+  const [filter, setFilter] =
+    useState("ALL");
 
-  const [accountNumber, setAccountNumber] =
-    useState(
-      account?.accountNumber || ""
-    );
+  useEffect(() => {
+    let mounted = true;
 
-  const [accountType, setAccountType] =
-    useState(
-      account?.accountType || "SAVINGS"
-    );
+    const loadRules = async () => {
+      try {
+        const response =
+          await savingRuleService.getAll();
 
-  const [balance, setBalance] =
-    useState(account?.balance ?? "");
+        if (!mounted) {
+          return;
+        }
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-
-    const data = {
-      bankName,
-      accountHolder,
-      accountNumber,
-      accountType,
-      balance: Number(balance) || 0
+        setRules(
+          Array.isArray(response.data)
+            ? response.data
+            : []
+        );
+      } catch (error) {
+        if (mounted) {
+          setRules([]);
+        }
+      }
     };
 
-    try {
-      if (account?.id) {
-        await bankAccountService.update(
-          account.id,
-          data
-        );
+    loadRules();
 
-        triggerNotification(
-          "Bank account updated successfully",
-          "success"
-        );
-      } else {
-        await bankAccountService.create(
-          data
-        );
+    return () => {
+      mounted = false;
+    };
+  }, [refreshKey, filter]);
 
-        triggerNotification(
-          "Bank account created successfully",
-          "success"
+  const filteredRules =
+    filter === "ALL"
+      ? rules
+      : rules.filter(
+          (rule) =>
+            rule.ruleType === filter
         );
-      }
-
-      onSaved?.();
-    } catch (error) {
-      triggerNotification(
-        error.response?.data?.message ||
-          "Bank account operation failed",
-        "warning"
-      );
-    }
-  };
 
   return (
     <section>
-      <h2>Bank Account</h2>
+      <h2>Saving Rules</h2>
 
-      <form onSubmit={handleSubmit}>
-        <label htmlFor="bank-name">
-          Bank Name
-        </label>
+      <label htmlFor="rule-filter">
+        Filter Rules
+      </label>
 
-        <input
-          id="bank-name"
-          type="text"
-          placeholder="Enter bank name"
-          value={bankName}
-          onChange={(event) =>
-            setBankName(
-              event.target.value
-            )
-          }
-          required
-        />
+      <select
+        id="rule-filter"
+        data-testid="filter-dropdown"
+        aria-label="Filter Saving Rules"
+        value={filter}
+        onChange={(event) =>
+          setFilter(
+            event.target.value
+          )
+        }
+      >
+        <option value="ALL">
+          All
+        </option>
 
-        <label htmlFor="account-holder">
-          Account Holder
-        </label>
+        <option value="ROUND_UP">
+          ROUND_UP
+        </option>
 
-        <input
-          id="account-holder"
-          type="text"
-          placeholder="Enter account holder name"
-          value={accountHolder}
-          onChange={(event) =>
-            setAccountHolder(
-              event.target.value
-            )
-          }
-          required
-        />
+        <option value="PERCENTAGE">
+          PERCENTAGE
+        </option>
+      </select>
 
-        <label htmlFor="account-number">
-          Account Number
-        </label>
-
-        <input
-          id="account-number"
-          type="text"
-          placeholder="Enter bank account number"
-          value={accountNumber}
-          onChange={(event) =>
-            setAccountNumber(
-              event.target.value
-            )
-          }
-          required
-        />
-
-        <label htmlFor="account-type">
-          Account Type
-        </label>
-
-        <select
-          id="account-type"
-          value={accountType}
-          onChange={(event) =>
-            setAccountType(
-              event.target.value
-            )
-          }
+      {filteredRules.map((rule) => (
+        <article
+          key={rule.id}
+          data-testid={`rule-${rule.id}`}
         >
-          <option value="SAVINGS">
-            SAVINGS
-          </option>
+          <h3>
+            {rule.ruleName}
+          </h3>
 
-          <option value="CURRENT">
-            CURRENT
-          </option>
-        </select>
+          <p>
+            Type:{" "}
+            {rule.ruleType}
+          </p>
 
-        <label htmlFor="balance">
-          Balance
-        </label>
+          <p>
+            Match:{" "}
+            {rule.matchPercentage || 0}%
+          </p>
 
-        <input
-          id="balance"
-          type="number"
-          placeholder="Enter account balance"
-          value={balance}
-          onChange={(event) =>
-            setBalance(
-              event.target.value
-            )
-          }
-        />
+          <p>
+            Status:{" "}
+            {rule.active
+              ? "ACTIVE"
+              : "INACTIVE"}
+          </p>
 
-        <button type="submit">
-          {account?.id
-            ? "Update Bank Account"
-            : "Create Bank Account"}
-        </button>
-      </form>
+          {onEdit && (
+            <button
+              type="button"
+              onClick={() =>
+                onEdit(rule)
+              }
+            >
+              Edit
+            </button>
+          )}
+        </article>
+      ))}
     </section>
   );
 }
 
-export default BankAccountForm;
+export default SavingRuleList;

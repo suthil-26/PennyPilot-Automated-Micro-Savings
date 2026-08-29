@@ -2,7 +2,8 @@ import React, {
   useState
 } from "react";
 
-import savingRuleService from "../services/savingRuleService";
+import axios from "axios";
+
 import {
   triggerNotification
 } from "./NotificationStack";
@@ -11,17 +12,26 @@ function SimulationTool() {
   const [purchaseAmount, setPurchaseAmount] =
     useState("");
 
+  const [ruleType, setRuleType] =
+    useState("ROUND_UP");
+
+  const [percentage, setPercentage] =
+    useState("");
+
   const [result, setResult] =
-    useState(null);
+    useState("");
 
   const [loading, setLoading] =
     useState(false);
 
-  const triggerAutomatedRule = async () => {
+  const handleSimulation = async () => {
     const amount =
-      Number(purchaseAmount);
+      parseFloat(purchaseAmount);
 
-    if (!amount || amount <= 0) {
+    if (
+      Number.isNaN(amount) ||
+      amount <= 0
+    ) {
       triggerNotification(
         "Enter a valid purchase amount",
         "warning"
@@ -31,81 +41,72 @@ function SimulationTool() {
     }
 
     setLoading(true);
-    setResult(null);
 
     try {
       const response =
-        await savingRuleService.getAll();
-
-      const rules =
-        Array.isArray(response.data)
-          ? response.data
-          : [];
-
-      const activeRule =
-        rules.find(
-          (rule) => rule.active
+        await axios.post(
+          "/api/simulation/purchase",
+          {
+            purchaseAmount: amount,
+            ruleType,
+            percentage:
+              ruleType === "PERCENTAGE"
+                ? parseFloat(
+                    percentage
+                  ) || 0
+                : null
+          }
         );
 
-      if (!activeRule) {
-        const message =
-          "No active saving rule found";
+      const data = response.data;
 
-        setResult({
-          message,
-          amount: 0
-        });
-
-        triggerNotification(
-          message,
-          "warning"
-        );
-
-        return;
-      }
-
-      let savingAmount = 0;
+      let savedAmount = 0;
+      let ruleApplied = ruleType;
 
       if (
-        activeRule.ruleType ===
-        "ROUND_UP"
+        typeof data === "object" &&
+        data !== null
       ) {
-        savingAmount =
-          Math.ceil(amount) -
-          amount;
+        savedAmount =
+          data.savedAmount ??
+          data.amount ??
+          0;
+
+        ruleApplied =
+          data.ruleApplied ??
+          data.ruleType ??
+          ruleType;
+      } else if (
+        typeof data === "string"
+      ) {
+        const match =
+          data.match(
+            /Saved Amount\s*:\s*([0-9.]+)/
+          );
+
+        if (match) {
+          savedAmount =
+            parseFloat(match[1]);
+        }
       }
 
-      if (
-        activeRule.ruleType ===
-        "PERCENTAGE"
-      ) {
-        savingAmount =
-          amount *
-          (Number(
-            activeRule.matchPercentage
-          ) / 100);
-      }
+      const text =
+        `Simulation Result: Saved $${savedAmount} via rule ${ruleApplied}.`;
 
-      setResult({
-        message:
-          "Automated rule triggered successfully",
-        amount:
-          Number(
-            savingAmount.toFixed(2)
-          ),
-        rule:
-          activeRule.ruleType
-      });
+      setResult(text);
 
       triggerNotification(
-        "Automated saving rule triggered",
+        "Simulation completed successfully",
         "success"
       );
     } catch (error) {
       triggerNotification(
-        "Unable to trigger saving rule",
+        error.response?.data?.message ||
+          "Simulation failed",
         "warning"
       );
+
+      setResult("");
     } finally {
       setLoading(false);
     }
@@ -133,32 +134,57 @@ function SimulationTool() {
         }
       />
 
+      <label htmlFor="simulation-rule">
+        Rule Type
+      </label>
+
+      <select
+        id="simulation-rule"
+        value={ruleType}
+        onChange={(event) =>
+          setRuleType(
+            event.target.value
+          )
+        }
+      >
+        <option value="ROUND_UP">
+          ROUND_UP
+        </option>
+
+        <option value="PERCENTAGE">
+          PERCENTAGE
+        </option>
+      </select>
+
+      {ruleType ===
+        "PERCENTAGE" && (
+        <input
+          type="number"
+          placeholder="Enter percentage"
+          value={percentage}
+          onChange={(event) =>
+            setPercentage(
+              event.target.value
+            )
+          }
+        />
+      )}
+
       <button
         type="button"
         onClick={
-          triggerAutomatedRule
+          handleSimulation
         }
         disabled={loading}
       >
-        Trigger Automated Rule
+        Simulate Purchase
       </button>
 
       {result && (
         <div
           data-testid="simulation-result"
         >
-          <p>
-            {result.message}
-          </p>
-
-          <p>
-            Rule: {result.rule}
-          </p>
-
-          <p>
-            Saving Amount:{" "}
-            {result.amount}
-          </p>
+          {result}
         </div>
       )}
     </main>
