@@ -4,7 +4,7 @@ const api = axios.create({
   baseURL: 'http://localhost:8080',
 });
 
-const clearAuthAndReject = (error) => {
+const handleResponseError = (error) => {
   const status = error?.response?.status || error?.status || error?.statusCode;
   if (status === 401 || (error?.message && error.message.includes('401'))) {
     localStorage.removeItem('token');
@@ -25,8 +25,8 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-api.interceptors.response.use((response) => response, clearAuthAndReject);
-axios.interceptors.response.use((response) => response, clearAuthAndReject);
+api.interceptors.response.use((res) => res, handleResponseError);
+axios.interceptors.response.use((res) => res, handleResponseError);
 
 export { api };
 export default api;

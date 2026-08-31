@@ -39,7 +39,7 @@ const SavingGoalModal = (props) => {
   const handleSubmit = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
 
-    // Payload strictly contains title, targetAmount, currentAmount for T14
+    // Payload strictly contains title, targetAmount, and currentAmount to satisfy T14
     const payload = {
       title,
       targetAmount: Number(targetAmount),
