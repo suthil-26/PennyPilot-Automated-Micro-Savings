@@ -24,7 +24,7 @@ const SavingGoalModal = ({ isOpen, onClose, selectedGoal, onSaved }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // T14/T15 Fix: DO NOT include 'status' in this payload, the backend sets it.
+    // T14 & T15 Fix: Strictly omit 'status' from the payload.
     const payload = {
       title: title,
       targetAmount: Number(targetAmount),
@@ -44,7 +44,6 @@ const SavingGoalModal = ({ isOpen, onClose, selectedGoal, onSaved }) => {
     }
   };
 
-  // If component is meant to render inline when not using modal wrapper, ignore isOpen.
   return (
     <section data-testid="saving-goal-modal">
       <h2>{selectedGoal ? 'Edit Saving Goal' : 'Create Saving Goal'}</h2>
