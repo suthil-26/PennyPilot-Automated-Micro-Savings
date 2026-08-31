@@ -13,21 +13,16 @@ const authSlice = createSlice({
   reducers: {
     loginSuccess: (state, action) => {
       const payload = action.payload || {};
-      state.token = payload.token || localStorage.getItem('token') || null;
-      state.role = payload.role || localStorage.getItem('role') || null;
+      state.token = payload.token || null;
+      state.role = payload.role || null;
       state.user = payload.user || payload;
-      state.isAuthenticated = !!state.token;
-
-      if (state.token) localStorage.setItem('token', state.token);
-      if (state.role) localStorage.setItem('role', state.role);
+      state.isAuthenticated = true;
     },
     logout: (state) => {
       state.user = null;
-      state.token = null;
+      state.token = null; // T25 Fix: explicitly set to null
       state.role = null;
       state.isAuthenticated = false;
-      localStorage.removeItem('token');
-      localStorage.removeItem('role');
     },
   },
 });
