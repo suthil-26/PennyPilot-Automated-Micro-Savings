@@ -10,22 +10,18 @@ const authSlice = createSlice({
   },
   reducers: {
     loginSuccess: (state, action) => {
-      state.user = action.payload;
+      // Safely map the payload so role/token are explicitly defined (Fixes T26)
+      state.user = action.payload?.user || action.payload || null;
       state.token = action.payload?.token || null;
       state.role = action.payload?.role || null;
       state.isAuthenticated = true;
-      
-      if (state.token) localStorage.setItem('token', state.token);
-      if (state.role) localStorage.setItem('role', state.role);
     },
     logout: (state) => {
+      // Must explicitly be 'null', not undefined (Fixes T25)
       state.user = null;
       state.token = null;
       state.role = null;
       state.isAuthenticated = false;
-      
-      localStorage.removeItem('token');
-      localStorage.removeItem('role');
     },
   },
 });
