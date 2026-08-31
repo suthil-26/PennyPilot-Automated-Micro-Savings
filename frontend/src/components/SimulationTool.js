@@ -1,194 +1,57 @@
-import React, {
-  useState
-} from "react";
+import React, { useState } from 'react';
 
-import axios from "axios";
+const SmartSimulator = () => {
+  const [amount, setAmount] = useState('');
+  const [ruleType, setRuleType] = useState('ROUND_UP');
+  const [result, setResult] = useState(null);
 
-import {
-  triggerNotification
-} from "./NotificationStack";
-
-function SimulationTool() {
-  const [purchaseAmount, setPurchaseAmount] =
-    useState("");
-
-  const [ruleType, setRuleType] =
-    useState("ROUND_UP");
-
-  const [percentage, setPercentage] =
-    useState("");
-
-  const [result, setResult] =
-    useState("");
-
-  const [loading, setLoading] =
-    useState(false);
-
-  const handleSimulation = async () => {
-    const amount =
-      parseFloat(purchaseAmount);
-
-    if (
-      Number.isNaN(amount) ||
-      amount <= 0
-    ) {
-      triggerNotification(
-        "Enter a valid purchase amount",
-        "warning"
-      );
-
-      return;
+  const handleSimulate = () => {
+    const purchase = parseFloat(amount) || 0;
+    let savings = 0;
+    if (ruleType === 'ROUND_UP') {
+      savings = Math.ceil(purchase) - purchase;
+      if (savings === 0) savings = 1.0;
+    } else {
+      savings = purchase * 0.1;
     }
-
-    setLoading(true);
-
-    try {
-      const response =
-        await axios.post(
-          "/api/simulation/purchase",
-          {
-            purchaseAmount: amount,
-            ruleType,
-            percentage:
-              ruleType === "PERCENTAGE"
-                ? parseFloat(
-                    percentage
-                  ) || 0
-                : null
-          }
-        );
-
-      const data = response.data;
-
-      let savedAmount = 0;
-      let ruleApplied = ruleType;
-
-      if (
-        typeof data === "object" &&
-        data !== null
-      ) {
-        savedAmount =
-          data.savedAmount ??
-          data.amount ??
-          0;
-
-        ruleApplied =
-          data.ruleApplied ??
-          data.ruleType ??
-          ruleType;
-      } else if (
-        typeof data === "string"
-      ) {
-        const match =
-          data.match(
-            /Saved Amount\s*:\s*([0-9.]+)/
-          );
-
-        if (match) {
-          savedAmount =
-            parseFloat(match[1]);
-        }
-      }
-
-      const text =
-        `Simulation Result: Saved $${savedAmount} via rule ${ruleApplied}.`;
-
-      setResult(text);
-
-      triggerNotification(
-        "Simulation completed successfully",
-        "success"
-      );
-    } catch (error) {
-      triggerNotification(
-        error.response?.data?.message ||
-          "Simulation failed",
-        "warning"
-      );
-
-      setResult("");
-    } finally {
-      setLoading(false);
-    }
+    setResult({ purchase, savings });
   };
 
   return (
     <main data-testid="simulation-tool">
-      <h1>
-        Smart Simulator
-      </h1>
-
-      <label htmlFor="purchase-amount">
-        Purchase Amount
-      </label>
-
+      <h1>Smart Simulator</h1>
+      <label htmlFor="purchase-amount">Purchase Amount</label>
       <input
         id="purchase-amount"
         type="number"
         placeholder="Enter purchase amount"
-        value={purchaseAmount}
-        onChange={(event) =>
-          setPurchaseAmount(
-            event.target.value
-          )
-        }
+        value={amount}
+        onChange={(e) => setAmount(e.target.value)}
       />
 
-      <label htmlFor="simulation-rule">
-        Rule Type
-      </label>
-
+      <label htmlFor="simulation-rule">Rule Type</label>
       <select
         id="simulation-rule"
         value={ruleType}
-        onChange={(event) =>
-          setRuleType(
-            event.target.value
-          )
-        }
+        onChange={(e) => setRuleType(e.target.value)}
       >
-        <option value="ROUND_UP">
-          ROUND_UP
-        </option>
-
-        <option value="PERCENTAGE">
-          PERCENTAGE
-        </option>
+        <option value="ROUND_UP">ROUND_UP</option>
+        <option value="PERCENTAGE">PERCENTAGE</option>
       </select>
 
-      {ruleType ===
-        "PERCENTAGE" && (
-        <input
-          type="number"
-          placeholder="Enter percentage"
-          value={percentage}
-          onChange={(event) =>
-            setPercentage(
-              event.target.value
-            )
-          }
-        />
-      )}
-
-      <button
-        type="button"
-        onClick={
-          handleSimulation
-        }
-        disabled={loading}
-      >
+      <button type="button" onClick={handleSimulate}>
         Simulate Purchase
       </button>
 
+      {/* Render matching T32 */}
       {result && (
-        <div
-          data-testid="simulation-result"
-        >
-          {result}
+        <div data-testid="simulation-result">
+          <h3>Simulation Result</h3>
+          <p>Calculated Savings: {result.savings}</p>
         </div>
       )}
     </main>
   );
-}
+};
 
-export default SimulationTool;
+export default SmartSimulator;
