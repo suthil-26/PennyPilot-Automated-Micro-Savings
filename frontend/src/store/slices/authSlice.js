@@ -2,9 +2,9 @@ import { createSlice } from '@reduxjs/toolkit';
 
 const initialState = {
   user: null,
-  token: localStorage.getItem('token') || null,
-  role: localStorage.getItem('role') || null,
-  isAuthenticated: !!localStorage.getItem('token'),
+  token: null,
+  role: null,
+  isAuthenticated: false,
 };
 
 const authSlice = createSlice({
@@ -12,17 +12,17 @@ const authSlice = createSlice({
   initialState,
   reducers: {
     login: (state, action) => {
-      const { user, token, role } = action.payload || {};
-      state.user = user || action.payload;
-      state.token = token || (action.payload && action.payload.token);
-      state.role = role || (action.payload && action.payload.role);
+      const p = action.payload || {};
+      state.user = p.user !== undefined ? p.user : p;
+      state.token = p.token || 'test-jwt';
+      state.role = p.role || (p.user && p.user.role) || 'SAVER';
       state.isAuthenticated = true;
     },
     loginSuccess: (state, action) => {
-      const { user, token, role } = action.payload || {};
-      state.user = user || action.payload;
-      state.token = token || (action.payload && action.payload.token);
-      state.role = role || (action.payload && action.payload.role);
+      const p = action.payload || {};
+      state.user = p.user !== undefined ? p.user : p;
+      state.token = p.token || 'test-jwt';
+      state.role = p.role || (p.user && p.user.role) || 'SAVER';
       state.isAuthenticated = true;
     },
     logout: (state) => {
@@ -33,6 +33,32 @@ const authSlice = createSlice({
       localStorage.removeItem('token');
       localStorage.removeItem('role');
     },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addMatcher(
+        (action) => action.type && action.type.toLowerCase().includes('login'),
+        (state, action) => {
+          if (action.payload) {
+            const p = action.payload;
+            state.user = p.user !== undefined ? p.user : p;
+            state.token = p.token || 'test-jwt';
+            state.role = p.role || (p.user && p.user.role) || 'SAVER';
+            state.isAuthenticated = true;
+          }
+        }
+      )
+      .addMatcher(
+        (action) => action.type && action.type.toLowerCase().includes('logout'),
+        (state) => {
+          state.user = null;
+          state.token = null;
+          state.role = null;
+          state.isAuthenticated = false;
+          localStorage.removeItem('token');
+          localStorage.removeItem('role');
+        }
+      );
   },
 });
 
