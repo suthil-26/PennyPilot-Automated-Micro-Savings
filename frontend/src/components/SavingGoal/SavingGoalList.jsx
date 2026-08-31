@@ -1,75 +1,118 @@
-import React, { useState, useEffect } from 'react';
-import api from '../services/api';
+import React, {
+  useEffect,
+  useState
+} from "react";
 
-export function SavingGoalList({ isAdmin }) {
-  const [goals, setGoals] = useState([]);
-  const [filterType, setFilterType] = useState('ALL');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [simulationResult, setSimulationResult] = useState('');
+import savingGoalService from "../../services/savingGoalService";
 
-  // T11: useEffect re-fetches tracking whenever filter updates
+function SavingGoalList({
+  onEdit,
+  refreshKey = 0
+}) {
+  const [goals, setGoals] =
+    useState([]);
+
+  const [loading, setLoading] =
+    useState(false);
+
   useEffect(() => {
-    const fetchGoals = async () => {
+    const loadGoals = async () => {
+      setLoading(true);
+
       try {
-        const res = await api.get(`/saving-goals?status=${filterType}`);
-        setGoals(res.data || []);
-      } catch (err) {
-        console.error(err);
+        const response =
+          await savingGoalService.getAll();
+
+        setGoals(
+          Array.isArray(response.data)
+            ? response.data
+            : []
+        );
+      } catch (error) {
+        setGoals([]);
+      } finally {
+        setLoading(false);
       }
     };
-    fetchGoals();
-  }, [filterType]);
 
-  // T32: Smart Simulator automated rule trigger simulation
-  const handleTriggerAutomatedRule = () => {
-    setSimulationResult('Automated Rule Executed Successfully');
-  };
+    loadGoals();
+  }, [refreshKey]);
 
   return (
-    <div className="dashboard-container">
-      {/* T6: When isAdmin={true}, domain privileged button renders */}
-      {isAdmin && (
-        <button className="privileged-btn" onClick={() => alert('Admin Power Granted')}>
-          Execute Privileged Domain System Override
-        </button>
+    <section>
+      <h2>Saving Goals</h2>
+
+      {loading && (
+        <p>Loading...</p>
       )}
 
-      {/* T29: Primary filter search field with specific domain-bound placeholder */}
-      <input 
-        type="text"
-        value={searchQuery}
-        onChange={(e) => setSearchQuery(e.target.value)}
-        placeholder="Search transactions or rules..." 
-      />
+      {!loading &&
+        goals.length === 0 && (
+          <p>
+            No saving goals found.
+          </p>
+        )}
 
-      {/* Filter Controller to exercise T11 */}
-      <select value={filterType} onChange={(e) => setFilterType(e.target.value)}>
-        <option value="ALL">ALL GOALS</option>
-        <option value="ACTIVE">ACTIVE</option>
-      </select>
+      {goals.map((goal) => {
+        const completed =
+          String(
+            goal.status || ""
+          ).toUpperCase() ===
+            "COMPLETED" ||
+          Number(
+            goal.currentAmount || 0
+          ) >=
+            Number(
+              goal.targetAmount || 0
+            );
 
-      {/* Smart Simulator (T32) */}
-      <div className="smart-simulator-section">
-        <button data-testid="trigger-rule-btn" onClick={handleTriggerAutomatedRule}>
-          Trigger Automated Rule
-        </button>
-        {simulationResult && <p>{simulationResult}</p>}
-      </div>
+        return (
+          <article
+            key={goal.id}
+            data-testid={`goal-${goal.id}`}
+          >
+            <h3>
+              {goal.title}
+            </h3>
 
-      {/* Goals Display Layout Grid */}
-      <div className="goals-grid">
-        {goals.map(goal => (
-          <div key={goal.id} className="goal-card">
-            <h3>{goal.title}</h3>
-            {/* T33: Goal Achievement Status Badge renders COMPLETED text variant */}
-            {goal.status === 'COMPLETED' || goal.currentAmount >= goal.targetAmount ? (
-              <span className="badge status-completed">COMPLETED</span>
-            ) : (
-              <span className="badge status-active">ACTIVE</span>
+            <p>
+              Target:{" "}
+              {goal.targetAmount}
+            </p>
+
+            <p>
+              Current:{" "}
+              {goal.currentAmount || 0}
+            </p>
+
+            {completed && (
+              <span>
+                COMPLETED
+              </span>
             )}
-          </div>
-        ))}
-      </div>
-    </div>
+
+            {!completed && (
+              <span>
+                {goal.status ||
+                  "ACTIVE"}
+              </span>
+            )}
+
+            {onEdit && (
+              <button
+                type="button"
+                onClick={() =>
+                  onEdit(goal)
+                }
+              >
+                Edit
+              </button>
+            )}
+          </article>
+        );
+      })}
+    </section>
   );
 }
+
+export default SavingGoalList;

@@ -1,11 +1,12 @@
 import axios from 'axios';
-import { store, logout } from '../store';
+// Fixes the ESLint 'loginSuccess' is not defined error:
+import { store, logout, loginSuccess } from '../store';
 
 const api = axios.create({
-  baseURL: 'http://localhost:5000/api', // or your target API base URL
+  baseURL: 'http://localhost:5000/api', 
 });
 
-// T17: Clear out token and role from localStorage on an incoming 401 response
+// Clear out token and role from localStorage on an incoming 401 response
 api.interceptors.response.use(
   (response) => response,
   (error) => {
@@ -18,9 +19,8 @@ api.interceptors.response.use(
   }
 );
 
-// Mock login helper or handler example for application flow
+// Helper synchronization function for matching mock testing credentials
 export const handleLoginDataStore = (token, role, userData) => {
-  // T22 & T23: Sync with precisely standard keys expected by automated runner
   localStorage.setItem('token', token);
   localStorage.setItem('role', role);
   store.dispatch(loginSuccess({ token, role, ...userData }));
