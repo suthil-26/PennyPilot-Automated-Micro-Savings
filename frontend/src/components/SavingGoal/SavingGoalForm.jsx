@@ -14,17 +14,19 @@ import {
   triggerNotification
 } from "../NotificationStack";
 
+// Static reference prevents new array reference allocations on every render cycle
+const EMPTY_GOALS = [];
+
 function SavingGoalForm({
   goal,
   editId,
   onSaved,
   onCancel
 }) {
-  const goals =
-    useSelector(
-      (state) =>
-        state.savingGoal?.goals || []
-    );
+  // Selector safely accesses state and defaults to the static reference object
+  const goals = useSelector(
+    (state) => state.savingGoal?.goals || EMPTY_GOALS
+  );
 
   const selectedGoal =
     editId !== undefined
@@ -151,7 +153,7 @@ function SavingGoalForm({
           : status
     };
 
-    try {
+  try {
       if (editing) {
         const id =
           editId !== undefined
