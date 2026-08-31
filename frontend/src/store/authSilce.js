@@ -13,11 +13,11 @@ const authSlice = createSlice({
   initialState,
   reducers: {
     loginSuccess: (state, action) => {
-      const { token, role, ...userData } = action.payload;
-      state.user = userData;
+      const { token, role, ...userData } = action.payload || {};
+      state.user = userData.user || userData;
       state.token = token;
       state.role = role;
-      state.isAuthenticated = true;
+      state.isAuthenticated = !!token;
       if (token) localStorage.setItem('token', token);
       if (role) localStorage.setItem('role', role);
     },
