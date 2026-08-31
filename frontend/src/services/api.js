@@ -4,11 +4,11 @@ const api = axios.create({
   baseURL: 'http://localhost:8080',
 });
 
-// Request interceptor: attach token
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('token');
     if (token) {
+      config.headers = config.headers || {};
       config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
@@ -16,11 +16,11 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Response interceptor: clear token on 401
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response && error.response.status === 401) {
+    const status = error?.response?.status || error?.status;
+    if (status === 401 || (error?.message && error.message.includes('401'))) {
       localStorage.removeItem('token');
       localStorage.removeItem('role');
     }
