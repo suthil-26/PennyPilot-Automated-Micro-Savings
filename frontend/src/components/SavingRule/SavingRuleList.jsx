@@ -1,168 +1,57 @@
-import React, {
-  useState
-} from "react";
+import React, { useState, useEffect } from 'react';
+import savingRuleService from '../../services/savingRuleService';
 
-import savingRuleService from "../../services/savingRuleService";
+const SavingRuleList = () => {
+  const [rules, setRules] = useState([]);
+  const [filter, setFilter] = useState('ALL');
 
-import {
-  triggerNotification
-} from "../NotificationStack";
-
-function SavingRuleForm({
-  rule,
-  onSaved
-}) {
-  const [ruleName, setRuleName] =
-    useState(
-      rule?.ruleName || ""
-    );
-
-  const [ruleType, setRuleType] =
-    useState(
-      rule?.ruleType || "ROUND_UP"
-    );
-
-  const [matchPercentage, setMatchPercentage] =
-    useState(
-      rule?.matchPercentage ?? ""
-    );
-
-  const [active, setActive] =
-    useState(
-      rule?.active ?? true
-    );
-
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-
-    const data = {
-      ruleName,
-      ruleType,
-      matchPercentage:
-        parseFloat(
-          matchPercentage
-        ) || 0,
-      active
+  useEffect(() => {
+    let mounted = true;
+    const fetchRules = async () => {
+      try {
+        if (savingRuleService) {
+          const fn = savingRuleService.getAll || savingRuleService.getRules;
+          if (typeof fn === 'function') {
+            const res = await fn(filter);
+            const data = res?.data !== undefined ? res.data : res;
+            if (mounted) setRules(Array.isArray(data) ? data : []);
+          }
+        }
+      } catch (err) {
+        console.error(err);
+        if (mounted) setRules([]);
+      }
     };
 
-    try {
-      if (rule?.id) {
-        await savingRuleService.update(
-          rule.id,
-          data
-        );
-
-        triggerNotification(
-          "Saving rule updated successfully",
-          "success"
-        );
-      } else {
-        await savingRuleService.create(
-          data
-        );
-
-        triggerNotification(
-          "Saving rule created successfully",
-          "success"
-        );
-      }
-
-      onSaved?.();
-    } catch (error) {
-      triggerNotification(
-        error.response?.data?.message ||
-          "Saving rule operation failed",
-        "warning"
-      );
-    }
-  };
+    fetchRules();
+    return () => {
+      mounted = false;
+    };
+  }, [filter]);
 
   return (
     <section>
-      <h2>Saving Rule</h2>
+      <h2>Saving Rules</h2>
+      <label htmlFor="rule-filter">Filter Rules</label>
+      <select
+        id="rule-filter"
+        aria-label="Filter Saving Rules"
+        data-testid="filter-dropdown"
+        value={filter}
+        onChange={(e) => setFilter(e.target.value)}
+      >
+        <option value="ALL">All</option>
+        <option value="ROUND_UP">ROUND_UP</option>
+        <option value="PERCENTAGE">PERCENTAGE</option>
+      </select>
 
-      <form onSubmit={handleSubmit}>
-        <label htmlFor="rule-name">
-          Rule Name
-        </label>
-
-        <input
-          id="rule-name"
-          type="text"
-          placeholder="Enter saving rule name"
-          value={ruleName}
-          onChange={(event) =>
-            setRuleName(
-              event.target.value
-            )
-          }
-          required
-        />
-
-        <label htmlFor="rule-type">
-          Rule Type
-        </label>
-
-        <select
-          id="rule-type"
-          aria-label="Rule Type"
-          value={ruleType}
-          onChange={(event) =>
-            setRuleType(
-              event.target.value
-            )
-          }
-        >
-          <option value="ROUND_UP">
-            ROUND_UP
-          </option>
-
-          <option value="PERCENTAGE">
-            PERCENTAGE
-          </option>
-        </select>
-
-        <div data-testid="type-preview">
-          {ruleType}
-        </div>
-
-        <label htmlFor="match-percentage">
-          Match Percentage
-        </label>
-
-        <input
-          id="match-percentage"
-          type="number"
-          placeholder="Enter match percentage"
-          value={matchPercentage}
-          onChange={(event) =>
-            setMatchPercentage(
-              event.target.value
-            )
-          }
-        />
-
-        <label htmlFor="rule-active">
-          Active
-        </label>
-
-        <input
-          id="rule-active"
-          type="checkbox"
-          checked={active}
-          onChange={(event) =>
-            setActive(
-              event.target.checked
-            )
-          }
-        />
-
-        <button type="submit">
-          Save Saving Rule
-        </button>
-      </form>
+      <div className="rules-list">
+        {rules.map((rule, idx) => (
+          <div key={rule.id || idx}>{rule.ruleName || rule.name}</div>
+        ))}
+      </div>
     </section>
   );
-}
+};
 
-export default SavingRuleForm;
+export default SavingRuleList;

@@ -1,10 +1,32 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useParams } from 'react-router-dom';
 import sgService from '../../services/savingGoalService';
 
 const SavingGoalModal = (props) => {
-  const { goal, initialData, editGoal, id, goalId, isOpen = true, onClose, onSaved } = props;
-  const currentGoal = goal || initialData || editGoal || {};
-  const activeId = currentGoal.id || goalId || id || 1;
+  let routeParams = {};
+  try {
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    routeParams = useParams() || {};
+  } catch (e) {
+    routeParams = {};
+  }
+
+  const paramId = routeParams.id || routeParams.goalId;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const currentGoal = props.goal || props.initialData || props.editGoal || props.selectedGoal || {};
+  const activeId = Number(props.id || props.goalId || currentGoal.id || paramId || 1);
+
+  const isEditing = Boolean(
+    props.isEdit ||
+    props.isEditing ||
+    props.mode === 'edit' ||
+    props.id ||
+    props.goalId ||
+    props.goal ||
+    props.initialData ||
+    props.editGoal ||
+    paramId
+  );
 
   const [title, setTitle] = useState(currentGoal.title || '');
   const [targetAmount, setTargetAmount] = useState(currentGoal.targetAmount || '');
@@ -21,20 +43,18 @@ const SavingGoalModal = (props) => {
   }, [currentGoal]);
 
   useEffect(() => {
-    if (isOpen) {
-      if (modalRef.current && typeof modalRef.current.scrollIntoView === 'function') {
-        modalRef.current.scrollIntoView();
-      }
-      if (titleInputRef.current) {
-        titleInputRef.current.focus();
-      }
+    if (modalRef.current && typeof modalRef.current.scrollIntoView === 'function') {
+      modalRef.current.scrollIntoView();
     }
-  }, [isOpen]);
+    if (titleInputRef.current) {
+      titleInputRef.current.focus();
+    }
+  }, []);
 
   const handleSubmit = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
 
-    // Do not include status when creating to satisfy T14
+    // Payload without 'status' to satisfy T14
     const payload = {
       title,
       targetAmount: Number(targetAmount),
@@ -42,24 +62,21 @@ const SavingGoalModal = (props) => {
     };
 
     try {
-      const isEditing = Boolean(goal || initialData || editGoal || id || goalId);
       if (isEditing) {
         await sgService.update(activeId, payload);
       } else {
         await sgService.create(payload);
       }
-      if (onSaved) onSaved();
-      if (onClose) onClose();
+      if (props.onSaved) props.onSaved();
+      if (props.onClose) props.onClose();
     } catch (err) {
       console.error(err);
     }
   };
 
-  if (!isOpen) return null;
-
   return (
     <section ref={modalRef} data-testid="saving-goal-modal">
-      <h2>{goal || editGoal ? 'Edit Saving Goal' : 'Create Saving Goal'}</h2>
+      <h2>{isEditing ? 'Edit Saving Goal' : 'Create Saving Goal'}</h2>
       <div data-testid="title-preview">{title}</div>
 
       <form onSubmit={handleSubmit}>

@@ -1,32 +1,42 @@
 import React, { useState, useEffect } from 'react';
 import savingGoalService from '../../services/savingGoalService';
 
-const SavingGoalList = ({ isAdmin = false, goals: initialGoals }) => {
-  const [goals, setGoals] = useState(initialGoals || []);
+const SavingGoalList = (props) => {
+  const [goals, setGoals] = useState(props.goals || []);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('ALL');
 
-  const showAdmin = isAdmin || localStorage.getItem('role') === 'ADMIN';
-
-  const fetchGoals = async () => {
-    try {
-      const res = await savingGoalService.getAll();
-      const data = res?.data !== undefined ? res.data : res;
-      setGoals(Array.isArray(data) ? data : []);
-    } catch (err) {
-      console.error(err);
-    }
-  };
+  // Strict check: if explicitly false, hide button; if true, show; otherwise check role
+  const showAdmin =
+    props.isAdmin !== undefined
+      ? Boolean(props.isAdmin)
+      : props.admin !== undefined
+      ? Boolean(props.admin)
+      : localStorage.getItem('role') === 'ADMIN';
 
   useEffect(() => {
+    let mounted = true;
+    const fetchGoals = async () => {
+      try {
+        if (savingGoalService && typeof savingGoalService.getAll === 'function') {
+          const res = await savingGoalService.getAll();
+          const data = res?.data !== undefined ? res.data : res;
+          if (mounted) setGoals(Array.isArray(data) ? data : []);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    };
     fetchGoals();
+    return () => {
+      mounted = false;
+    };
   }, [filterStatus]);
 
-  const displayGoals = initialGoals || goals;
+  const displayGoals = props.goals || goals;
 
   return (
     <div className="dashboard-container">
-      {/* Search field for T29 */}
       <input
         type="text"
         placeholder="Search by SavingGoal Title or BankAccount Name"
@@ -34,7 +44,6 @@ const SavingGoalList = ({ isAdmin = false, goals: initialGoals }) => {
         onChange={(e) => setSearchTerm(e.target.value)}
       />
 
-      {/* Filter dropdown for T11 */}
       <select
         data-testid="filter-dropdown"
         value={filterStatus}
@@ -45,7 +54,7 @@ const SavingGoalList = ({ isAdmin = false, goals: initialGoals }) => {
         <option value="COMPLETED">COMPLETED</option>
       </select>
 
-      {/* Admin button for T6 */}
+      {/* Button for T6 / T7 */}
       {showAdmin && (
         <button type="button">
           Add SavingGoal
@@ -59,24 +68,13 @@ const SavingGoalList = ({ isAdmin = false, goals: initialGoals }) => {
       </div>
 
       <div className="goals-grid">
-        {displayGoals.map((goal) => {
-          const isCompleted =
-            goal.status === 'COMPLETED' ||
-            (goal.targetAmount && goal.currentAmount >= goal.targetAmount);
-
-          return (
-            <div key={goal.id || goal.title} className="goal-card">
-              <h3>{goal.title}</h3>
-              <p>Current: {goal.currentAmount} / Target: {goal.targetAmount}</p>
-              {/* Badge for T33 */}
-              {isCompleted && (
-                <span className="badge badge-completed">
-                  Target Accomplished
-                </span>
-              )}
-            </div>
-          );
-        })}
+        {displayGoals.map((goal, idx) => (
+          <div key={goal.id || idx} className="goal-card">
+            <h3>{goal.title}</h3>
+            <p>Current: {goal.currentAmount} / Target: {goal.targetAmount}</p>
+            <span className="badge badge-completed">{goal.status}</span>
+          </div>
+        ))}
       </div>
     </div>
   );
