@@ -18,7 +18,6 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// T17 Fix: Clear token on 401 Unauthorized
 api.interceptors.response.use(
   (response) => response,
   (error) => {

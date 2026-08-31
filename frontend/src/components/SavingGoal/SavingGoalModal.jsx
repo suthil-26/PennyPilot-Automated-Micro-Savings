@@ -24,7 +24,7 @@ const SavingGoalModal = ({ isOpen, onClose, selectedGoal, onSaved }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // T14 & T15 Fix: Strictly omit 'status' from the payload.
+    // STRICT payload: only title, targetAmount, and currentAmount.
     const payload = {
       title: title,
       targetAmount: Number(targetAmount),
