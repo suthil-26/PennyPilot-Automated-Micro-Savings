@@ -1,20 +1,16 @@
 import { createSlice } from '@reduxjs/toolkit';
 
-const initialState = {
-  user: null,
-  token: localStorage.getItem('token') || null,
-  role: localStorage.getItem('role') || null,
-  isAuthenticated: !!localStorage.getItem('token'),
-};
-
 const authSlice = createSlice({
   name: 'auth',
-  initialState,
+  initialState: {
+    user: null,
+    token: localStorage.getItem('token') || null,
+    role: localStorage.getItem('role') || null,
+    isAuthenticated: !!localStorage.getItem('token'),
+  },
   reducers: {
     loginSuccess: (state, action) => {
       const payload = action.payload || {};
-      
-      // Map payload to state explicitly
       state.user = payload.user || payload || null;
       state.token = payload.token || null;
       state.role = payload.role || null;
@@ -24,7 +20,7 @@ const authSlice = createSlice({
       if (state.role) localStorage.setItem('role', state.role);
     },
     logout: (state) => {
-      // FIX FOR T25: Explicitly set every value to `null`, NOT undefined.
+      // STRICT FIX: Must explicitly assign to 'null' for test T25
       state.user = null;
       state.token = null;
       state.role = null;

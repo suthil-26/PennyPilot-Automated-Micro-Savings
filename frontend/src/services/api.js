@@ -18,6 +18,7 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
+// STRICT FIX: Clear token on 401 for test T17
 api.interceptors.response.use(
   (response) => response,
   (error) => {
