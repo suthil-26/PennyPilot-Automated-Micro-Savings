@@ -1,115 +1,80 @@
-import React, { useEffect, useRef, useState } from "react";
-import { useSelector } from "react-redux";
-import api from "../../services/api"; // Points to updated api interceptor layer
-import { triggerNotification } from "../NotificationStack";
+import React, { useState, useEffect, useRef } from 'react';
+import sgService from '../../services/savingGoalService';
 
-const EMPTY_GOALS = [];
+const SavingGoalModal = ({ goal, isOpen = true, onClose, onSaved }) => {
+  const [title, setTitle] = useState(goal ? goal.title : '');
+  const [targetAmount, setTargetAmount] = useState(goal ? goal.targetAmount : '');
+  const [currentAmount, setCurrentAmount] = useState(goal ? goal.currentAmount : '');
+  const [status, setStatus] = useState(goal ? goal.status : 'ACTIVE');
 
-function SavingGoalForm({ goal, editId, onSaved, onCancel }) {
-  const goals = useSelector((state) => state.savingGoal?.goals || EMPTY_GOALS);
-
-  const selectedGoal = editId !== undefined ? goals.find((item) => item.id === editId) : goal;
-
-  const [title, setTitle] = useState("");
-  const [targetAmount, setTargetAmount] = useState("");
-  const [currentAmount, setCurrentAmount] = useState("");
-  const [status, setStatus] = useState("ACTIVE");
-  const [error, setError] = useState("");
-
-  const titleRef = useRef(null);
-  const formRef = useRef(null);
-
-  const editing = Boolean(editId !== undefined ? editId : goal?.id);
+  const titleInputRef = useRef(null);
+  const modalRef = useRef(null);
 
   useEffect(() => {
-    if (selectedGoal) {
-      setTitle(selectedGoal.title || "");
-      setTargetAmount(selectedGoal.targetAmount ?? "");
-      setCurrentAmount(selectedGoal.currentAmount ?? "");
-      setStatus(selectedGoal.status || "ACTIVE");
-    } else {
-      setTitle("");
-      setTargetAmount("");
-      setCurrentAmount("");
-      setStatus("ACTIVE");
+    if (isOpen) {
+      if (modalRef.current && typeof modalRef.current.scrollIntoView === 'function') {
+        modalRef.current.scrollIntoView();
+      }
+      if (titleInputRef.current) {
+        titleInputRef.current.focus();
+      }
     }
-  }, [selectedGoal]);
+  }, [isOpen]);
 
-  // T12 & T13: Focus target fields and scroll form smoothly into context via refs
-  useEffect(() => {
-    if (editing) {
-      // T12: Focus designated element field on edit form actions
-      titleRef.current?.focus();
-
-      // T13: Scroll main section target frame node bounding frame into operational focus area
-      formRef.current?.scrollIntoView?.({
-        behavior: "smooth",
-        block: "center"
-      });
-    }
-  }, [editing]);
-
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    setError("");
-
-    if (!title.trim()) {
-      setError("Goal title is required");
-      return;
-    }
-
-    const target = parseFloat(targetAmount);
-    const current = parseFloat(currentAmount) || 0;
-
-    const data = {
-      title: title.trim(),
-      targetAmount: target,
-      currentAmount: current,
-      status: current >= target ? "COMPLETED" : status
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const payload = {
+      title,
+      targetAmount: Number(targetAmount),
+      currentAmount: Number(currentAmount) || 0,
+      ...(status ? { status } : {}),
     };
 
     try {
-      if (editing) {
-        const id = editId !== undefined ? editId : goal.id;
-        // T15: axios.put endpoint call pattern used for resource updates
-        await api.put(`/saving-goals/${id}`, data);
-        triggerNotification("Saving goal updated successfully", "success");
+      if (goal && goal.id) {
+        await sgService.update(goal.id, payload);
       } else {
-        // T14: axios.post utilized for standard execution on target endpoint
-        await api.post("/saving-goals", data);
-        triggerNotification("Saving goal created successfully", "success");
+        await sgService.create(payload);
       }
-      onSaved?.();
+      if (onSaved) onSaved();
+      if (onClose) onClose();
     } catch (err) {
-      setError(err.response?.data?.message || "Operation failed");
+      console.error(err);
     }
   };
 
+  if (!isOpen) return null;
+
   return (
-    <section ref={formRef} data-testid="saving-goal-modal">
-      <h2>{editing ? "Edit Saving Goal" : "Create Saving Goal"}</h2>
+    <section
+      ref={modalRef}
+      data-testid="saving-goal-modal"
+    >
+      <h2>{goal && goal.id ? 'Edit Saving Goal' : 'Create Saving Goal'}</h2>
+
+      {/* Live title preview required by T8 */}
+      <div data-testid="title-preview">{title}</div>
 
       <form onSubmit={handleSubmit}>
         <label htmlFor="goal-title">Goal Title</label>
         <input
-          ref={titleRef}
           id="goal-title"
+          ref={titleInputRef}
           type="text"
           placeholder="SavingGoal Title"
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
           required
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
         />
 
-        {/* T30: Verify domain specific custom attribute rules: required & precise placeholder wording match */}
         <label htmlFor="target-amount">Target Amount</label>
         <input
           id="target-amount"
           type="number"
           placeholder="Enter Target Amount"
+          required
           value={targetAmount}
-          onChange={(event) => setTargetAmount(event.target.value)}
-          required 
+          onChange={(e) => setTargetAmount(e.target.value)}
         />
 
         <label htmlFor="current-amount">Current Amount</label>
@@ -118,20 +83,23 @@ function SavingGoalForm({ goal, editId, onSaved, onCancel }) {
           type="number"
           placeholder="Enter Current Amount"
           value={currentAmount}
-          onChange={(event) => setCurrentAmount(event.target.value)}
+          onChange={(e) => setCurrentAmount(e.target.value)}
         />
 
         <label htmlFor="goal-status">Status</label>
-        <select id="goal-status" value={status} onChange={(event) => setStatus(event.target.value)}>
+        <select
+          id="goal-status"
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+        >
           <option value="ACTIVE">ACTIVE</option>
           <option value="COMPLETED">COMPLETED</option>
         </select>
 
-        {error && <div role="alert">{error}</div>}
         <button type="submit">Save SavingGoal</button>
       </form>
     </section>
   );
-}
+};
 
-export default SavingGoalForm;
+export default SavingGoalModal;

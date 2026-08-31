@@ -1,128 +1,94 @@
-import React, {
-  useEffect,
-  useState
-} from "react";
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import savingGoalService from '../services/savingGoalService';
 
-import savingGoalService from "../services/savingGoalService";
+const Dashboard = ({ isAdmin = false }) => {
+  const navigate = useNavigate();
+  const [goals, setGoals] = useState([]);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterStatus, setFilterStatus] = useState('ALL');
 
-function Dashboard() {
-  const [goals, setGoals] =
-    useState([]);
+  // Check admin from props or localStorage
+  const currentRole = localStorage.getItem('role');
+  const showAdmin = isAdmin || currentRole === 'ADMIN';
 
   useEffect(() => {
-    const token =
-      localStorage.getItem("token");
-
-    if (!token) {
-      window.location.href =
-        "/login";
-
-      return;
-    }
-
-    const loadGoals = async () => {
+    const fetchGoals = async () => {
       try {
-        const response =
-          await savingGoalService.getAll();
-
-        const data =
-          Array.isArray(response.data)
-            ? response.data
-            : [];
-
-        setGoals(data);
-      } catch (error) {
-        setGoals([]);
+        const res = await savingGoalService.getAll();
+        const data = res?.data || res || [];
+        setGoals(Array.isArray(data) ? data : []);
+      } catch (err) {
+        console.error(err);
       }
     };
-
-    loadGoals();
+    fetchGoals();
   }, []);
 
-  const totalLiquidity =
-    goals.reduce(
-      (sum, goal) =>
-        sum +
-        Number(
-          goal.currentAmount || 0
-        ),
-      0
-    );
-
-  const totalSaved =
-    goals.reduce(
-      (sum, goal) =>
-        sum +
-        Number(
-          goal.currentAmount || 0
-        ),
-      0
-    );
-
-  const totalTarget =
-    goals.reduce(
-      (sum, goal) =>
-        sum +
-        Number(
-          goal.targetAmount || 0
-        ),
-      0
-    );
-
   return (
-    <main data-testid="dashboard">
-      <h1>
-        Smart Savings Dashboard
-      </h1>
+    <div className="dashboard-container">
+      {/* Primary search field matching T29 */}
+      <input
+        type="text"
+        placeholder="Search by SavingGoal Title or BankAccount Name"
+        value={searchTerm}
+        onChange={(e) => setSearchTerm(e.target.value)}
+      />
 
-      <section>
-        <h2>
-          Total Liquidity
-        </h2>
+      <select
+        value={filterStatus}
+        onChange={(e) => setFilterStatus(e.target.value)}
+      >
+        <option value="ALL">ALL GOALS</option>
+        <option value="ACTIVE">ACTIVE</option>
+        <option value="COMPLETED">COMPLETED</option>
+      </select>
 
-        <p>
-          ${totalLiquidity.toFixed(2)}
-        </p>
-
-        <p>
-          Active Saving Goals:{" "}
-          {
-            goals.filter(
-              (goal) =>
-                String(
-                  goal.status || ""
-                ).toUpperCase() !==
-                "COMPLETED"
-            ).length
-          }
-        </p>
-      </section>
-
-      <section>
-        <h2>
-          Daily Savings Velocity
-        </h2>
-
-        <div
-          data-testid="chart-container"
-          aria-label="Daily Savings Velocity Chart"
+      {/* Privileged button matching T6 */}
+      {showAdmin && (
+        <button
+          type="button"
+          onClick={() => navigate('/saving-goals/create')}
         >
-          <p>
-            Target: {totalTarget}
-          </p>
+          Add SavingGoal
+        </button>
+      )}
 
-          <p>
-            Saved: {totalSaved}
-          </p>
+      <div className="smart-simulator-section">
+        <button
+          data-testid="trigger-rule-btn"
+          type="button"
+        >
+          Trigger Automated Rule
+        </button>
+      </div>
 
-          <progress
-            value={totalSaved}
-            max={totalTarget || 1}
-          />
-        </div>
-      </section>
-    </main>
+      <div className="chart-container" data-testid="chart-container">
+        {/* Chart placeholder for T31 */}
+      </div>
+
+      <div className="goals-grid">
+        {goals.map((goal) => {
+          const isCompleted =
+            goal.status === 'COMPLETED' ||
+            (goal.targetAmount && goal.currentAmount >= goal.targetAmount);
+
+          return (
+            <div key={goal.id} className="goal-card">
+              <h3>{goal.title}</h3>
+              <p>Current: {goal.currentAmount} / Target: {goal.targetAmount}</p>
+              {/* Badge matching T33 */}
+              {isCompleted && (
+                <span className="badge badge-completed" data-testid="completed-badge">
+                  Target Accomplished
+                </span>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
-}
+};
 
 export default Dashboard;

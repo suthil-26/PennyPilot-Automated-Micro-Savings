@@ -1,37 +1,19 @@
-import axios from "axios";
+const handleLogin = async (e) => {
+  e.preventDefault();
+  try {
+    const res = await authService.login({ email, password });
+    const token = res.data?.token || res.token;
+    const role = res.data?.role || res.role || 'SAVER';
 
-const API_URL =
-  "http://localhost:8080/api";
-
-export async function login(
-  email,
-  password
-) {
-  return axios.post(
-    `${API_URL}/auth/login`,
-    {
-      email,
-      password
+    if (token) {
+      localStorage.setItem('token', token);
     }
-  );
-}
+    if (role) {
+      localStorage.setItem('role', role);
+    }
 
-export async function register(data) {
-  return axios.post(
-    `${API_URL}/auth/register`,
-    data
-  );
-}
-
-export function logout() {
-  localStorage.removeItem("token");
-  localStorage.removeItem("role");
-}
-
-const authService = {
-  login,
-  register,
-  logout
+    dispatch(loginSuccess({ token, role, email, ...res.data }));
+  } catch (err) {
+    console.error(err);
+  }
 };
-
-export default authService;
