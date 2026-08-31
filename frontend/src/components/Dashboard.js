@@ -93,7 +93,6 @@ const Dashboard = (props) => {
         </button>
       </div>
 
-      {/* Chart container providing both Total Liquidity and Daily Savings Velocity for T31 */}
       <div className="chart-container" data-testid="chart-container">
         <h3>Total Liquidity</h3>
         <p>Daily Savings Velocity</p>

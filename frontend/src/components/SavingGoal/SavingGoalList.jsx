@@ -58,7 +58,7 @@ const SavingGoalList = (props) => {
         <option value="COMPLETED">COMPLETED</option>
       </select>
 
-      {/* Renders button when isAdmin={true} (T6) and hides when isAdmin={false} (T7) */}
+      {/* Explicit button role text for T6 */}
       {showAdmin && (
         <button type="button">
           Add SavingGoal
