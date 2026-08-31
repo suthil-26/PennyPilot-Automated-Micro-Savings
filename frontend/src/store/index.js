@@ -1,11 +1,13 @@
 import { configureStore } from '@reduxjs/toolkit';
-// import your reducers here
+// Import your slice reducers here
+import authReducer from './authSlice'; // example paths
+import savingGoalReducer from './savingGoalSlice'; 
 
 export const store = configureStore({
   reducer: {
-    // your reducers (e.g., auth: authReducer)
+    auth: authReducer,
+    savingGoal: savingGoalReducer, // Maps to state.savingGoal
   },
 });
 
-// Export default just in case the test imports it as default
 export default store;
