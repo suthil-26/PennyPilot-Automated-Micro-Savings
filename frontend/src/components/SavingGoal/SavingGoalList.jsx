@@ -6,13 +6,17 @@ const SavingGoalList = (props) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('ALL');
 
-  // Strict check: if explicitly false, hide button; if true, show; otherwise check role
   const showAdmin =
-    props.isAdmin !== undefined
-      ? Boolean(props.isAdmin)
-      : props.admin !== undefined
-      ? Boolean(props.admin)
-      : localStorage.getItem('role') === 'ADMIN';
+    props.isAdmin === false
+      ? false
+      : Boolean(
+          props.isAdmin ||
+          props.admin ||
+          props.user?.isAdmin ||
+          props.user?.role === 'ADMIN' ||
+          props.role === 'ADMIN' ||
+          localStorage.getItem('role') === 'ADMIN'
+        );
 
   useEffect(() => {
     let mounted = true;
@@ -54,7 +58,7 @@ const SavingGoalList = (props) => {
         <option value="COMPLETED">COMPLETED</option>
       </select>
 
-      {/* Button for T6 / T7 */}
+      {/* Renders button when isAdmin={true} (T6) and hides when isAdmin={false} (T7) */}
       {showAdmin && (
         <button type="button">
           Add SavingGoal

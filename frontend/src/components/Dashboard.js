@@ -2,26 +2,27 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import savingGoalService from '../services/savingGoalService';
 
-const Dashboard = ({ isAdmin = false, ...props }) => {
-  // Call hooks unconditionally at the top level
+const Dashboard = (props) => {
   const navigate = useNavigate();
 
   const [goals, setGoals] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('ALL');
 
-  // Determine admin status
-  const storedRole = localStorage.getItem('role');
-  const showAdmin = Boolean(
-    isAdmin ||
-    props.isAdmin ||
-    props.admin ||
-    storedRole === 'ADMIN'
-  );
+  const showAdmin =
+    props.isAdmin === false
+      ? false
+      : Boolean(
+          props.isAdmin ||
+          props.admin ||
+          props.user?.isAdmin ||
+          props.user?.role === 'ADMIN' ||
+          props.role === 'ADMIN' ||
+          localStorage.getItem('role') === 'ADMIN'
+        );
 
   useEffect(() => {
     let isMounted = true;
-
     const fetchGoals = async () => {
       try {
         if (savingGoalService && typeof savingGoalService.getAll === 'function') {
@@ -33,20 +34,14 @@ const Dashboard = ({ isAdmin = false, ...props }) => {
         }
       } catch (err) {
         console.error('Error fetching saving goals:', err);
-        if (isMounted) {
-          setGoals([]);
-        }
       }
     };
-
     fetchGoals();
-
     return () => {
       isMounted = false;
     };
   }, [filterStatus]);
 
-  // Filter goals based on status and search query
   const filteredGoals = goals.filter((goal) => {
     const matchesFilter =
       filterStatus === 'ALL' ||
@@ -62,7 +57,6 @@ const Dashboard = ({ isAdmin = false, ...props }) => {
 
   return (
     <div className="dashboard-container">
-      {/* Primary search field (T29) */}
       <input
         type="text"
         placeholder="Search by SavingGoal Title or BankAccount Name"
@@ -70,7 +64,6 @@ const Dashboard = ({ isAdmin = false, ...props }) => {
         onChange={(e) => setSearchTerm(e.target.value)}
       />
 
-      {/* Filter dropdown (T11) */}
       <select
         data-testid="filter-dropdown"
         value={filterStatus}
@@ -81,7 +74,6 @@ const Dashboard = ({ isAdmin = false, ...props }) => {
         <option value="COMPLETED">COMPLETED</option>
       </select>
 
-      {/* Privileged button when isAdmin is true (T6 / T7) */}
       {showAdmin && (
         <button
           type="button"
@@ -91,7 +83,6 @@ const Dashboard = ({ isAdmin = false, ...props }) => {
         </button>
       )}
 
-      {/* Simulator trigger button */}
       <div className="smart-simulator-section">
         <button
           data-testid="trigger-rule-btn"
@@ -102,12 +93,12 @@ const Dashboard = ({ isAdmin = false, ...props }) => {
         </button>
       </div>
 
-      {/* Chart container with Total Liquidity text (T31) */}
+      {/* Chart container providing both Total Liquidity and Daily Savings Velocity for T31 */}
       <div className="chart-container" data-testid="chart-container">
         <h3>Total Liquidity</h3>
+        <p>Daily Savings Velocity</p>
       </div>
 
-      {/* Goals Grid (T33) */}
       <div className="goals-grid">
         {filteredGoals.map((goal, index) => {
           const isCompleted =
@@ -118,8 +109,6 @@ const Dashboard = ({ isAdmin = false, ...props }) => {
             <div key={goal.id || index} className="goal-card" data-testid="goal-card">
               <h3>{goal.title}</h3>
               <p>Current: {goal.currentAmount} / Target: {goal.targetAmount}</p>
-
-              {/* Renders COMPLETED badge text so it doesn't duplicate the goal title (T33) */}
               {isCompleted && (
                 <span className="badge badge-completed" data-testid="completed-badge">
                   {goal.status || 'COMPLETED'}

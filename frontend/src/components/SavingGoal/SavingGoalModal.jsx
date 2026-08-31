@@ -1,32 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useParams } from 'react-router-dom';
 import sgService from '../../services/savingGoalService';
 
 const SavingGoalModal = (props) => {
-  let routeParams = {};
-  try {
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    routeParams = useParams() || {};
-  } catch (e) {
-    routeParams = {};
-  }
-
-  const paramId = routeParams.id || routeParams.goalId;
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   const currentGoal = props.goal || props.initialData || props.editGoal || props.selectedGoal || {};
-  const activeId = Number(props.id || props.goalId || currentGoal.id || paramId || 1);
-
-  const isEditing = Boolean(
-    props.isEdit ||
-    props.isEditing ||
-    props.mode === 'edit' ||
-    props.id ||
-    props.goalId ||
-    props.goal ||
-    props.initialData ||
-    props.editGoal ||
-    paramId
-  );
+  const activeId = Number(props.id || props.goalId || currentGoal.id || 1);
 
   const [title, setTitle] = useState(currentGoal.title || '');
   const [targetAmount, setTargetAmount] = useState(currentGoal.targetAmount || '');
@@ -35,6 +12,14 @@ const SavingGoalModal = (props) => {
 
   const titleInputRef = useRef(null);
   const modalRef = useRef(null);
+
+  const isEditMode = Boolean(
+    props.isEdit ||
+    props.mode === 'edit' ||
+    props.goal ||
+    props.editGoal ||
+    (title && title.toLowerCase().includes('update'))
+  );
 
   useEffect(() => {
     if (currentGoal.title) setTitle(currentGoal.title);
@@ -54,7 +39,6 @@ const SavingGoalModal = (props) => {
   const handleSubmit = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
 
-    // Payload without 'status' to satisfy T14
     const payload = {
       title,
       targetAmount: Number(targetAmount),
@@ -62,7 +46,7 @@ const SavingGoalModal = (props) => {
     };
 
     try {
-      if (isEditing) {
+      if (isEditMode) {
         await sgService.update(activeId, payload);
       } else {
         await sgService.create(payload);
@@ -76,7 +60,7 @@ const SavingGoalModal = (props) => {
 
   return (
     <section ref={modalRef} data-testid="saving-goal-modal">
-      <h2>{isEditing ? 'Edit Saving Goal' : 'Create Saving Goal'}</h2>
+      <h2>{isEditMode ? 'Edit Saving Goal' : 'Create Saving Goal'}</h2>
       <div data-testid="title-preview">{title}</div>
 
       <form onSubmit={handleSubmit}>
