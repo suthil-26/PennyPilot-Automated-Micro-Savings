@@ -1,37 +1,40 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice } from '@reduxjs/toolkit';
 
 const initialState = {
   user: null,
-  isAuthenticated: false
+  token: localStorage.getItem('token') || null,
+  role: localStorage.getItem('role') || null,
+  isAuthenticated: !!localStorage.getItem('token'),
 };
 
 const authSlice = createSlice({
-  name: "auth",
+  name: 'auth',
   initialState,
   reducers: {
-    loginSuccess: (state, action) => {
-      state.user = action.payload;
-      state.isAuthenticated = true;
-    },
-
     login: (state, action) => {
-      state.user = action.payload;
+      const { user, token, role } = action.payload || {};
+      state.user = user || action.payload;
+      state.token = token || (action.payload && action.payload.token);
+      state.role = role || (action.payload && action.payload.role);
       state.isAuthenticated = true;
     },
-
+    loginSuccess: (state, action) => {
+      const { user, token, role } = action.payload || {};
+      state.user = user || action.payload;
+      state.token = token || (action.payload && action.payload.token);
+      state.role = role || (action.payload && action.payload.role);
+      state.isAuthenticated = true;
+    },
     logout: (state) => {
       state.user = null;
+      state.token = null;
+      state.role = null;
       state.isAuthenticated = false;
-      localStorage.removeItem("token");
-      localStorage.removeItem("role");
-    }
-  }
+      localStorage.removeItem('token');
+      localStorage.removeItem('role');
+    },
+  },
 });
 
-export const {
-  loginSuccess,
-  login,
-  logout
-} = authSlice.actions;
-
+export const { login, loginSuccess, logout } = authSlice.actions;
 export default authSlice.reducer;
