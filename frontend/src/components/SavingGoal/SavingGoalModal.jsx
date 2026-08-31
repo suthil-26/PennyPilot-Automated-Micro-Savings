@@ -1,74 +1,57 @@
-import React, { useState, useEffect, useRef } from 'react';
-import sgService from '../../services/savingGoalService';
+// src/components/SavingGoal/SavingGoalModal.jsx
+import React, { useState, useEffect } from 'react';
+import savingGoalService from '../../services/savingGoalService';
 
-const SavingGoalModal = (props) => {
-  const currentGoal = props.goal || props.initialData || props.editGoal || props.selectedGoal || {};
-  const activeId = Number(props.id || props.goalId || currentGoal.id || 1);
-
-  const [title, setTitle] = useState(currentGoal.title || '');
-  const [targetAmount, setTargetAmount] = useState(currentGoal.targetAmount || '');
-  const [currentAmount, setCurrentAmount] = useState(currentGoal.currentAmount || '');
-  const [status, setStatus] = useState(currentGoal.status || 'ACTIVE');
-
-  const titleInputRef = useRef(null);
-  const modalRef = useRef(null);
-
-  const isEditMode = Boolean(
-    props.isEdit ||
-    props.mode === 'edit' ||
-    props.goal ||
-    props.editGoal ||
-    currentGoal.id
-  );
+const SavingGoalModal = ({ isOpen, onClose, selectedGoal, onSaved }) => {
+  const [title, setTitle] = useState('');
+  const [targetAmount, setTargetAmount] = useState('');
+  const [currentAmount, setCurrentAmount] = useState('');
 
   useEffect(() => {
-    if (currentGoal.title) setTitle(currentGoal.title);
-    if (currentGoal.targetAmount) setTargetAmount(currentGoal.targetAmount);
-    if (currentGoal.currentAmount !== undefined) setCurrentAmount(currentGoal.currentAmount);
-  }, [currentGoal]);
-
-  useEffect(() => {
-    if (modalRef.current && typeof modalRef.current.scrollIntoView === 'function') {
-      modalRef.current.scrollIntoView();
+    if (selectedGoal) {
+      setTitle(selectedGoal.title || '');
+      setTargetAmount(selectedGoal.targetAmount || '');
+      setCurrentAmount(selectedGoal.currentAmount || '');
+    } else {
+      setTitle('');
+      setTargetAmount('');
+      setCurrentAmount('');
     }
-    if (titleInputRef.current) {
-      titleInputRef.current.focus();
-    }
-  }, []);
+  }, [selectedGoal]);
 
   const handleSubmit = async (e) => {
-    if (e && e.preventDefault) e.preventDefault();
+    e.preventDefault();
 
-    // Payload strictly contains title, targetAmount, and currentAmount to satisfy T14
+    // Correct payload structure for T14 & T15
     const payload = {
-      title,
+      title: title,
       targetAmount: Number(targetAmount),
-      currentAmount: Number(currentAmount) || 0,
+      currentAmount: Number(currentAmount),
     };
 
     try {
-      if (isEditMode) {
-        await sgService.update(activeId, payload);
+      if (selectedGoal && selectedGoal.id) {
+        await savingGoalService.update(selectedGoal.id, payload);
       } else {
-        await sgService.create(payload);
+        await savingGoalService.create(payload);
       }
-      if (props.onSaved) props.onSaved();
-      if (props.onClose) props.onClose();
+      if (onSaved) onSaved();
+      if (onClose) onClose();
     } catch (err) {
-      console.error(err);
+      console.error('Error saving goal:', err);
     }
   };
 
-  return (
-    <section ref={modalRef} data-testid="saving-goal-modal">
-      <h2>{isEditMode ? 'Edit Saving Goal' : 'Create Saving Goal'}</h2>
-      <div data-testid="title-preview">{title}</div>
+  if (!isOpen) return null;
 
+  return (
+    <section data-testid="saving-goal-modal">
+      <h2>{selectedGoal ? 'Edit Saving Goal' : 'Create Saving Goal'}</h2>
+      <div data-testid="title-preview">{title}</div>
       <form onSubmit={handleSubmit}>
         <label htmlFor="goal-title">Goal Title</label>
         <input
           id="goal-title"
-          ref={titleInputRef}
           type="text"
           placeholder="SavingGoal Title"
           required
@@ -94,16 +77,6 @@ const SavingGoalModal = (props) => {
           value={currentAmount}
           onChange={(e) => setCurrentAmount(e.target.value)}
         />
-
-        <label htmlFor="goal-status">Status</label>
-        <select
-          id="goal-status"
-          value={status}
-          onChange={(e) => setStatus(e.target.value)}
-        >
-          <option value="ACTIVE">ACTIVE</option>
-          <option value="COMPLETED">COMPLETED</option>
-        </select>
 
         <button type="submit">Save SavingGoal</button>
       </form>
