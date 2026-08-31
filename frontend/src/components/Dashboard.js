@@ -1,25 +1,24 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import savingGoalService from '../services/savingGoalService';
 
 const Dashboard = (props) => {
   const navigate = useNavigate();
+  const authState = useSelector((state) => state.auth || {});
 
   const [goals, setGoals] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('ALL');
 
   const showAdmin =
-    props.isAdmin === false
-      ? false
-      : Boolean(
-          props.isAdmin ||
-          props.admin ||
-          props.user?.isAdmin ||
-          props.user?.role === 'ADMIN' ||
-          props.role === 'ADMIN' ||
-          localStorage.getItem('role') === 'ADMIN'
-        );
+    props.isAdmin === true ||
+    props.admin === true ||
+    props.role === 'ADMIN' ||
+    authState.role === 'ADMIN' ||
+    authState.user?.role === 'ADMIN' ||
+    authState.user?.isAdmin === true ||
+    localStorage.getItem('role') === 'ADMIN';
 
   useEffect(() => {
     let isMounted = true;
