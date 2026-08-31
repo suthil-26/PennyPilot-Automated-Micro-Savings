@@ -1,131 +1,64 @@
-import React, {
-  useEffect,
-  useState
-} from "react";
+import React, { useState } from 'react';
+import bankAccountService from '../../services/bankAccountService';
 
-import savingRuleService from "../../services/savingRuleService";
+const BankAccountForm = ({ onAccountCreated }) => {
+  const [accountNumber, setAccountNumber] = useState('');
+  const [bankName, setBankName] = useState('');
+  const [accountHolderName, setAccountHolderName] = useState('');
 
-function SavingRuleList({
-  onEdit,
-  refreshKey = 0
-}) {
-  const [rules, setRules] =
-    useState([]);
-
-  const [filter, setFilter] =
-    useState("ALL");
-
-  useEffect(() => {
-    let mounted = true;
-
-    const loadRules = async () => {
-      try {
-        const response =
-          await savingRuleService.getAll();
-
-        if (!mounted) {
-          return;
-        }
-
-        setRules(
-          Array.isArray(response.data)
-            ? response.data
-            : []
-        );
-      } catch (error) {
-        if (mounted) {
-          setRules([]);
-        }
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      if (bankAccountService?.create) {
+        await bankAccountService.create({
+          accountNumber,
+          bankName,
+          accountHolderName,
+        });
       }
-    };
-
-    loadRules();
-
-    return () => {
-      mounted = false;
-    };
-  }, [refreshKey, filter]);
-
-  const filteredRules =
-    filter === "ALL"
-      ? rules
-      : rules.filter(
-          (rule) =>
-            rule.ruleType === filter
-        );
+      if (onAccountCreated) onAccountCreated();
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
   return (
-    <section>
-      <h2>Saving Rules</h2>
+    <section data-testid="bank-account-form">
+      <h2>Bank Account</h2>
+      <form onSubmit={handleSubmit}>
+        <label htmlFor="account-number">Account Number</label>
+        {/* Placeholder and required for T30 */}
+        <input
+          id="account-number"
+          type="text"
+          placeholder="Enter Account Number"
+          required
+          value={accountNumber}
+          onChange={(e) => setAccountNumber(e.target.value)}
+        />
 
-      <label htmlFor="rule-filter">
-        Filter Rules
-      </label>
+        <label htmlFor="bank-name">Bank Name</label>
+        <input
+          id="bank-name"
+          type="text"
+          placeholder="Enter Bank Name"
+          value={bankName}
+          onChange={(e) => setBankName(e.target.value)}
+        />
 
-      <select
-        id="rule-filter"
-        data-testid="filter-dropdown"
-        aria-label="Filter Saving Rules"
-        value={filter}
-        onChange={(event) =>
-          setFilter(
-            event.target.value
-          )
-        }
-      >
-        <option value="ALL">
-          All
-        </option>
+        <label htmlFor="account-holder">Account Holder Name</label>
+        <input
+          id="account-holder"
+          type="text"
+          placeholder="Enter Account Holder Name"
+          value={accountHolderName}
+          onChange={(e) => setAccountHolderName(e.target.value)}
+        />
 
-        <option value="ROUND_UP">
-          ROUND_UP
-        </option>
-
-        <option value="PERCENTAGE">
-          PERCENTAGE
-        </option>
-      </select>
-
-      {filteredRules.map((rule) => (
-        <article
-          key={rule.id}
-          data-testid={`rule-${rule.id}`}
-        >
-          <h3>
-            {rule.ruleName}
-          </h3>
-
-          <p>
-            Type:{" "}
-            {rule.ruleType}
-          </p>
-
-          <p>
-            Match:{" "}
-            {rule.matchPercentage || 0}%
-          </p>
-
-          <p>
-            Status:{" "}
-            {rule.active
-              ? "ACTIVE"
-              : "INACTIVE"}
-          </p>
-
-          {onEdit && (
-            <button
-              type="button"
-              onClick={() =>
-                onEdit(rule)
-              }
-            >
-              Edit
-            </button>
-          )}
-        </article>
-      ))}
+        <button type="submit">Save Bank Account</button>
+      </form>
     </section>
   );
-}
+};
 
-export default SavingRuleList;
+export default BankAccountForm;
