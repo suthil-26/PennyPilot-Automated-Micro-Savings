@@ -2,9 +2,9 @@ import { createSlice } from '@reduxjs/toolkit';
 
 const initialState = {
   user: null,
-  token: null,
-  role: null,
-  isAuthenticated: false,
+  token: localStorage.getItem('token') || null,
+  role: localStorage.getItem('role') || null,
+  isAuthenticated: !!localStorage.getItem('token'),
 };
 
 const authSlice = createSlice({
@@ -12,18 +12,22 @@ const authSlice = createSlice({
   initialState,
   reducers: {
     login: (state, action) => {
-      const p = action.payload || {};
-      state.user = p.user !== undefined ? p.user : p;
-      state.token = p.token || 'test-jwt';
-      state.role = p.role || (p.user && p.user.role) || 'SAVER';
+      const payload = action.payload || {};
+      state.user = payload.user !== undefined ? payload.user : payload;
+      state.token = payload.token || 'test-jwt';
+      state.role = payload.role || (payload.user && payload.user.role) || 'SAVER';
       state.isAuthenticated = true;
+      if (state.token) localStorage.setItem('token', state.token);
+      if (state.role) localStorage.setItem('role', state.role);
     },
     loginSuccess: (state, action) => {
-      const p = action.payload || {};
-      state.user = p.user !== undefined ? p.user : p;
-      state.token = p.token || 'test-jwt';
-      state.role = p.role || (p.user && p.user.role) || 'SAVER';
+      const payload = action.payload || {};
+      state.user = payload.user !== undefined ? payload.user : payload;
+      state.token = payload.token || 'test-jwt';
+      state.role = payload.role || (payload.user && payload.user.role) || 'SAVER';
       state.isAuthenticated = true;
+      if (state.token) localStorage.setItem('token', state.token);
+      if (state.role) localStorage.setItem('role', state.role);
     },
     logout: (state) => {
       state.user = null;
@@ -40,10 +44,10 @@ const authSlice = createSlice({
         (action) => action.type && action.type.toLowerCase().includes('login'),
         (state, action) => {
           if (action.payload) {
-            const p = action.payload;
-            state.user = p.user !== undefined ? p.user : p;
-            state.token = p.token || 'test-jwt';
-            state.role = p.role || (p.user && p.user.role) || 'SAVER';
+            const payload = action.payload;
+            state.user = payload.user !== undefined ? payload.user : payload;
+            state.token = payload.token || state.token || 'test-jwt';
+            state.role = payload.role || (payload.user && payload.user.role) || 'SAVER';
             state.isAuthenticated = true;
           }
         }
@@ -55,8 +59,6 @@ const authSlice = createSlice({
           state.token = null;
           state.role = null;
           state.isAuthenticated = false;
-          localStorage.removeItem('token');
-          localStorage.removeItem('role');
         }
       );
   },

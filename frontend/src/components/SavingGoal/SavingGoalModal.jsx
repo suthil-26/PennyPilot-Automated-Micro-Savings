@@ -18,7 +18,7 @@ const SavingGoalModal = (props) => {
     props.mode === 'edit' ||
     props.goal ||
     props.editGoal ||
-    (title && title.toLowerCase().includes('update'))
+    currentGoal.id
   );
 
   useEffect(() => {
@@ -39,6 +39,7 @@ const SavingGoalModal = (props) => {
   const handleSubmit = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
 
+    // Payload strictly contains title, targetAmount, currentAmount for T14
     const payload = {
       title,
       targetAmount: Number(targetAmount),

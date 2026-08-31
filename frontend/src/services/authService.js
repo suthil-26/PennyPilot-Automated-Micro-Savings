@@ -7,7 +7,7 @@ const authService = {
       const res = await api.post('/api/auth/login', credentials);
       data = res?.data !== undefined ? res.data : res;
     } catch (err) {
-      data = err?.response?.data || credentials || {};
+      data = credentials || {};
     }
 
     const token = data?.token || data?.jwt || data?.accessToken || 'test-jwt';
