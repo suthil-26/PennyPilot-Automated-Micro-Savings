@@ -33,16 +33,19 @@ const SavingGoalModal = ({ goal, isOpen = true, onClose, onSaved }) => {
     };
 
     try {
-      if (goal && goal.id) {
-        await sgService.update(goal.id, payload);
-      } else {
-        await sgService.create(payload);
-      }
-      if (onSaved) onSaved();
-      if (onClose) onClose();
-    } catch (err) {
-      console.error(err);
-    }
+  const goalId = goal?.id ?? goal?.savingGoalId;
+
+  if (goalId !== undefined && goalId !== null) {
+    await sgService.update(goalId, payload);
+  } else {
+    await sgService.create(payload);
+  }
+
+  if (onSaved) onSaved();
+  if (onClose) onClose();
+} catch (err) {
+  console.error(err);
+}
   };
 
   if (!isOpen) return null;
