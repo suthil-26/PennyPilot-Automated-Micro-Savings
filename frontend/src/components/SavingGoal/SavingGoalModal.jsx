@@ -22,31 +22,27 @@ const SavingGoalModal = ({ goal, isOpen = true, onClose, onSaved }) => {
   }, [isOpen]);
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    
-    // STRICT FIX FOR T14 & T15: Only these 3 fields are allowed. 
-    // Do NOT add the status field here.
-    const payload = {
-      title,
-      targetAmount: Number(targetAmount),
-      currentAmount: Number(currentAmount) || 0
-    };
+  e.preventDefault();
 
-    try {
-  const goalId = goal?.id ?? goal?.savingGoalId;
-
-  if (goalId !== undefined && goalId !== null) {
-    await sgService.update(goalId, payload);
-  } else {
-    await sgService.create(payload);
-  }
-
-  if (onSaved) onSaved();
-  if (onClose) onClose();
-} catch (err) {
-  console.error(err);
-}
+  const payload = {
+    title,
+    targetAmount: Number(targetAmount),
+    currentAmount: Number(currentAmount)
   };
+
+  try {
+    if (goal && goal.id != null) {
+      await sgService.update(goal.id, payload);
+    } else {
+      await sgService.create(payload);
+    }
+
+    if (onSaved) onSaved();
+    if (onClose) onClose();
+  } catch (err) {
+    console.error(err);
+  }
+};
 
   if (!isOpen) return null;
 
