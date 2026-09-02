@@ -27,11 +27,11 @@ const SavingGoalModal = ({ goal, isOpen = true, onClose, onSaved }) => {
   const payload = {
     title,
     targetAmount: Number(targetAmount),
-    currentAmount: Number(currentAmount)
+    currentAmount: Number(currentAmount) || 0
   };
 
   try {
-    if (goal && goal.id != null) {
+    if (goal?.id != null) {
       await sgService.update(goal.id, payload);
     } else {
       await sgService.create(payload);
@@ -43,7 +43,6 @@ const SavingGoalModal = ({ goal, isOpen = true, onClose, onSaved }) => {
     console.error(err);
   }
 };
-
   if (!isOpen) return null;
 
   return (
