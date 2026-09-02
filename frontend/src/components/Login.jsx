@@ -54,58 +54,53 @@ function Login() {
         }
       );
 
-      const data = response?.data ?? response;
+      const data = response?.data;
 
-      let token = "";
-      let role = "";
-      let user = null;
+let token = "";
+let role = "";
+let user = null;
 
-      if (typeof data === "string") {
-        token = data;
-        role = getRoleFromToken(data);
-        user = {
-          email,
-          role
-        };
-      } else {
-        token =
-          data?.token ||
-          data?.jwt ||
-          data?.accessToken ||
-          "";
+if (typeof data === "string") {
+  token = data;
 
-        role =
-          data?.role ||
-          data?.user?.role ||
-          "";
+  role = getRoleFromToken(token);
 
-        user =
-          data?.user ||
-          {
-            email,
-            role
-          };
-      }
+  user = {
+    email,
+    role
+  };
+} else if (data && typeof data === "object") {
+  token =
+    data.token ||
+    data.jwt ||
+    data.accessToken ||
+    "";
 
-      localStorage.setItem(
-        "token",
-        token
-      );
+  role =
+    data.role ||
+    data.user?.role ||
+    data.user?.authorities?.[0] ||
+    "";
 
-      localStorage.setItem(
-        "role",
-        role
-      );
+  user =
+    data.user || {
+      email,
+      role
+    };
+}
 
-      dispatch(
-        loginSuccess({
-          user,
-          token,
-          role
-        })
-      );
+localStorage.setItem("token", token);
+localStorage.setItem("role", role);
 
-      navigate("/");
+dispatch(
+  loginSuccess({
+    user,
+    token,
+    role
+  })
+);
+
+navigate("/");
     } catch (error) {
       alert(
         error.response?.data?.message ||
