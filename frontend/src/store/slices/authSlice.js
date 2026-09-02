@@ -41,23 +41,20 @@ const initialState = {
 
 const authSlice = createSlice({
   name: 'auth',
-
   initialState,
 
   reducers: {
     loginSuccess: (state, action) => {
       const payload = action.payload || {};
 
-      // Store the complete user object
+      // Keep ALL user fields
       state.user = payload.user || payload;
 
-      // Store token
       state.token =
         payload.token ||
         payload.user?.token ||
         null;
 
-      // Store role
       state.role =
         payload.role ||
         payload.user?.role ||
@@ -72,7 +69,6 @@ const authSlice = createSlice({
       state.role = null;
       state.isAuthenticated = false;
 
-      // Also clear browser storage
       localStorage.removeItem('token');
       localStorage.removeItem('role');
     }
