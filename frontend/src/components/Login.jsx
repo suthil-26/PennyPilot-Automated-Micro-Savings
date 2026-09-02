@@ -54,7 +54,7 @@ function Login() {
         }
       );
 
-      const data = response.data;
+      const data = response?.data ?? response;
 
       let token = "";
       let role = "";
