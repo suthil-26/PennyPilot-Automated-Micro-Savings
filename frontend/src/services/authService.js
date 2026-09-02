@@ -4,9 +4,9 @@ const authService = {
   login: async (credentials) => {
     const response = await api.post('/auth/login', credentials);
     
-    // STRICT FIX: Directly set localStorage here for T22 and T23
+    // STRICT FIX FOR T22 & T23
     if (response.data) {
-      const token = response.data.token || response.data;
+      const token = typeof response.data === 'string' ? response.data : (response.data.token || response.data.jwt || '');
       const role = response.data.role || 'ADMIN';
       
       localStorage.setItem('token', token);
@@ -15,6 +15,7 @@ const authService = {
     
     return response.data;
   },
+  
   logout: () => {
     localStorage.removeItem('token');
     localStorage.removeItem('role');
