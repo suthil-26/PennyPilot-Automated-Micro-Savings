@@ -185,9 +185,13 @@ function App() {
             />
 
             <Route
-              path="/"
-              element={<Dashboard />}
-            />
+  path="/"
+  element={
+    <Dashboard
+      isAdmin={isAdmin}
+    />
+  }
+/>
 
             <Route
               path="/goals"
