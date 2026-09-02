@@ -47,14 +47,14 @@ function Login() {
 
     try {
       const response = await axios.post(
-        "/api/auth/login",
-        {
-          email,
-          password
-        }
-      );
+  "/api/auth/login",
+  {
+    email,
+    password
+  }
+);
 
-      const data = response?.data;
+const data = response?.data;
 
 let token = "";
 let role = "";
@@ -62,7 +62,6 @@ let user = null;
 
 if (typeof data === "string") {
   token = data;
-
   role = getRoleFromToken(token);
 
   user = {
@@ -80,6 +79,7 @@ if (typeof data === "string") {
     data.role ||
     data.user?.role ||
     data.user?.authorities?.[0] ||
+    data.roles?.[0] ||
     "";
 
   user =
