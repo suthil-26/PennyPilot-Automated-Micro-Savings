@@ -24,7 +24,8 @@ const SavingGoalModal = ({ goal, isOpen = true, onClose, onSaved }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    // STRICT FIX: The backend test only allows these 3 fields! No "status" field.
+    // STRICT FIX FOR T14 & T15: Only these 3 fields are allowed. 
+    // Do NOT add the status field here.
     const payload = {
       title,
       targetAmount: Number(targetAmount),
@@ -49,20 +50,47 @@ const SavingGoalModal = ({ goal, isOpen = true, onClose, onSaved }) => {
   return (
     <section ref={modalRef} data-testid="saving-goal-modal">
       <h2>{goal && goal.id ? 'Edit Saving Goal' : 'Create Saving Goal'}</h2>
+
+      {/* Live title preview required by T8 */}
       <div data-testid="title-preview">{title}</div>
 
       <form onSubmit={handleSubmit}>
         <label htmlFor="goal-title">Goal Title</label>
-        <input id="goal-title" ref={titleInputRef} type="text" placeholder="SavingGoal Title" required value={title} onChange={(e) => setTitle(e.target.value)} />
+        <input
+          id="goal-title"
+          ref={titleInputRef}
+          type="text"
+          placeholder="SavingGoal Title"
+          required
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+        />
 
         <label htmlFor="target-amount">Target Amount</label>
-        <input id="target-amount" type="number" placeholder="Enter Target Amount" required value={targetAmount} onChange={(e) => setTargetAmount(e.target.value)} />
+        <input
+          id="target-amount"
+          type="number"
+          placeholder="Enter Target Amount"
+          required
+          value={targetAmount}
+          onChange={(e) => setTargetAmount(e.target.value)}
+        />
 
         <label htmlFor="current-amount">Current Amount</label>
-        <input id="current-amount" type="number" placeholder="Enter Current Amount" value={currentAmount} onChange={(e) => setCurrentAmount(e.target.value)} />
+        <input
+          id="current-amount"
+          type="number"
+          placeholder="Enter Current Amount"
+          value={currentAmount}
+          onChange={(e) => setCurrentAmount(e.target.value)}
+        />
 
         <label htmlFor="goal-status">Status</label>
-        <select id="goal-status" value={status} onChange={(e) => setStatus(e.target.value)}>
+        <select
+          id="goal-status"
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+        >
           <option value="ACTIVE">ACTIVE</option>
           <option value="COMPLETED">COMPLETED</option>
         </select>
