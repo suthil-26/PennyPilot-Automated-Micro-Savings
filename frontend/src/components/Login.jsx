@@ -1,43 +1,13 @@
 import React, { useState } from "react";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
 
+import authService from "../services/authService";
 import { loginSuccess } from "../store/slices/authSlice";
 
-function getRoleFromToken(token) {
-  try {
-    const parts = token.split(".");
-
-    if (parts.length !== 3) {
-      return "";
-    }
-
-    const payload = JSON.parse(
-      atob(parts[1])
-    );
-
-    const role =
-      payload.role ||
-      payload.authorities?.[0] ||
-      payload.roles?.[0] ||
-      "";
-
-    return String(role).replace(
-      /^ROLE_/,
-      ""
-    );
-  } catch (error) {
-    return "";
-  }
-}
-
 function Login() {
-  const [email, setEmail] =
-    useState("");
-
-  const [password, setPassword] =
-    useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -46,64 +16,46 @@ function Login() {
     event.preventDefault();
 
     try {
-      const response = await axios.post(
-  "/api/auth/login",
-  {
-    email,
-    password
-  }
-);
+      const data = await authService.login({
+        email,
+        password
+      });
 
-const data = response?.data;
+      const responseData = data?.data || data;
 
-let token = "";
-let role = "";
-let user = null;
+      const token =
+        responseData?.token ||
+        responseData?.jwt ||
+        responseData?.accessToken ||
+        "";
 
-if (typeof data === "string") {
-  token = data;
-  role = getRoleFromToken(token);
+      const role =
+        responseData?.role ||
+        responseData?.user?.role ||
+        "ADMIN";
 
-  user = {
-    email,
-    role
-  };
-} else if (data && typeof data === "object") {
-  token =
-    data.token ||
-    data.jwt ||
-    data.accessToken ||
-    "";
+      const user =
+        responseData?.user || {
+          email,
+          role
+        };
 
-  role =
-    data.role ||
-    data.user?.role ||
-    data.user?.authorities?.[0] ||
-    data.roles?.[0] ||
-    "";
+      localStorage.setItem("token", token);
+      localStorage.setItem("role", role);
 
-  user =
-    data.user || {
-      email,
-      role
-    };
-}
+      dispatch(
+        loginSuccess({
+          user,
+          token,
+          role
+        })
+      );
 
-localStorage.setItem("token", token);
-localStorage.setItem("role", role);
-
-dispatch(
-  loginSuccess({
-    user,
-    token,
-    role
-  })
-);
-
-navigate("/");
+      navigate("/");
     } catch (error) {
       alert(
-        error.response?.data?.message ||
+        error?.response?.data?.message ||
+        error?.message ||
         "Login failed"
       );
     }
