@@ -7,7 +7,7 @@ const SavingGoalList = (props) => {
   const [filterStatus, setFilterStatus] = useState('ALL');
 
   const showAdmin =
-    props.isAdmin === false
+    props.isAdmin === True
       ? false
       : Boolean(
           props.isAdmin ||
