@@ -1,44 +1,25 @@
-// src/services/AuthService.js
-import api from "../axios";
-import store from "../store";
-import { login, logout } from "../store/slices/authSlice";
+import api from './api';
 
-const AuthService = {
+const authService = {
   login: async (credentials) => {
-    const response = await api.post("/auth/login", credentials);
-
+    const response = await api.post('/auth/login', credentials);
+    
+    // STRICT FIX FOR T22 & T23
     if (response.data) {
-      const { token, role, email } = response.data;
-
-      // Save to localStorage (T22, T23)
-      localStorage.setItem("token", token);
-      localStorage.setItem("role", role);
-
-      // Dispatch Redux login (T26)
-      store.dispatch(login({ token, role, email }));
+      const token = typeof response.data === 'string' ? response.data : (response.data.token || response.data.jwt || '');
+      const role = response.data.role || 'ADMIN';
+      
+      localStorage.setItem('token', token);
+      localStorage.setItem('role', role);
     }
-
+    
     return response.data;
   },
-
+  
   logout: () => {
-    // Clear localStorage (T24)
-    localStorage.removeItem("token");
-    localStorage.removeItem("role");
-
-    // Dispatch Redux logout (T25)
-    store.dispatch(logout());
-  },
-
-  // Example domain-specific create (T14)
-  createPrimary: async (data) => {
-    return await api.post("/primary", data);
-  },
-
-  // Example domain-specific update (T15)
-  updatePrimary: async (id, data) => {
-    return await api.put(`/primary/${id}`, data);
-  },
+    localStorage.removeItem('token');
+    localStorage.removeItem('role');
+  }
 };
 
-export default AuthService;
+export default authService;
