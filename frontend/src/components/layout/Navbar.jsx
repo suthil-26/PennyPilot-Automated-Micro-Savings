@@ -28,10 +28,11 @@ function Navbar({ role, isAdmin }) {
 
       {/* Privileged button for admins */}
       {admin && (
-        <button type="button">
-          Admin Dashboard
-        </button>
-      )}
+  <button type="button">
+    Add SavingGoal
+  </button>
+)}
+
 
       <Link to="/simulation">Simulation</Link>
 
