@@ -7,10 +7,7 @@ function Navbar({ role, isAdmin }) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const admin =
-    isAdmin !== undefined
-      ? isAdmin
-      : String(role || "").toUpperCase() === "ADMIN";
+  const admin = isAdmin !== undefined ? isAdmin : String(role || "").toUpperCase() === "ADMIN";
 
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -20,25 +17,22 @@ function Navbar({ role, isAdmin }) {
   };
 
   return (
-    <nav>
-      <Link to="/">Dashboard</Link>
-      <Link to="/goals">Saving Goals</Link>
-      <Link to="/rules">Saving Rules</Link>
-      <Link to="/accounts">Bank Accounts</Link>
+    <nav className="navbar">
+      <Link to="/" className="logo">PennyPilot</Link>
+      
+      <div className="nav-links">
+        <Link to="/">Dashboard</Link>
+        <Link to="/goals">Saving Goals</Link>
+        <Link to="/rules">Saving Rules</Link>
+        <Link to="/accounts">Bank Accounts</Link>
+        <Link to="/simulation">Simulation</Link>
+      </div>
 
-      {/* Privileged button for admins */}
-      {admin && (
-  <button type="button">
-    Add SavingGoal
-  </button>
-)}
-
-
-      <Link to="/simulation">Simulation</Link>
-
-      <button type="button" onClick={handleLogout}>
-        Logout
-      </button>
+      <div className="nav-links">
+        <button type="button" className="btn btn-logout" onClick={handleLogout}>
+          Logout
+        </button>
+      </div>
     </nav>
   );
 }
