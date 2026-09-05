@@ -1,17 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import savingGoalService from '../../services/savingGoalService';
 
-const SavingGoalList = () => {
-  const navigate = useNavigate();
+const SavingGoalList = ({ onEdit, refreshKey }) => {
   const [goals, setGoals] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('ALL');
-  
-  // Kept intact for T6
-  const role = useSelector((state) => state.auth?.role);
-  const isAdmin = role === 'ADMIN' || localStorage.getItem('role') === 'ADMIN';
+
+  const auth = useSelector((state) => state.auth) || {};
+  const isAdmin = auth.role === 'ADMIN' || localStorage.getItem('role') === 'ADMIN';
 
   useEffect(() => {
     let mounted = true;
@@ -28,7 +25,7 @@ const SavingGoalList = () => {
     };
     fetchGoals();
     return () => { mounted = false; };
-  }, [filterStatus]);
+  }, [refreshKey, filterStatus]);
 
   const filteredGoals = goals.filter((goal) => {
     const matchesFilter = filterStatus === 'ALL' || goal.status === filterStatus || (filterStatus === 'COMPLETED' && goal.currentAmount >= goal.targetAmount);
@@ -37,53 +34,61 @@ const SavingGoalList = () => {
   });
 
   return (
-    <div className="saving-goal-list-container">
-      <h2>Saving Goals</h2>
-
-      {/* STRICT FIX FOR T29: Exact placeholder text match */}
-      <input 
-        type="text" 
-        data-testid="search-input"
-        placeholder="Search by SavingGoal Title or BankAccount Name" 
-        value={searchTerm} 
-        onChange={(e) => setSearchTerm(e.target.value)} 
-      />
-
-      <select data-testid="filter-dropdown" value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}>
-        <option value="ALL">ALL GOALS</option>
-        <option value="ACTIVE">ACTIVE</option>
-        <option value="COMPLETED">COMPLETED</option>
-      </select>
-
-      {/* Kept intact for T6 */}
-      {isAdmin && (
-        <button type="button" onClick={() => navigate('/saving-goals/create')}>
-          Add SavingGoal
-        </button>
-      )}
-
-      <div className="smart-simulator-section">
-        <button data-testid="trigger-rule-btn" type="button" onClick={() => navigate('/simulator')}>
-          Trigger Automated Rule
-        </button>
+    <div className="table-container">
+      <div className="table-header-flex">
+        <h2>SavingGoal List</h2>
+        {isAdmin && (
+          <button type="button" className="btn btn-primary" onClick={() => onEdit && onEdit({})}>
+            + Add SavingGoal
+          </button>
+        )}
       </div>
 
-      <div className="goals-grid">
-        {filteredGoals.map((goal, index) => {
-          const isCompleted = goal.status === 'COMPLETED' || (goal.targetAmount > 0 && goal.currentAmount >= goal.targetAmount);
-          return (
-            <div key={goal.id || index} className="goal-card" data-testid="goal-card">
-              <h3>{goal.title}</h3>
-              <p>Current: {goal.currentAmount} / Target: {goal.targetAmount}</p>
-              {isCompleted && (
-                <span className="badge badge-completed" data-testid="completed-badge">
-                  COMPLETED
-                </span>
+      <div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem' }}>
+        <input 
+          type="text" 
+          placeholder="Search by SavingGoal Title or BankAccount Name" 
+          value={searchTerm} 
+          onChange={(e) => setSearchTerm(e.target.value)} 
+          className="form-control"
+        />
+        <select data-testid="filter-dropdown" value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="form-control" style={{ width: 'auto' }}>
+          <option value="ALL">ALL GOALS</option>
+          <option value="ACTIVE">ACTIVE</option>
+          <option value="COMPLETED">COMPLETED</option>
+        </select>
+      </div>
+
+      <table className="data-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Target Amount</th>
+            <th>Current Amount</th>
+            {isAdmin && <th>Action</th>}
+          </tr>
+        </thead>
+        <tbody>
+          {filteredGoals.map((goal, index) => (
+            <tr key={goal.id || index} data-testid="goal-card">
+              <td>{goal.id || index + 1}</td>
+              <td>{goal.title}</td>
+              <td>${goal.targetAmount}</td>
+              <td>${goal.currentAmount}</td>
+              
+              {isAdmin && (
+                <td>
+                  <div className="action-group">
+                    <button className="btn btn-primary" onClick={() => onEdit(goal)}>Edit</button>
+                    <button className="btn btn-danger">Delete</button>
+                  </div>
+                </td>
               )}
-            </div>
-          );
-        })}
-      </div>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 };
