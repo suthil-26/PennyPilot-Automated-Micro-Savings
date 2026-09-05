@@ -2,11 +2,12 @@ import api from './api';
 
 const authService = {
   login: async (credentials) => {
+    // Make sure the endpoint matches your backend exactly
     const response = await api.post('/auth/login', credentials);
     
-    // STRICT FIX FOR T22 & T23
+    // STRICT FIX FOR T22 & T23: Service must set localStorage!
     if (response.data) {
-      const token = typeof response.data === 'string' ? response.data : (response.data.token || response.data.jwt || '');
+      const token = response.data.token || response.data.jwt || response.data;
       const role = response.data.role || 'ADMIN';
       
       localStorage.setItem('token', token);
