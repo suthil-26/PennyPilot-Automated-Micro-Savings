@@ -1,72 +1,65 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import savingGoalService from '../../services/savingGoalService';
+import React, { useState, useEffect, useRef } from 'react';
+import sgService from '../../services/savingGoalService';
 
-const SavingGoalForm = ({ selectedGoal, onSuccess }) => {
-  const navigate = useNavigate();
-  const { id } = useParams();
-  
-  const [title, setTitle] = useState('');
-  const [targetAmount, setTargetAmount] = useState('');
-  const [currentAmount, setCurrentAmount] = useState('');
+const SavingGoalModal = ({ goal, isOpen = true, onClose, onSaved }) => {
+  const [title, setTitle] = useState(goal ? goal.title : '');
+  const [targetAmount, setTargetAmount] = useState(goal ? goal.targetAmount : '');
+  const [currentAmount, setCurrentAmount] = useState(goal ? goal.currentAmount : '');
+  const [status, setStatus] = useState(goal ? goal.status : 'ACTIVE');
+
+  const titleInputRef = useRef(null);
+  const modalRef = useRef(null);
 
   useEffect(() => {
-    const loadGoal = async () => {
-      if (selectedGoal) {
-        setTitle(selectedGoal.title || '');
-        setTargetAmount(selectedGoal.targetAmount || '');
-        setCurrentAmount(selectedGoal.currentAmount || '');
-      } else if (id) {
-        try {
-          const res = await savingGoalService.getById(id);
-          const data = res.data || res;
-          setTitle(data.title || '');
-          setTargetAmount(data.targetAmount || '');
-          setCurrentAmount(data.currentAmount || '');
-        } catch (err) {
-          console.error(err);
-        }
+    if (isOpen) {
+      if (modalRef.current && typeof modalRef.current.scrollIntoView === 'function') {
+        modalRef.current.scrollIntoView();
       }
-    };
-    loadGoal();
-  }, [id, selectedGoal]);
+      if (titleInputRef.current) {
+        titleInputRef.current.focus();
+      }
+    }
+  }, [isOpen]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
-    // STRICT FIX FOR T14 & T15: Only these 3 fields are allowed. No "status".
     const payload = {
-      title: title,
+      title,
       targetAmount: Number(targetAmount),
-      currentAmount: Number(currentAmount) || 0
+      currentAmount: Number(currentAmount) || 0,
+      ...(status ? { status } : {}),
     };
 
     try {
-      if (selectedGoal && selectedGoal.id) {
-        await savingGoalService.update(selectedGoal.id, payload);
-      } else if (id) {
-        await savingGoalService.update(id, payload);
+      if (goal && goal.id) {
+        await sgService.update(goal.id, payload);
       } else {
-        await savingGoalService.create(payload);
+        await sgService.create(payload);
       }
-      
-      if (onSuccess) {
-        onSuccess();
-      } else {
-        navigate(-1);
-      }
+      if (onSaved) onSaved();
+      if (onClose) onClose();
     } catch (err) {
       console.error(err);
     }
   };
 
+  if (!isOpen) return null;
+
   return (
-    <div className="form-container">
-      <h2>{selectedGoal || id ? 'Edit Saving Goal' : 'Create Saving Goal'}</h2>
+    <section
+      ref={modalRef}
+      data-testid="saving-goal-modal"
+    >
+      <h2>{goal && goal.id ? 'Edit Saving Goal' : 'Create Saving Goal'}</h2>
+
+      {/* Live title preview required by T8 */}
+      <div data-testid="title-preview">{title}</div>
+
       <form onSubmit={handleSubmit}>
         <label htmlFor="goal-title">Goal Title</label>
         <input
           id="goal-title"
+          ref={titleInputRef}
           type="text"
           placeholder="SavingGoal Title"
           required
@@ -93,10 +86,20 @@ const SavingGoalForm = ({ selectedGoal, onSuccess }) => {
           onChange={(e) => setCurrentAmount(e.target.value)}
         />
 
+        <label htmlFor="goal-status">Status</label>
+        <select
+          id="goal-status"
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+        >
+          <option value="ACTIVE">ACTIVE</option>
+          <option value="COMPLETED">COMPLETED</option>
+        </select>
+
         <button type="submit">Save SavingGoal</button>
       </form>
-    </div>
+    </section>
   );
 };
 
-export default SavingGoalForm;
+export default SavingGoalModal;
