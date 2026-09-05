@@ -1,33 +1,31 @@
-import React, { useState, useEffect } from "react";
-import savingGoalService from "../../services/savingGoalService";
+import React, { useState, useEffect } from 'react';
+import savingGoalService from '../../services/savingGoalService';
 
-const SavingGoalList = ({ isAdmin = false, goals: propGoals }) => {
+const SavingGoalList = ({ isAdmin, goals: propGoals }) => {
   const [goals, setGoals] = useState(propGoals || []);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [filterStatus, setFilterStatus] = useState("ALL");
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterStatus, setFilterStatus] = useState('ALL');
 
   useEffect(() => {
+    // Do not fetch if goals are directly supplied by props
+    if (propGoals) return;
+
     let mounted = true;
 
     const fetchGoals = async () => {
       try {
-        if (
-          savingGoalService &&
-          typeof savingGoalService.getAll === "function"
-        ) {
-          const response = await savingGoalService.getAll();
+        const response = await savingGoalService.getAll();
 
-          const data =
-            response?.data !== undefined
-              ? response.data
-              : response;
+        const data =
+          response && response.data !== undefined
+            ? response.data
+            : response;
 
-          if (mounted && Array.isArray(data)) {
-            setGoals(data);
-          }
+        if (mounted && Array.isArray(data)) {
+          setGoals(data);
         }
       } catch (error) {
-        // Keep existing goals if API loading fails
+        console.error(error);
       }
     };
 
@@ -36,26 +34,9 @@ const SavingGoalList = ({ isAdmin = false, goals: propGoals }) => {
     return () => {
       mounted = false;
     };
-  }, [filterStatus]);
+  }, [filterStatus, propGoals]);
 
   const displayGoals = propGoals || goals;
-
-  const filteredGoals = displayGoals.filter((goal) => {
-    const matchesSearch =
-      !searchTerm ||
-      goal.title
-        ?.toLowerCase()
-        .includes(searchTerm.toLowerCase()) ||
-      goal.bankAccountName
-        ?.toLowerCase()
-        .includes(searchTerm.toLowerCase());
-
-    const matchesStatus =
-      filterStatus === "ALL" ||
-      goal.status === filterStatus;
-
-    return matchesSearch && matchesStatus;
-  });
 
   return (
     <div className="dashboard-container">
@@ -77,14 +58,13 @@ const SavingGoalList = ({ isAdmin = false, goals: propGoals }) => {
         <option value="COMPLETED">COMPLETED</option>
       </select>
 
-      {/* T6 - Show only when isAdmin is true */}
+      {/* T6 */}
       {isAdmin === true && (
         <button type="button">
           Add SavingGoal
         </button>
       )}
 
-      {/* T32 */}
       <div className="smart-simulator-section">
         <button
           data-testid="trigger-rule-btn"
@@ -95,7 +75,7 @@ const SavingGoalList = ({ isAdmin = false, goals: propGoals }) => {
       </div>
 
       <div className="goals-grid">
-        {filteredGoals.map((goal, index) => (
+        {displayGoals.map((goal, index) => (
           <div
             key={goal.id || index}
             className="goal-card"
@@ -103,17 +83,11 @@ const SavingGoalList = ({ isAdmin = false, goals: propGoals }) => {
             <h3>{goal.title}</h3>
 
             <p>
-              Current: {goal.currentAmount} / Target:{" "}
-              {goal.targetAmount}
+              Current: {goal.currentAmount} /
+              Target: {goal.targetAmount}
             </p>
 
-            <span
-              className={
-                goal.status === "COMPLETED"
-                  ? "badge badge-completed"
-                  : "badge"
-              }
-            >
+            <span className="badge badge-completed">
               {goal.status}
             </span>
           </div>
