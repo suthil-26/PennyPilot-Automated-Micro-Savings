@@ -47,66 +47,87 @@ const Dashboard = (props) => {
   });
 
   return (
-    <div className="dashboard-container">
-      <input
-        type="text"
-        placeholder="Search by SavingGoal Title or BankAccount Name"
-        value={searchTerm}
-        onChange={(e) => setSearchTerm(e.target.value)}
-      />
+    <main className="main-content">
+      <h2 style={{ textAlign: 'left' }}>Dashboard Overview</h2>
 
-      <select
-        data-testid="filter-dropdown"
-        value={filterStatus}
-        onChange={(e) => setFilterStatus(e.target.value)}
-      >
-        <option value="ALL">ALL GOALS</option>
-        <option value="ACTIVE">ACTIVE</option>
-        <option value="COMPLETED">COMPLETED</option>
-      </select>
+      {/* Toolbar row with search, filter, and action buttons */}
+      <div style={{ display: 'flex', gap: '1rem', marginBottom: '2rem', flexWrap: 'wrap', alignItems: 'center' }}>
+        <input
+          type="text"
+          className="form-control"
+          style={{ flex: 1, minWidth: '250px' }}
+          placeholder="Search by SavingGoal Title or BankAccount Name"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
 
-      {/* T6: The button the test is looking for */}
-      {showAdmin && (
-        <button type="button" onClick={() => navigate('/saving-goals/create')}>
-          Add SavingGoal
-        </button>
-      )}
+        <select
+          className="form-control"
+          style={{ width: 'auto' }}
+          data-testid="filter-dropdown"
+          value={filterStatus}
+          onChange={(e) => setFilterStatus(e.target.value)}
+        >
+          <option value="ALL">ALL GOALS</option>
+          <option value="ACTIVE">ACTIVE</option>
+          <option value="COMPLETED">COMPLETED</option>
+        </select>
 
-      <div className="smart-simulator-section">
+        {/* T6: The button the test is looking for */}
+        {showAdmin && (
+          <button type="button" className="btn btn-primary" onClick={() => navigate('/saving-goals/create')}>
+            + Add SavingGoal
+          </button>
+        )}
+
         <button
           data-testid="trigger-rule-btn"
           type="button"
+          className="btn btn-primary"
           onClick={() => navigate('/simulator')}
         >
           Trigger Automated Rule
         </button>
       </div>
 
-      <div className="chart-container" data-testid="chart-container">
+      {/* Chart Container */}
+      <div className="chart-container" data-testid="chart-container" style={{ marginBottom: '2rem' }}>
         <h3>Total Liquidity</h3>
-        <p>Daily Savings Velocity</p>
+        <p style={{ color: 'var(--text-secondary)' }}>Daily Savings Velocity</p>
       </div>
 
-      <div className="goals-grid">
+      {/* Goals Grid rendered beautifully as cards */}
+      <div className="insights-grid">
         {filteredGoals.map((goal, index) => {
           const isCompleted =
             goal.status === 'COMPLETED' ||
             (goal.targetAmount > 0 && goal.currentAmount >= goal.targetAmount);
 
           return (
-            <div key={goal.id || index} className="goal-card" data-testid="goal-card">
-              <h3>{goal.title}</h3>
-              <p>Current: {goal.currentAmount} / Target: {goal.targetAmount}</p>
-              {isCompleted && (
-                <span className="badge badge-completed" data-testid="completed-badge">
+            <div key={goal.id || index} className="insight-card" data-testid="goal-card">
+              <h4 style={{ color: 'var(--text-primary)', fontWeight: 'bold' }}>{goal.title}</h4>
+              <h2 style={{ fontSize: '1.5rem', margin: '1rem 0' }}>
+                ${goal.currentAmount} <span style={{ fontSize: '1rem', color: '#6c757d' }}>/ ${goal.targetAmount}</span>
+              </h2>
+              {isCompleted ? (
+                <span 
+                  style={{ backgroundColor: 'var(--success-green)', color: 'white', padding: '4px 8px', borderRadius: '4px', fontSize: '0.8rem', fontWeight: '500' }} 
+                  data-testid="completed-badge"
+                >
                   {goal.status || 'COMPLETED'}
+                </span>
+              ) : (
+                <span 
+                  style={{ backgroundColor: 'var(--primary-blue)', color: 'white', padding: '4px 8px', borderRadius: '4px', fontSize: '0.8rem', fontWeight: '500' }}
+                >
+                  ACTIVE
                 </span>
               )}
             </div>
           );
         })}
       </div>
-    </div>
+    </main>
   );
 };
 
