@@ -20,25 +20,34 @@ function Navbar({ role, isAdmin }) {
   };
 
   return (
-    <nav>
-      <Link to="/">Dashboard</Link>
-      <Link to="/goals">Saving Goals</Link>
-      <Link to="/rules">Saving Rules</Link>
-      <Link to="/accounts">Bank Accounts</Link>
+    <nav className="navbar">
+      {/* Brand / Logo */}
+      <Link to="/" className="logo" style={{ color: 'white', textDecoration: 'none', fontWeight: 'bold', fontSize: '1.25rem' }}>
+        PennyPilot
+      </Link>
 
-      {/* Privileged button for admins */}
-      {admin && (
-  <button type="button">
-    Add SavingGoal
-  </button>
-)}
+      {/* Main Navigation Links */}
+      <div className="nav-links">
+        <Link to="/">Dashboard</Link>
+        <Link to="/goals">Saving Goals</Link>
+        <Link to="/rules">Saving Rules</Link>
+        <Link to="/accounts">Bank Accounts</Link>
+        <Link to="/simulation">Simulation</Link>
+      </div>
 
+      {/* Action Buttons (Right aligned) */}
+      <div className="nav-links">
+        {/* Privileged button for admins */}
+        {admin && (
+          <button type="button" className="btn btn-primary">
+            Add SavingGoal
+          </button>
+        )}
 
-      <Link to="/simulation">Simulation</Link>
-
-      <button type="button" onClick={handleLogout}>
-        Logout
-      </button>
+        <button type="button" className="btn btn-danger" onClick={handleLogout}>
+          Logout
+        </button>
+      </div>
     </nav>
   );
 }
