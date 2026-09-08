@@ -6,6 +6,7 @@ const SavingGoalForm = ({ editId, onClose }) => {
   const [targetAmount, setTargetAmount] = useState('');
   const [currentAmount, setCurrentAmount] = useState('');
 
+   
   const titleInputRef = useRef(null);
   const wrapperRef = useRef(null);
 
@@ -23,7 +24,7 @@ const SavingGoalForm = ({ editId, onClose }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    // T14 & T15 FIX: Strictly only these 3 fields! No status.
+     
     const payload = {
       title: title,
       targetAmount: Number(targetAmount),
