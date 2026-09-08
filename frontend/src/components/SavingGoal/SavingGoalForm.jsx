@@ -6,16 +6,15 @@ const SavingGoalForm = ({ editId, onClose }) => {
   const [targetAmount, setTargetAmount] = useState('');
   const [currentAmount, setCurrentAmount] = useState('');
 
-  // Refs needed for T12 and T13
   const titleInputRef = useRef(null);
   const wrapperRef = useRef(null);
 
   useEffect(() => {
-    // T13 FIX: Scroll modal into view on open
+     
     if (wrapperRef.current && typeof wrapperRef.current.scrollIntoView === 'function') {
       wrapperRef.current.scrollIntoView();
     }
-    // T12 FIX: "Edit" button focuses correct input field
+     
     if (titleInputRef.current) {
       titleInputRef.current.focus();
     }
