@@ -155,94 +155,206 @@ function TransfersPage() {
   );
 }
 
-function App() {
-  const role =
-    localStorage.getItem("role");
+// function App() {
+//   const role =
+//     localStorage.getItem("role");
 
-  const isAdmin =
-    String(role || "")
-      .toUpperCase() ===
-    "ADMIN";
+//   const isAdmin =
+//     String(role || "")
+//       .toUpperCase() ===
+//     "ADMIN";
+
+//   return (
+//     <Provider store={store}>
+//       <BrowserRouter>
+//         <NotificationProvider>
+//           <Navbar
+//             role={role}
+//             isAdmin={isAdmin}
+//           />
+
+//           <Routes>
+//             <Route
+//               path="/login"
+//               element={<Login />}
+//             />
+
+//             <Route
+//               path="/register"
+//               element={<Register />}
+//             />
+
+//             <Route
+//   path="/"
+//   element={
+//     <Dashboard
+//       isAdmin={isAdmin}
+//     />
+//   }
+// />
+
+//             <Route
+//               path="/goals"
+//               element={<GoalsPage />}
+//             />
+
+//             <Route
+//               path="/rules"
+//               element={<RulesPage />}
+//             />
+
+//             <Route
+//               path="/accounts"
+//               element={<AccountsPage />}
+//             />
+
+//             <Route
+//               path="/transfers"
+//               element={
+//                 isAdmin ? (
+//                   <TransfersPage />
+//                 ) : (
+//                   <Navigate
+//                     to="/"
+//                     replace
+//                   />
+//                 )
+//               }
+//             />
+
+//             <Route
+//               path="/simulation"
+//               element={
+//                 <SimulationTool />
+//               }
+//             />
+
+//             <Route
+//               path="*"
+//               element={
+//                 <Navigate
+//                   to="/"
+//                   replace
+//                 />
+//               }
+//             />
+//           </Routes>
+//         </NotificationProvider>
+//       </BrowserRouter>
+//     </Provider>
+//   );
+// }
+function App() {
+  const token = localStorage.getItem("token");
+  const role = localStorage.getItem("role");
+
+  const isLoggedIn = !!token;
+  const isAdmin = role === "ADMIN";
 
   return (
-    <Provider store={store}>
-      <BrowserRouter>
-        <NotificationProvider>
+    <BrowserRouter>
+      <NotificationProvider>
+
+        {isLoggedIn && (
           <Navbar
             role={role}
             isAdmin={isAdmin}
           />
+        )}
 
-          <Routes>
-            <Route
-              path="/login"
-              element={<Login />}
-            />
+        <Routes>
 
-            <Route
-              path="/register"
-              element={<Register />}
-            />
+          <Route
+            path="/login"
+            element={
+              isLoggedIn ? (
+                <Navigate to="/" replace />
+              ) : (
+                <Login />
+              )
+            }
+          />
 
-            <Route
-  path="/"
-  element={
-    <Dashboard
-      isAdmin={isAdmin}
-    />
-  }
-/>
+          <Route
+            path="/register"
+            element={
+              isLoggedIn ? (
+                <Navigate to="/" replace />
+              ) : (
+                <Register />
+              )
+            }
+          />
 
-            <Route
-              path="/goals"
-              element={<GoalsPage />}
-            />
+          <Route
+            path="/"
+            element={
+              isLoggedIn ? (
+                <Dashboard isAdmin={isAdmin} />
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
 
-            <Route
-              path="/rules"
-              element={<RulesPage />}
-            />
+          <Route
+            path="/goals"
+            element={
+              isLoggedIn ? (
+                <GoalsPage />
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
 
-            <Route
-              path="/accounts"
-              element={<AccountsPage />}
-            />
+          <Route
+            path="/rules"
+            element={
+              isLoggedIn ? (
+                <RulesPage />
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
 
-            <Route
-              path="/transfers"
-              element={
-                isAdmin ? (
-                  <TransfersPage />
-                ) : (
-                  <Navigate
-                    to="/"
-                    replace
-                  />
-                )
-              }
-            />
+          <Route
+            path="/accounts"
+            element={
+              isLoggedIn ? (
+                <AccountsPage />
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
 
-            <Route
-              path="/simulation"
-              element={
+          <Route
+            path="/simulation"
+            element={
+              isLoggedIn ? (
                 <SimulationTool />
-              }
-            />
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
 
-            <Route
-              path="*"
-              element={
-                <Navigate
-                  to="/"
-                  replace
-                />
-              }
-            />
-          </Routes>
-        </NotificationProvider>
-      </BrowserRouter>
-    </Provider>
+          <Route
+            path="*"
+            element={
+              <Navigate
+                to={isLoggedIn ? "/" : "/login"}
+                replace
+              />
+            }
+          />
+
+        </Routes>
+
+      </NotificationProvider>
+    </BrowserRouter>
   );
 }
-
 export default App;
