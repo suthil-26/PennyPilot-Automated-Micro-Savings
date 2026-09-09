@@ -18,27 +18,24 @@ function Login() {
     try {
       const data = await authService.login({
         email,
-        password
+        password,
       });
 
-      const responseData = data?.data || data;
-
+      // Backend returns only JWT string
       const token =
-        responseData?.token ||
-        responseData?.jwt ||
-        responseData?.accessToken ||
-        "";
+        typeof data === "string"
+          ? data
+          : data?.token || data?.jwt || data?.accessToken || "";
 
       const role =
-        responseData?.role ||
-        responseData?.user?.role ||
+        data?.role ||
+        data?.user?.role ||
         "ADMIN";
 
-      const user =
-        responseData?.user || {
-          email,
-          role
-        };
+      const user = {
+        email,
+        role,
+      };
 
       localStorage.setItem("token", token);
       localStorage.setItem("role", role);
@@ -47,14 +44,16 @@ function Login() {
         loginSuccess({
           user,
           token,
-          role
+          role,
         })
       );
 
-      navigate("/");
+      navigate("/", { replace: true });
+
     } catch (error) {
       alert(
         error?.response?.data?.message ||
+        error?.response?.data ||
         error?.message ||
         "Login failed"
       );
@@ -66,6 +65,7 @@ function Login() {
       <h1>Login</h1>
 
       <form onSubmit={handleSubmit}>
+
         <label htmlFor="login-email">
           Email
         </label>
@@ -75,9 +75,7 @@ function Login() {
           type="email"
           placeholder="e.g. saver@pennypilot.com"
           value={email}
-          onChange={(event) =>
-            setEmail(event.target.value)
-          }
+          onChange={(event) => setEmail(event.target.value)}
           required
         />
 
@@ -90,15 +88,14 @@ function Login() {
           type="password"
           placeholder="Enter password"
           value={password}
-          onChange={(event) =>
-            setPassword(event.target.value)
-          }
+          onChange={(event) => setPassword(event.target.value)}
           required
         />
 
         <button type="submit">
           Login
         </button>
+
       </form>
     </main>
   );
