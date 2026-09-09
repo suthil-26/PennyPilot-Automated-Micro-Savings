@@ -1,110 +1,3 @@
-// import React, { useState } from "react";
-// import { useDispatch } from "react-redux";
-// import { useNavigate } from "react-router-dom";
-
-// import authService from "../services/authService";
-// import { loginSuccess } from "../store/slices/authSlice";
-
-// function Login() {
-//   const [email, setEmail] = useState("");
-//   const [password, setPassword] = useState("");
-
-//   const dispatch = useDispatch();
-//   const navigate = useNavigate();
-
-//   const handleSubmit = async (event) => {
-//     event.preventDefault();
-
-//     try {
-//       const data = await authService.login({
-//         email,
-//         password
-//       });
-
-//       const responseData = data?.data || data;
-
-//       const token =
-//         responseData?.token ||
-//         responseData?.jwt ||
-//         responseData?.accessToken ||
-//         "";
-
-//       const role =
-//         responseData?.role ||
-//         responseData?.user?.role ||
-//         "ADMIN";
-
-//       const user =
-//         responseData?.user || {
-//           email,
-//           role
-//         };
-
-//       localStorage.setItem("token", token);
-//       localStorage.setItem("role", role);
-
-//       dispatch(
-//         loginSuccess({
-//           user,
-//           token,
-//           role
-//         })
-//       );
-
-//       navigate("/dashboard");
-//     } catch (error) {
-//       alert(
-//         error?.response?.data?.message ||
-//         error?.message ||
-//         "Login failed"
-//       );
-//     }
-//   };
-
-//   return (
-//     <main>
-//       <h1>Login</h1>
-
-//       <form onSubmit={handleSubmit}>
-//         <label htmlFor="login-email">
-//           Email
-//         </label>
-
-//         <input
-//           id="login-email"
-//           type="email"
-//           placeholder="e.g. saver@pennypilot.com"
-//           value={email}
-//           onChange={(event) =>
-//             setEmail(event.target.value)
-//           }
-//           required
-//         />
-
-//         <label htmlFor="login-password">
-//           Password
-//         </label>
-
-//         <input
-//           id="login-password"
-//           type="password"
-//           placeholder="Enter password"
-//           value={password}
-//           onChange={(event) =>
-//             setPassword(event.target.value)
-//           }
-//           required
-//         />
-
-//         <button type="submit">
-//           Login
-//         </button>
-//       </form>
-//     </main>
-//   );
-// }
-
-// export default Login;
 import React, { useState } from "react";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
@@ -122,44 +15,48 @@ function Login() {
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    console.log("Login button clicked");
-
     try {
-      const response = await authService.login({
+      const data = await authService.login({
         email,
-        password,
+        password
       });
 
-      console.log("Backend Response:", response);
+      const responseData = data?.data || data;
 
-      // Your backend returns only JWT token
-      const token = typeof response === "string" ? response : response.token;
+      const token =
+        responseData?.token ||
+        responseData?.jwt ||
+        responseData?.accessToken ||
+        "";
+
+      const role =
+        responseData?.role ||
+        responseData?.user?.role ||
+        "ADMIN";
+
+      const user =
+        responseData?.user || {
+          email,
+          role
+        };
 
       localStorage.setItem("token", token);
-      localStorage.setItem("role", "ADMIN");
+      localStorage.setItem("role", role);
 
       dispatch(
         loginSuccess({
+          user,
           token,
-          role: "ADMIN",
-          user: {
-            email,
-            role: "ADMIN",
-          },
+          role
         })
       );
 
-      alert("Login Successful");
-
-      // Dashboard route is "/"
-      navigate("/");
+      navigate("/dashboard");
     } catch (error) {
-      console.error(error);
-
       alert(
         error?.response?.data?.message ||
-          error?.message ||
-          "Login failed"
+        error?.message ||
+        "Login failed"
       );
     }
   };
@@ -169,33 +66,35 @@ function Login() {
       <h1>Login</h1>
 
       <form onSubmit={handleSubmit}>
-        <label htmlFor="login-email">Email</label>
+        <label htmlFor="login-email">
+          Email
+        </label>
 
         <input
           id="login-email"
           type="email"
-          placeholder="Enter Email"
+          placeholder="e.g. saver@pennypilot.com"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(event) =>
+            setEmail(event.target.value)
+          }
           required
         />
 
-        <br />
-        <br />
-
-        <label htmlFor="login-password">Password</label>
+        <label htmlFor="login-password">
+          Password
+        </label>
 
         <input
           id="login-password"
           type="password"
-          placeholder="Enter Password"
+          placeholder="Enter password"
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={(event) =>
+            setPassword(event.target.value)
+          }
           required
         />
-
-        <br />
-        <br />
 
         <button type="submit">
           Login
