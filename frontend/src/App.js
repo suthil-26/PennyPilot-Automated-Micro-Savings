@@ -185,13 +185,12 @@ function App() {
             />
 
             <Route
-    path="/"
-    element={<Navigate to="/login" replace />}
-/>
-
-<Route
-    path="/dashboard"
-    element={<Dashboard isAdmin={isAdmin} />}
+  path="/"
+  element={
+    <Dashboard
+      isAdmin={isAdmin}
+    />
+  }
 />
 
             <Route
