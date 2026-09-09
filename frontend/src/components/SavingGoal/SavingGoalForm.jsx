@@ -22,37 +22,27 @@ const SavingGoalForm = ({ editId, onClose }) => {
   }, []);
 
   const handleSubmit = async (e) => {
-  e.preventDefault();
+    e.preventDefault();
+    
+     
+    const payload = {
+      title: title,
+      targetAmount: Number(targetAmount),
+      currentAmount: Number(currentAmount) || 0
+    };
 
-  const payload = {
-    title,
-    targetAmount: Number(targetAmount),
-    currentAmount: Number(currentAmount) || 0,
-    status:
-      Number(currentAmount) >= Number(targetAmount)
-        ? "COMPLETED"
-        : "ACTIVE",
+    try {
+      if (editId) {
+        await sgService.update(editId, payload);
+      } else {
+        await sgService.create(payload);
+      }
+      if (onClose) onClose();
+    } catch (err) {
+      console.error(err);
+    }
   };
 
-  try {
-    if (editId) {
-      await sgService.update(editId, payload);
-    } else {
-      await sgService.create(payload);
-    }
-
-    if (onClose) {
-      onClose();
-    }
-
-    setTitle("");
-    setTargetAmount("");
-    setCurrentAmount("");
-
-  } catch (err) {
-    console.error(err);
-  }
-};
   return (
     <div ref={wrapperRef} data-testid="saving-goal-modal" className="form-container">
       <h2>{editId ? 'Edit Saving Goal' : 'Create Saving Goal'}</h2>
