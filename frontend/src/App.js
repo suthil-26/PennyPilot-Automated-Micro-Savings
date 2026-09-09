@@ -159,7 +159,7 @@ function App() {
   const role =
     localStorage.getItem("role");
   
-  const [page, setPage] = useState("home");
+  
 
   const isAdmin =
     String(role || "")
