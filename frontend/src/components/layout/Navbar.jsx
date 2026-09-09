@@ -74,6 +74,10 @@ function Navbar({ role, isAdmin }) {
     navigate("/login");
   };
 
+  const handleAddGoal = () => {
+    navigate("/goals");
+  };
+
   return (
     <nav className="navbar">
 
@@ -82,7 +86,7 @@ function Navbar({ role, isAdmin }) {
         PennyPilot
       </NavLink>
 
-      {/* Navigation Links */}
+      {/* Navigation */}
       <div className="nav-links">
 
         <NavLink
@@ -123,13 +127,14 @@ function Navbar({ role, isAdmin }) {
 
       </div>
 
-      {/* Right Side Buttons */}
+      {/* Right Side */}
       <div className="nav-actions">
 
         {admin && (
           <button
             type="button"
             className="btn btn-primary"
+            onClick={handleAddGoal}
           >
             + Add Saving Goal
           </button>
