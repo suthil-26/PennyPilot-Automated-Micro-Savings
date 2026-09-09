@@ -39,6 +39,7 @@ function Login() {
 
       localStorage.setItem("token", token);
       localStorage.setItem("role", role);
+      localStorage.setItem("email", email);
 
       dispatch(
         loginSuccess({
