@@ -12,63 +12,93 @@ function Login() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
 
     try {
-      // Login
       const data = await authService.login({
         email,
-        password,
+        password
       });
 
-      // Save to Redux
-      dispatch(loginSuccess(data));
+      const responseData = data?.data || data;
 
-      alert("Login Successful");
+      const token =
+        responseData?.token ||
+        responseData?.jwt ||
+        responseData?.accessToken ||
+        "";
 
-      // Redirect to Home
+      const role =
+        responseData?.role ||
+        responseData?.user?.role ||
+        "ADMIN";
+
+      const user =
+        responseData?.user || {
+          email,
+          role
+        };
+
+      localStorage.setItem("token", token);
+      localStorage.setItem("role", role);
+
+      dispatch(
+        loginSuccess({
+          user,
+          token,
+          role
+        })
+      );
+
       navigate("/");
     } catch (error) {
-      console.error(error);
-
       alert(
-        error?.response?.data ||
-        "Invalid Email or Password"
+        error?.response?.data?.message ||
+        error?.message ||
+        "Login failed"
       );
     }
   };
 
   return (
-    <main className="login-container">
+    <main>
       <h1>Login</h1>
 
-      <form onSubmit={handleSubmit} className="login-form">
-
-        <label>Email</label>
+      <form onSubmit={handleSubmit}>
+        <label htmlFor="login-email">
+          Email
+        </label>
 
         <input
+          id="login-email"
           type="email"
-          placeholder="Enter Email"
+          placeholder="e.g. saver@pennypilot.com"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(event) =>
+            setEmail(event.target.value)
+          }
           required
         />
 
-        <label>Password</label>
+        <label htmlFor="login-password">
+          Password
+        </label>
 
         <input
+          id="login-password"
           type="password"
-          placeholder="Enter Password"
+          placeholder="Enter password"
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={(event) =>
+            setPassword(event.target.value)
+          }
           required
         />
 
         <button type="submit">
           Login
         </button>
-
       </form>
     </main>
   );
