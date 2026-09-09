@@ -1,13 +1,16 @@
-import React, { useState } from "react";
+import React, {
+  useState
+} from "react";
+
 import {
   BrowserRouter,
   Routes,
   Route,
-  Navigate,
-  useLocation
+  Navigate
 } from "react-router-dom";
 
 import { Provider } from "react-redux";
+
 import store from "./store";
 
 import Navbar from "./components/layout/Navbar";
@@ -30,205 +33,214 @@ import TransferList from "./components/Transfer/TransferList";
 
 import SimulationTool from "./components/SimulationTool";
 
-import { NotificationProvider } from "./components/NotificationStack";
+import {
+  NotificationProvider
+} from "./components/NotificationStack";
 
-function ProtectedRoute({ children }) {
-  const token = localStorage.getItem("token");
+function GoalsPage() {
+  const [editingGoal, setEditingGoal] =
+    useState(null);
 
-  return token ? children : <Navigate to="/login" replace />;
-}
+  const [refreshKey, setRefreshKey] =
+    useState(0);
 
-function Layout() {
-  const location = useLocation();
+  const refresh = () => {
+    setEditingGoal(null);
 
-  const role = localStorage.getItem("role");
-
-  const isAdmin =
-    String(role || "").toUpperCase() === "ADMIN";
-
-  const hideNavbar =
-    location.pathname === "/login" ||
-    location.pathname === "/register";
-
-  function GoalsPage() {
-    const [editingGoal, setEditingGoal] = useState(null);
-    const [refreshKey, setRefreshKey] = useState(0);
-
-    const refresh = () => {
-      setEditingGoal(null);
-      setRefreshKey((v) => v + 1);
-    };
-
-    return (
-      <>
-        <SavingGoalForm
-          goal={editingGoal}
-          onSaved={refresh}
-          onCancel={() => setEditingGoal(null)}
-        />
-
-        <SavingGoalList
-          onEdit={setEditingGoal}
-          refreshKey={refreshKey}
-        />
-      </>
+    setRefreshKey(
+      (value) => value + 1
     );
-  }
-
-  function RulesPage() {
-    const [editingRule, setEditingRule] = useState(null);
-    const [refreshKey, setRefreshKey] = useState(0);
-
-    const refresh = () => {
-      setEditingRule(null);
-      setRefreshKey((v) => v + 1);
-    };
-
-    return (
-      <>
-        <SavingRuleForm
-          rule={editingRule}
-          onSaved={refresh}
-        />
-
-        <SavingRuleList
-          onEdit={setEditingRule}
-          refreshKey={refreshKey}
-        />
-      </>
-    );
-  }
-
-  function AccountsPage() {
-    const [editingAccount, setEditingAccount] = useState(null);
-    const [refreshKey, setRefreshKey] = useState(0);
-
-    const refresh = () => {
-      setEditingAccount(null);
-      setRefreshKey((v) => v + 1);
-    };
-
-    return (
-      <>
-        <BankAccountForm
-          account={editingAccount}
-          onSaved={refresh}
-        />
-
-        <BankAccountList
-          onEdit={setEditingAccount}
-          refreshKey={refreshKey}
-        />
-      </>
-    );
-  }
-
-  function TransfersPage() {
-    const [refreshKey, setRefreshKey] = useState(0);
-
-    return (
-      <>
-        <TransferForm
-          onSaved={() => setRefreshKey((v) => v + 1)}
-        />
-
-        <TransferList
-          role="ADMIN"
-          isAdmin={true}
-          refreshKey={refreshKey}
-        />
-      </>
-    );
-  }
+  };
 
   return (
-    <>
-      {!hideNavbar && (
-        <Navbar role={role} isAdmin={isAdmin} />
-      )}
+    <main>
+      <SavingGoalForm
+        goal={editingGoal}
+        onSaved={refresh}
+        onCancel={() =>
+          setEditingGoal(null)
+        }
+      />
 
-      <Routes>
+      <SavingGoalList
+        onEdit={setEditingGoal}
+        refreshKey={refreshKey}
+      />
+    </main>
+  );
+}
 
-        <Route
-          path="/login"
-          element={<Login />}
-        />
+function RulesPage() {
+  const [editingRule, setEditingRule] =
+    useState(null);
 
-        <Route
-          path="/register"
-          element={<Register />}
-        />
+  const [refreshKey, setRefreshKey] =
+    useState(0);
 
-        <Route
-          path="/"
-          element={
-            <ProtectedRoute>
-              <Dashboard isAdmin={isAdmin} />
-            </ProtectedRoute>
-          }
-        />
+  const refresh = () => {
+    setEditingRule(null);
 
-        <Route
-          path="/goals"
-          element={
-            <ProtectedRoute>
-              <GoalsPage />
-            </ProtectedRoute>
-          }
-        />
+    setRefreshKey(
+      (value) => value + 1
+    );
+  };
 
-        <Route
-          path="/rules"
-          element={
-            <ProtectedRoute>
-              <RulesPage />
-            </ProtectedRoute>
-          }
-        />
+  return (
+    <main>
+      <SavingRuleForm
+        rule={editingRule}
+        onSaved={refresh}
+      />
 
-        <Route
-          path="/accounts"
-          element={
-            <ProtectedRoute>
-              <AccountsPage />
-            </ProtectedRoute>
-          }
-        />
+      <SavingRuleList
+        onEdit={setEditingRule}
+        refreshKey={refreshKey}
+      />
+    </main>
+  );
+}
 
-        <Route
-          path="/transfers"
-          element={
-            <ProtectedRoute>
-              <TransfersPage />
-            </ProtectedRoute>
-          }
-        />
+function AccountsPage() {
+  const [editingAccount, setEditingAccount] =
+    useState(null);
 
-        <Route
-          path="/simulation"
-          element={
-            <ProtectedRoute>
-              <SimulationTool />
-            </ProtectedRoute>
-          }
-        />
+  const [refreshKey, setRefreshKey] =
+    useState(0);
 
-        <Route
-          path="*"
-          element={<Navigate to="/" replace />}
-        />
+  const refresh = () => {
+    setEditingAccount(null);
 
-      </Routes>
-    </>
+    setRefreshKey(
+      (value) => value + 1
+    );
+  };
+
+  return (
+    <main>
+      <BankAccountForm
+        account={editingAccount}
+        onSaved={refresh}
+      />
+
+      <BankAccountList
+        onEdit={setEditingAccount}
+        refreshKey={refreshKey}
+      />
+    </main>
+  );
+}
+
+function TransfersPage() {
+  const [refreshKey, setRefreshKey] =
+    useState(0);
+
+  const refresh = () => {
+    setRefreshKey(
+      (value) => value + 1
+    );
+  };
+
+  return (
+    <main>
+      <TransferForm
+        onSaved={refresh}
+      />
+
+      <TransferList
+        role="ADMIN"
+        isAdmin={true}
+        refreshKey={refreshKey}
+      />
+    </main>
   );
 }
 
 function App() {
+  const role =
+    localStorage.getItem("role");
+  
+  
+
+  const isAdmin =
+    String(role || "")
+      .toUpperCase() ===
+    "ADMIN";
+
   return (
     <Provider store={store}>
       <BrowserRouter>
         <NotificationProvider>
-          <Layout />
+          <Navbar
+            role={role}
+            isAdmin={isAdmin}
+          />
+
+          <Routes>
+            <Route
+              path="/login"
+              element={<Login />}
+            />
+
+            <Route
+              path="/register"
+              element={<Register />}
+            />
+
+            <Route
+  path="/"
+  element={
+    <Dashboard
+      isAdmin={isAdmin}
+    />
+  }
+/>
+
+            <Route
+              path="/goals"
+              element={<GoalsPage />}
+            />
+
+            <Route
+              path="/rules"
+              element={<RulesPage />}
+            />
+
+            <Route
+              path="/accounts"
+              element={<AccountsPage />}
+            />
+
+            <Route
+              path="/transfers"
+              element={
+                isAdmin ? (
+                  <TransfersPage />
+                ) : (
+                  <Navigate
+                    to="/"
+                    replace
+                  />
+                )
+              }
+            />
+
+            <Route
+              path="/simulation"
+              element={
+                <SimulationTool />
+              }
+            />
+
+            <Route
+              path="*"
+              element={
+                <Navigate
+                  to="/"
+                  replace
+                />
+              }
+            />
+          </Routes>
         </NotificationProvider>
       </BrowserRouter>
     </Provider>
