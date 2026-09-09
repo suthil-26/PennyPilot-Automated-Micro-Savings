@@ -71,26 +71,22 @@ const authService = {
 
     const response = await api.post("/auth/login", credentials);
 
-    // Backend returns only JWT string
     const token = response.data;
 
     localStorage.setItem("token", token);
-
-    // Default role (change later if backend supports roles)
     localStorage.setItem("role", "ADMIN");
 
     return {
       token,
-      role: "ADMIN",
-      user: {
-        email: credentials.email
-      }
+      role: "ADMIN"
     };
   },
 
   logout: () => {
+
     localStorage.removeItem("token");
     localStorage.removeItem("role");
+
   }
 
 };
