@@ -13,6 +13,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/saving-goals")
+@CrossOrigin(origins = "http://localhost:3000")
 public class SavingGoalController {
 
     @Autowired
