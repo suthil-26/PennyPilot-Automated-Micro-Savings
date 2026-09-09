@@ -51,7 +51,7 @@ function Login() {
         })
       );
 
-      navigate("/dashboard");
+      navigate("/");
     } catch (error) {
       alert(
         error?.response?.data?.message ||
