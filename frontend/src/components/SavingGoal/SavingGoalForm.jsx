@@ -26,10 +26,11 @@ const SavingGoalForm = ({ editId, onClose }) => {
     
      
     const payload = {
-      title: title,
-      targetAmount: Number(targetAmount),
-      currentAmount: Number(currentAmount) || 0
-    };
+  title: title,
+  targetAmount: Number(targetAmount),
+  currentAmount: Number(currentAmount) || 0,
+  email: localStorage.getItem("email")
+};
 
     try {
       if (editId) {
