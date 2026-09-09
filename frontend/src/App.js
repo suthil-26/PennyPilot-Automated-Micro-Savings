@@ -155,206 +155,94 @@ function TransfersPage() {
   );
 }
 
-// function App() {
-//   const role =
-//     localStorage.getItem("role");
-
-//   const isAdmin =
-//     String(role || "")
-//       .toUpperCase() ===
-//     "ADMIN";
-
-//   return (
-//     <Provider store={store}>
-//       <BrowserRouter>
-//         <NotificationProvider>
-//           <Navbar
-//             role={role}
-//             isAdmin={isAdmin}
-//           />
-
-//           <Routes>
-//             <Route
-//               path="/login"
-//               element={<Login />}
-//             />
-
-//             <Route
-//               path="/register"
-//               element={<Register />}
-//             />
-
-//             <Route
-//   path="/"
-//   element={
-//     <Dashboard
-//       isAdmin={isAdmin}
-//     />
-//   }
-// />
-
-//             <Route
-//               path="/goals"
-//               element={<GoalsPage />}
-//             />
-
-//             <Route
-//               path="/rules"
-//               element={<RulesPage />}
-//             />
-
-//             <Route
-//               path="/accounts"
-//               element={<AccountsPage />}
-//             />
-
-//             <Route
-//               path="/transfers"
-//               element={
-//                 isAdmin ? (
-//                   <TransfersPage />
-//                 ) : (
-//                   <Navigate
-//                     to="/"
-//                     replace
-//                   />
-//                 )
-//               }
-//             />
-
-//             <Route
-//               path="/simulation"
-//               element={
-//                 <SimulationTool />
-//               }
-//             />
-
-//             <Route
-//               path="*"
-//               element={
-//                 <Navigate
-//                   to="/"
-//                   replace
-//                 />
-//               }
-//             />
-//           </Routes>
-//         </NotificationProvider>
-//       </BrowserRouter>
-//     </Provider>
-//   );
-// }
 function App() {
-  const token = localStorage.getItem("token");
-  const role = localStorage.getItem("role");
+  const role =
+    localStorage.getItem("role");
 
-  const isLoggedIn = !!token;
-  const isAdmin = role === "ADMIN";
+  const isAdmin =
+    String(role || "")
+      .toUpperCase() ===
+    "ADMIN";
 
   return (
-    <BrowserRouter>
-      <NotificationProvider>
-
-        {isLoggedIn && (
+    <Provider store={store}>
+      <BrowserRouter>
+        <NotificationProvider>
           <Navbar
             role={role}
             isAdmin={isAdmin}
           />
-        )}
 
-        <Routes>
+          <Routes>
+            <Route
+              path="/login"
+              element={<Login />}
+            />
 
-          <Route
-            path="/login"
-            element={
-              isLoggedIn ? (
-                <Navigate to="/" replace />
-              ) : (
-                <Login />
-              )
-            }
-          />
+            <Route
+              path="/register"
+              element={<Register />}
+            />
 
-          <Route
-            path="/register"
-            element={
-              isLoggedIn ? (
-                <Navigate to="/" replace />
-              ) : (
-                <Register />
-              )
-            }
-          />
+            <Route
+  path="/"
+  element={
+    <Dashboard
+      isAdmin={isAdmin}
+    />
+  }
+/>
 
-          <Route
-            path="/"
-            element={
-              isLoggedIn ? (
-                <Dashboard isAdmin={isAdmin} />
-              ) : (
-                <Navigate to="/login" replace />
-              )
-            }
-          />
+            <Route
+              path="/goals"
+              element={<GoalsPage />}
+            />
 
-          <Route
-            path="/goals"
-            element={
-              isLoggedIn ? (
-                <GoalsPage />
-              ) : (
-                <Navigate to="/login" replace />
-              )
-            }
-          />
+            <Route
+              path="/rules"
+              element={<RulesPage />}
+            />
 
-          <Route
-            path="/rules"
-            element={
-              isLoggedIn ? (
-                <RulesPage />
-              ) : (
-                <Navigate to="/login" replace />
-              )
-            }
-          />
+            <Route
+              path="/accounts"
+              element={<AccountsPage />}
+            />
 
-          <Route
-            path="/accounts"
-            element={
-              isLoggedIn ? (
-                <AccountsPage />
-              ) : (
-                <Navigate to="/login" replace />
-              )
-            }
-          />
+            <Route
+              path="/transfers"
+              element={
+                isAdmin ? (
+                  <TransfersPage />
+                ) : (
+                  <Navigate
+                    to="/"
+                    replace
+                  />
+                )
+              }
+            />
 
-          <Route
-            path="/simulation"
-            element={
-              isLoggedIn ? (
+            <Route
+              path="/simulation"
+              element={
                 <SimulationTool />
-              ) : (
-                <Navigate to="/login" replace />
-              )
-            }
-          />
+              }
+            />
 
-          <Route
-            path="*"
-            element={
-              <Navigate
-                to={isLoggedIn ? "/" : "/login"}
-                replace
-              />
-            }
-          />
-
-        </Routes>
-
-      </NotificationProvider>
-    </BrowserRouter>
+            <Route
+              path="*"
+              element={
+                <Navigate
+                  to="/"
+                  replace
+                />
+              }
+            />
+          </Routes>
+        </NotificationProvider>
+      </BrowserRouter>
+    </Provider>
   );
 }
+
 export default App;
