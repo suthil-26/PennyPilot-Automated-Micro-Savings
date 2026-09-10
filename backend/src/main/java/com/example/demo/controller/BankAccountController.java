@@ -35,9 +35,6 @@ public class BankAccountController {
     @Autowired(required = false)
     private JwtUtil jwtUtil;
 
-    public BankAccountController() {
-    }
-
     @PostMapping
     public ResponseEntity<BankAccount> create(
             @RequestBody BankAccountDTO dto,
@@ -46,13 +43,7 @@ public class BankAccountController {
         BankAccount account = new BankAccount();
 
         account.setBankName(dto.getBankName());
-
-        String holder = dto.getAccountHolder();
-        if (holder == null || holder.isBlank()) {
-            holder = dto.getAccountHolderName();
-        }
-        account.setAccountHolder(holder);
-
+        account.setAccountHolder(dto.getAccountHolder());
         account.setAccountNumber(dto.getAccountNumber());
         account.setAccountType(dto.getAccountType());
         account.setBalance(dto.getBalance() == null ? 0.0 : dto.getBalance());
@@ -70,9 +61,7 @@ public class BankAccountController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<String> delete(@PathVariable Long id) {
-
         bankAccountService.deleteBankAccount(id);
-
         return ResponseEntity.ok("BankAccount deleted successfully.");
     }
 
@@ -101,9 +90,10 @@ public class BankAccountController {
             }
         }
 
-        if ((email == null || email.isBlank()) && dto != null) {
-            if (dto.getEmail() != null && !dto.getEmail().isBlank()) {
-                email = dto.getEmail();
+        if ((email == null || email.isBlank()) && dto != null && dto.getUserId() != null && userRepository != null) {
+            Optional<User> byId = userRepository.findById(dto.getUserId());
+            if (byId.isPresent()) {
+                return byId.get();
             }
         }
 
