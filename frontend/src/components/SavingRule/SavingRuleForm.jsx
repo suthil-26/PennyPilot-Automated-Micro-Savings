@@ -1,14 +1,56 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from "react";
+import savingRuleService from "../../services/savingRuleService";
 
-const SavingRuleForm = ({ onSave }) => {
-  const [ruleName, setRuleName] = useState('');
-  const [ruleType, setRuleType] = useState('ROUND_UP');
-  const [matchPercentage, setMatchPercentage] = useState('');
+const SavingRuleForm = ({ rule, onSaved, onSave }) => {
+  const [ruleName, setRuleName] = useState("");
+  const [ruleType, setRuleType] = useState("ROUND_UP");
+  const [matchPercentage, setMatchPercentage] = useState("");
   const [active, setActive] = useState(true);
 
-  const handleSubmit = (e) => {
+  useEffect(() => {
+    if (rule) {
+      setRuleName(rule.ruleName || rule.name || "");
+      setRuleType(rule.ruleType || "ROUND_UP");
+      setMatchPercentage(
+        rule.matchPercentage !== undefined && rule.matchPercentage !== null
+          ? String(rule.matchPercentage)
+          : ""
+      );
+      setActive(
+        rule.active !== undefined && rule.active !== null
+          ? Boolean(rule.active)
+          : true
+      );
+    }
+  }, [rule]);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (onSave) onSave({ ruleName, ruleType, matchPercentage, active });
+
+    const payload = {
+      ruleName,
+      ruleType,
+      matchPercentage: Number(matchPercentage) || 0,
+      active,
+    };
+
+    try {
+      if (rule && rule.id) {
+        await savingRuleService.update(rule.id, payload);
+      } else {
+        await savingRuleService.create(payload);
+      }
+
+      if (typeof onSaved === "function") onSaved();
+      if (typeof onSave === "function") onSave();
+
+      setRuleName("");
+      setRuleType("ROUND_UP");
+      setMatchPercentage("");
+      setActive(true);
+    } catch (err) {
+      console.error(err);
+    }
   };
 
   return (
@@ -20,7 +62,7 @@ const SavingRuleForm = ({ onSave }) => {
         border: "1px solid #e2e8f0",
         padding: "1.75rem",
         boxShadow: "0 1px 3px rgba(0, 0, 0, 0.05)",
-        marginBottom: "2rem"
+        marginBottom: "2rem",
       }}
     >
       <div style={{ marginBottom: "1.25rem" }}>
@@ -29,7 +71,7 @@ const SavingRuleForm = ({ onSave }) => {
             fontSize: "1.35rem",
             fontWeight: "700",
             color: "#0f172a",
-            margin: 0
+            margin: 0,
           }}
         >
           Saving Rule
@@ -38,7 +80,7 @@ const SavingRuleForm = ({ onSave }) => {
           style={{
             color: "#64748b",
             fontSize: "0.875rem",
-            marginTop: "0.25rem"
+            marginTop: "0.25rem",
           }}
         >
           Automate contributions based on purchase round-ups or percentage allocation.
@@ -51,7 +93,7 @@ const SavingRuleForm = ({ onSave }) => {
           display: "grid",
           gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
           gap: "1.25rem",
-          alignItems: "flex-end"
+          alignItems: "flex-end",
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", gap: "0.375rem" }}>
@@ -60,7 +102,7 @@ const SavingRuleForm = ({ onSave }) => {
             style={{
               fontSize: "0.8125rem",
               fontWeight: "600",
-              color: "#475569"
+              color: "#475569",
             }}
           >
             Rule Name
@@ -81,7 +123,7 @@ const SavingRuleForm = ({ onSave }) => {
               fontSize: "0.875rem",
               outline: "none",
               backgroundColor: "#ffffff",
-              boxSizing: "border-box"
+              boxSizing: "border-box",
             }}
           />
         </div>
@@ -92,7 +134,7 @@ const SavingRuleForm = ({ onSave }) => {
             style={{
               fontSize: "0.8125rem",
               fontWeight: "600",
-              color: "#475569"
+              color: "#475569",
             }}
           >
             Rule Type
@@ -111,7 +153,7 @@ const SavingRuleForm = ({ onSave }) => {
               fontSize: "0.875rem",
               outline: "none",
               backgroundColor: "#ffffff",
-              boxSizing: "border-box"
+              boxSizing: "border-box",
             }}
           >
             <option value="ROUND_UP">ROUND_UP</option>
@@ -122,7 +164,7 @@ const SavingRuleForm = ({ onSave }) => {
             style={{
               fontSize: "0.75rem",
               color: "#2563eb",
-              fontWeight: "600"
+              fontWeight: "600",
             }}
           >
             {ruleType}
@@ -135,7 +177,7 @@ const SavingRuleForm = ({ onSave }) => {
             style={{
               fontSize: "0.8125rem",
               fontWeight: "600",
-              color: "#475569"
+              color: "#475569",
             }}
           >
             Match Percentage
@@ -155,7 +197,7 @@ const SavingRuleForm = ({ onSave }) => {
               fontSize: "0.875rem",
               outline: "none",
               backgroundColor: "#ffffff",
-              boxSizing: "border-box"
+              boxSizing: "border-box",
             }}
           />
         </div>
@@ -165,7 +207,7 @@ const SavingRuleForm = ({ onSave }) => {
             display: "flex",
             alignItems: "center",
             gap: "0.5rem",
-            height: "42px"
+            height: "42px",
           }}
         >
           <input
@@ -177,7 +219,7 @@ const SavingRuleForm = ({ onSave }) => {
               width: "1.25rem",
               height: "1.25rem",
               cursor: "pointer",
-              accentColor: "#2563eb"
+              accentColor: "#2563eb",
             }}
           />
           <label
@@ -186,7 +228,7 @@ const SavingRuleForm = ({ onSave }) => {
               fontSize: "0.875rem",
               fontWeight: "600",
               color: "#475569",
-              cursor: "pointer"
+              cursor: "pointer",
             }}
           >
             Active
@@ -209,7 +251,7 @@ const SavingRuleForm = ({ onSave }) => {
               border: "none",
               cursor: "pointer",
               boxShadow: "0 1px 2px rgba(37, 99, 235, 0.2)",
-              transition: "background-color 0.15s ease"
+              transition: "background-color 0.15s ease",
             }}
           >
             Save Saving Rule
