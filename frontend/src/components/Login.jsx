@@ -1,15 +1,11 @@
 import React, { useState } from "react";
-import { useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
-
+import { Link, useNavigate } from "react-router-dom";
 import authService from "../services/authService";
-import { loginSuccess } from "../store/slices/authSlice";
 
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const dispatch = useDispatch();
   const navigate = useNavigate();
 
   const handleSubmit = async (event) => {
@@ -21,40 +17,29 @@ function Login() {
         password,
       });
 
-      // Backend returns only JWT string
+      const responseData = data?.data || data;
+
       const token =
-        typeof data === "string"
-          ? data
-          : data?.token || data?.jwt || data?.accessToken || "";
+        responseData?.token ||
+        responseData?.jwt ||
+        responseData?.accessToken ||
+        "";
 
       const role =
-        data?.role ||
-        data?.user?.role ||
+        responseData?.role ||
+        responseData?.user?.role ||
         "ADMIN";
 
-      const user = {
-        email,
-        role,
-      };
+      const user = responseData?.user || { email, role };
 
       localStorage.setItem("token", token);
       localStorage.setItem("role", role);
       localStorage.setItem("email", email);
 
-      dispatch(
-        loginSuccess({
-          user,
-          token,
-          role,
-        })
-      );
-
       navigate("/", { replace: true });
-
     } catch (error) {
       alert(
         error?.response?.data?.message ||
-        error?.response?.data ||
         error?.message ||
         "Login failed"
       );
@@ -62,146 +47,57 @@ function Login() {
   };
 
   return (
-    <main
-      style={{
-        minHeight: "75vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "2rem 1rem"
-      }}
-    >
-      <div
-        className="form-container"
-        style={{
-          width: "100%",
-          maxWidth: "420px",
-          background: "#ffffff",
-          borderRadius: "0.75rem",
-          border: "1px solid #e2e8f0",
-          padding: "2.5rem 2rem",
-          boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.02)"
-        }}
-      >
-        <div style={{ textAlign: "center", marginBottom: "1.75rem" }}>
-          <h1
-            style={{
-              fontSize: "1.75rem",
-              fontWeight: "800",
-              color: "#0f172a",
-              letterSpacing: "-0.025em",
-              margin: 0
-            }}
-          >
-            Login
-          </h1>
-          <p
-            style={{
-              color: "#64748b",
-              fontSize: "0.875rem",
-              marginTop: "0.35rem"
-            }}
-          >
-            Sign in to manage your automated savings accounts.
-          </p>
+    <main className="auth-shell auth-shell--login">
+      <section className="auth-card auth-card--form">
+        <div className="auth-brand">
+          <div className="auth-brand-mark">PP</div>
+          <span>PennyPilot</span>
         </div>
 
-        <form
-          onSubmit={handleSubmit}
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "1.25rem"
-          }}
-        >
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.375rem" }}>
-            <label
-              htmlFor="login-email"
-              style={{
-                fontSize: "0.8125rem",
-                fontWeight: "600",
-                color: "#475569"
-              }}
-            >
-              Email
-            </label>
+        <h1 className="auth-title">Login to Your Account</h1>
+        <p className="auth-subtitle">
+          Login using your savings dashboard credentials.
+        </p>
 
-            <input
-              id="login-email"
-              className="form-control"
-              type="email"
-              placeholder="e.g. saver@pennypilot.com"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              required
-              style={{
-                width: "100%",
-                padding: "0.625rem 0.875rem",
-                borderRadius: "0.5rem",
-                border: "1px solid #cbd5e1",
-                fontSize: "0.875rem",
-                outline: "none",
-                backgroundColor: "#ffffff",
-                boxSizing: "border-box"
-              }}
-            />
-          </div>
+        <form className="auth-form" onSubmit={handleSubmit}>
+          <label htmlFor="login-email">Email</label>
+          <input
+            id="login-email"
+            type="email"
+            placeholder="e.g. saver@pennypilot.com"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            required
+          />
 
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.375rem" }}>
-            <label
-              htmlFor="login-password"
-              style={{
-                fontSize: "0.8125rem",
-                fontWeight: "600",
-                color: "#475569"
-              }}
-            >
-              Password
-            </label>
+          <label htmlFor="login-password">Password</label>
+          <input
+            id="login-password"
+            type="password"
+            placeholder="Enter password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            required
+          />
 
-            <input
-              id="login-password"
-              className="form-control"
-              type="password"
-              placeholder="Enter password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              required
-              style={{
-                width: "100%",
-                padding: "0.625rem 0.875rem",
-                borderRadius: "0.5rem",
-                border: "1px solid #cbd5e1",
-                fontSize: "0.875rem",
-                outline: "none",
-                backgroundColor: "#ffffff",
-                boxSizing: "border-box"
-              }}
-            />
-          </div>
-
-          <button
-            type="submit"
-            className="btn btn-primary"
-            style={{
-              width: "100%",
-              padding: "0.75rem 1.5rem",
-              borderRadius: "0.5rem",
-              backgroundColor: "#2563eb",
-              color: "#ffffff",
-              fontWeight: "600",
-              fontSize: "0.9375rem",
-              border: "none",
-              cursor: "pointer",
-              boxShadow: "0 2px 4px rgba(37, 99, 235, 0.25)",
-              transition: "background-color 0.15s ease",
-              marginTop: "0.5rem"
-            }}
-          >
+          <button type="submit" className="auth-primary-btn">
             Login
           </button>
         </form>
-      </div>
+      </section>
+
+      <aside className="auth-card auth-card--side auth-card--login-side">
+        <div className="auth-side-inner">
+          <h2>New Here?</h2>
+          <p>
+            Sign up and start managing goals, rules, accounts, and simulations.
+          </p>
+
+          <Link to="/register" className="auth-secondary-btn">
+            Sign Up
+          </Link>
+        </div>
+      </aside>
     </main>
   );
 }
