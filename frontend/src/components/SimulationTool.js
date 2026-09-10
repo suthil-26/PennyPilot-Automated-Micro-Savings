@@ -7,97 +7,74 @@ const SimulationTool = () => {
 
   const handleSimulate = (e) => {
     e.preventDefault();
-    
     const amount = parseFloat(purchaseAmount);
     if (isNaN(amount) || amount <= 0) return;
 
     let calculatedSavings = 0;
-
     if (ruleType === 'ROUND_UP') {
       const ceil = Math.ceil(amount);
       calculatedSavings = ceil === amount ? 0 : ceil - amount;
     } else if (ruleType === 'PERCENTAGE') {
       calculatedSavings = amount * 0.10;
     }
-
     setSavingsResult(calculatedSavings.toFixed(2));
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-10 px-4">
-      {/* Main Card Container */}
-      <div className="max-w-xl mx-auto bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden">
-        
-        {/* Header Section */}
-        <div className="bg-slate-800 px-6 py-4">
-          <h2 className="text-2xl font-bold text-white">Smart Simulator</h2>
-          <p className="text-sm text-gray-300 mt-1">
-            Test how your savings rules react to everyday purchases.
-          </p>
-        </div>
+    <main>
+      <div className="table-container">
+        <h2>Smart Simulator</h2>
+        <p style={{ marginBottom: '1.5rem', color: 'var(--nav-link-muted)' }}>
+          Test how your savings rules react to everyday purchases.
+        </p>
 
-        {/* Form Section */}
-        <div className="p-6">
-          <form onSubmit={handleSimulate} className="flex flex-col gap-5">
-            
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1">
-                Purchase Amount ($)
-              </label>
-              <input 
-                type="number" 
-                step="0.01"
-                placeholder="e.g. 1.30"
-                value={purchaseAmount}
-                onChange={(e) => setPurchaseAmount(e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" 
-                required
-              />
-            </div>
-            
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1">
-                Rule Type
-              </label>
-              <select 
-                value={ruleType}
-                onChange={(e) => setRuleType(e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white"
-              >
-                <option value="PERCENTAGE">PERCENTAGE (10%)</option>
-                <option value="ROUND_UP">ROUND_UP</option>
-              </select>
-            </div>
-
-            <button 
-              type="submit" 
-              className="mt-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-lg text-sm font-semibold shadow-sm transition-colors"
+        <form onSubmit={handleSimulate} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          <div>
+            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold' }}>
+              Purchase Amount ($)
+            </label>
+            <input 
+              type="number" 
+              step="0.01"
+              value={purchaseAmount}
+              onChange={(e) => setPurchaseAmount(e.target.value)}
+              className="form-control"
+              required
+            />
+          </div>
+          
+          <div>
+            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold' }}>
+              Rule Type
+            </label>
+            <select 
+              value={ruleType}
+              onChange={(e) => setRuleType(e.target.value)}
+              className="form-control"
             >
+              <option value="PERCENTAGE">PERCENTAGE (10%)</option>
+              <option value="ROUND_UP">ROUND_UP</option>
+            </select>
+          </div>
+
+          <div style={{ marginTop: '1rem' }}>
+            <button type="submit" className="btn btn-primary">
               Simulate Purchase
             </button>
-          </form>
+          </div>
+        </form>
 
-          {/* Results Section */}
-          {savingsResult !== null && (
-            <div className="mt-6 p-5 bg-green-50 border border-green-200 rounded-lg text-center">
-              <h3 className="text-lg font-bold text-green-800 border-b border-green-200 pb-2 mb-3">
-                Simulation Result
-              </h3>
-              <p className="text-green-700 text-sm">
-                A purchase of ${parseFloat(purchaseAmount).toFixed(2)} with the {ruleType} rule applied.
-              </p>
-              <div className="mt-2 text-3xl font-bold text-green-600">
-                + ${savingsResult}
-              </div>
-              <p className="text-xs text-green-600 mt-1 font-semibold uppercase">
-                Calculated Savings
-              </p>
+        {savingsResult !== null && (
+          <div style={{ marginTop: '2rem', padding: '1rem', backgroundColor: '#e8f5e9', borderLeft: '4px solid #4caf50', borderRadius: '4px' }}>
+            <h3 style={{ margin: '0 0 0.5rem 0', color: '#2e7d32' }}>Simulation Result</h3>
+            <p>A purchase of ${parseFloat(purchaseAmount).toFixed(2)} with the {ruleType} rule applied.</p>
+            <div style={{ fontSize: '2rem', fontWeight: 'bold', color: '#2e7d32', margin: '0.5rem 0' }}>
+              + ${savingsResult}
             </div>
-          )}
-          
-        </div>
+          </div>
+        )}
       </div>
-    </div>
+    </main>
   );
 };
 
