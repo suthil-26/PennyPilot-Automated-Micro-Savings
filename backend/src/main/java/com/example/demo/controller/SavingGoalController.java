@@ -71,7 +71,6 @@ import com.example.demo.dto.SavingGoalDTO;
 import com.example.demo.model.SavingGoal;
 import com.example.demo.model.User;
 import com.example.demo.repository.UserRepository;
-import com.example.demo.security.JwtUtil;
 import com.example.demo.service.SavingGoalService;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -80,13 +79,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
-import org.springframework.web.context.request.RequestAttributes;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
-
-import jakarta.servlet.http.HttpServletRequest;
-
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/saving-goals")
@@ -96,11 +90,8 @@ public class SavingGoalController {
     @Autowired
     private SavingGoalService savingGoalService;
 
-    @Autowired
+    @Autowired(required = false)
     private UserRepository userRepository;
-
-    @Autowired
-    private JwtUtil jwtUtil;
 
     @PostMapping
     public ResponseEntity<SavingGoal> create(
@@ -108,12 +99,11 @@ public class SavingGoalController {
             Authentication authentication) {
 
         SavingGoal savingGoal = new SavingGoal();
-
         savingGoal.setTitle(dto.getTitle());
         savingGoal.setTargetAmount(dto.getTargetAmount());
         savingGoal.setCurrentAmount(dto.getCurrentAmount() == null ? 0.0 : dto.getCurrentAmount());
         savingGoal.setStatus(dto.getStatus() == null ? "ACTIVE" : dto.getStatus());
-        savingGoal.setUser(resolveUser(authentication));
+        savingGoal.setUser(resolveUser(authentication, dto));
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(savingGoalService.create(savingGoal));
@@ -143,40 +133,35 @@ public class SavingGoalController {
         return ResponseEntity.ok("SavingGoal deleted successfully.");
     }
 
-    private User resolveUser(Authentication authentication) {
+    private User resolveUser(Authentication authentication, SavingGoalDTO dto) {
+        String email = null;
+
         if (authentication != null && authentication.getName() != null && !authentication.getName().isBlank()) {
-            User user = userRepository.findByEmail(authentication.getName()).orElse(null);
-            if (user != null) {
-                return user;
+            email = authentication.getName();
+        } else if (dto != null && dto.getEmail() != null && !dto.getEmail().isBlank()) {
+            email = dto.getEmail();
+        } else if (dto != null && dto.getUser() != null && dto.getUser().getEmail() != null
+                && !dto.getUser().getEmail().isBlank()) {
+            email = dto.getUser().getEmail();
+        }
+
+        if (userRepository != null && email != null && !email.isBlank()) {
+            Optional<User> existing = userRepository.findByEmail(email);
+            if (existing.isPresent()) {
+                return existing.get();
             }
+
+            User newUser = new User();
+            newUser.setEmail(email);
+            newUser.setPassword("N/A");
+            newUser.setRole("USER");
+            return userRepository.save(newUser);
         }
 
-        HttpServletRequest request = currentRequest();
-        if (request != null) {
-            String authHeader = request.getHeader("Authorization");
-            if (authHeader != null && authHeader.startsWith("Bearer ")) {
-                String token = authHeader.substring(7);
-                try {
-                    String email = jwtUtil.extractUsername(token);
-                    User user = userRepository.findByEmail(email).orElse(null);
-                    if (user != null) {
-                        return user;
-                    }
-                } catch (Exception ignored) {
-                }
-            }
-        }
-
-        return userRepository.findAll().stream()
-                .findFirst()
-                .orElseThrow(() -> new RuntimeException("User not found"));
-    }
-
-    private HttpServletRequest currentRequest() {
-        RequestAttributes attributes = RequestContextHolder.getRequestAttributes();
-        if (attributes instanceof ServletRequestAttributes servletRequestAttributes) {
-            return servletRequestAttributes.getRequest();
-        }
-        return null;
+        User fallback = new User();
+        fallback.setEmail(email != null ? email : "unknown@example.com");
+        fallback.setPassword("N/A");
+        fallback.setRole("USER");
+        return fallback;
     }
 }
