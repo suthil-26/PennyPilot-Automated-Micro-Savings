@@ -250,7 +250,8 @@ import {
   BrowserRouter,
   Routes,
   Route,
-  Navigate
+  Navigate,
+  Link,
 } from "react-router-dom";
 import { Provider } from "react-redux";
 import store from "./store";
@@ -274,6 +275,54 @@ import TransferList from "./components/Transfer/TransferList";
 
 import SimulationTool from "./components/SimulationTool";
 import { NotificationProvider } from "./components/NotificationStack";
+
+function AuthLanding() {
+  return (
+    <main style={{ maxWidth: "900px", margin: "60px auto", padding: "20px" }}>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+          gap: "24px",
+        }}
+      >
+        <div
+          style={{
+            background: "#fff",
+            padding: "30px",
+            borderRadius: "16px",
+            boxShadow: "0 8px 30px rgba(0,0,0,0.08)",
+          }}
+        >
+          <h2 style={{ marginBottom: "10px" }}>Login</h2>
+          <p style={{ marginBottom: "20px", color: "#64748b" }}>
+            Already have an account? Sign in here.
+          </p>
+          <Link to="/login" className="btn btn-primary">
+            Go to Login
+          </Link>
+        </div>
+
+        <div
+          style={{
+            background: "#fff",
+            padding: "30px",
+            borderRadius: "16px",
+            boxShadow: "0 8px 30px rgba(0,0,0,0.08)",
+          }}
+        >
+          <h2 style={{ marginBottom: "10px" }}>Register</h2>
+          <p style={{ marginBottom: "20px", color: "#64748b" }}>
+            New user? Create your account here.
+          </p>
+          <Link to="/register" className="btn btn-primary">
+            Go to Register
+          </Link>
+        </div>
+      </div>
+    </main>
+  );
+}
 
 function GoalsPage() {
   const [editingGoal, setEditingGoal] = useState(null);
@@ -308,6 +357,7 @@ function RulesPage() {
     </main>
   );
 }
+
 function AccountsPage() {
   const [editingAccount, setEditingAccount] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -319,15 +369,8 @@ function AccountsPage() {
 
   return (
     <main>
-      <BankAccountForm
-        account={editingAccount}
-        onSaved={refresh}
-      />
-
-      <BankAccountList
-        onEdit={setEditingAccount}
-        refreshKey={refreshKey}
-      />
+      <BankAccountForm account={editingAccount} onSaved={refresh} />
+      <BankAccountList onEdit={setEditingAccount} refreshKey={refreshKey} />
     </main>
   );
 }
@@ -348,6 +391,7 @@ function TransfersPage() {
 }
 
 function App() {
+  const token = localStorage.getItem("token");
   const role = localStorage.getItem("role");
   const isAdmin = String(role || "").toUpperCase() === "ADMIN";
 
@@ -355,26 +399,55 @@ function App() {
     <Provider store={store}>
       <BrowserRouter>
         <NotificationProvider>
-          <Navbar role={role} isAdmin={isAdmin} />
+          {token ? <Navbar role={role} isAdmin={isAdmin} /> : null}
 
           <Routes>
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
-            <Route path="/" element={<Dashboard isAdmin={isAdmin} />} />
-            <Route path="/goals" element={<GoalsPage />} />
-            <Route path="/rules" element={<RulesPage />} />
-            <Route path="/accounts" element={<AccountsPage />} />
+            <Route
+              path="/"
+              element={token ? <Dashboard isAdmin={isAdmin} /> : <AuthLanding />}
+            />
+
+            <Route
+              path="/login"
+              element={token ? <Navigate to="/" replace /> : <Login />}
+            />
+
+            <Route
+              path="/register"
+              element={token ? <Navigate to="/" replace /> : <Register />}
+            />
+
+            <Route
+              path="/goals"
+              element={token ? <GoalsPage /> : <Navigate to="/login" replace />}
+            />
+
+            <Route
+              path="/rules"
+              element={token ? <RulesPage /> : <Navigate to="/login" replace />}
+            />
+
+            <Route
+              path="/accounts"
+              element={token ? <AccountsPage /> : <Navigate to="/login" replace />}
+            />
+
             <Route
               path="/transfers"
               element={
-                isAdmin ? (
-                  <TransfersPage />
+                token ? (
+                  isAdmin ? <TransfersPage /> : <Navigate to="/" replace />
                 ) : (
-                  <Navigate to="/" replace />
+                  <Navigate to="/login" replace />
                 )
               }
             />
-            <Route path="/simulation" element={<SimulationTool />} />
+
+            <Route
+              path="/simulation"
+              element={token ? <SimulationTool /> : <Navigate to="/login" replace />}
+            />
+
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </NotificationProvider>
