@@ -278,48 +278,50 @@ import { NotificationProvider } from "./components/NotificationStack";
 
 function AuthLanding() {
   return (
-    <main style={{ maxWidth: "900px", margin: "60px auto", padding: "20px" }}>
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-          gap: "24px",
-        }}
-      >
-        <div
-          style={{
-            background: "#fff",
-            padding: "30px",
-            borderRadius: "16px",
-            boxShadow: "0 8px 30px rgba(0,0,0,0.08)",
-          }}
-        >
-          <h2 style={{ marginBottom: "10px" }}>Login</h2>
-          <p style={{ marginBottom: "20px", color: "#64748b" }}>
-            Already have an account? Sign in here.
-          </p>
-          <Link to="/login" className="btn btn-primary">
-            Go to Login
-          </Link>
-        </div>
+    <main className="auth-shell">
+      <section className="auth-hero">
+        <div className="auth-hero-badge">Smart Personal Finance</div>
+        <h1>PennyPilot</h1>
+        <p>
+          Manage savings goals, automate rules, track bank accounts, and
+          simulate future growth in one clean dashboard.
+        </p>
 
-        <div
-          style={{
-            background: "#fff",
-            padding: "30px",
-            borderRadius: "16px",
-            boxShadow: "0 8px 30px rgba(0,0,0,0.08)",
-          }}
-        >
-          <h2 style={{ marginBottom: "10px" }}>Register</h2>
-          <p style={{ marginBottom: "20px", color: "#64748b" }}>
-            New user? Create your account here.
-          </p>
-          <Link to="/register" className="btn btn-primary">
-            Go to Register
-          </Link>
+        <div className="auth-hero-stats">
+          <div>
+            <strong>Goals</strong>
+            <span>Track progress</span>
+          </div>
+          <div>
+            <strong>Rules</strong>
+            <span>Automate savings</span>
+          </div>
+          <div>
+            <strong>Simulation</strong>
+            <span>Forecast results</span>
+          </div>
         </div>
-      </div>
+      </section>
+
+      <section className="auth-grid">
+        <Link to="/login" className="auth-card-link">
+          <article className="auth-card">
+            <div className="auth-card-icon">→</div>
+            <h2>Login</h2>
+            <p>Access your dashboard and continue managing your savings.</p>
+            <span className="auth-card-action">Go to Login</span>
+          </article>
+        </Link>
+
+        <Link to="/register" className="auth-card-link">
+          <article className="auth-card">
+            <div className="auth-card-icon">★</div>
+            <h2>Register</h2>
+            <p>Create a new account to start your automated savings journey.</p>
+            <span className="auth-card-action">Go to Register</span>
+          </article>
+        </Link>
+      </section>
     </main>
   );
 }
