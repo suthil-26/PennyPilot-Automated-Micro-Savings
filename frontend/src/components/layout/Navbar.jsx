@@ -53,45 +53,105 @@
 // }
 
 // export default Navbar;
-import React from 'react';
-import { NavLink } from 'react-router-dom';
+import React from "react";
+import { NavLink, useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { logout } from "../../store/slices/authSlice";
 
-const Navbar = () => {
-  const navItems = [
-    { name: 'Home', path: '/' },
-    { name: 'Insights', path: '/insights' },
-    { name: 'Goals', path: '/goals' },
-    { name: 'Rules', path: '/rules' },
-    { name: 'Accounts', path: '/accounts' },
-    { name: 'Transfers', path: '/transfers' },
-    { name: 'Smart Simulator', path: '/simulator' },
-  ];
+function Navbar({ role, isAdmin }) {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const admin =
+    isAdmin !== undefined
+      ? isAdmin
+      : String(role || "").toUpperCase() === "ADMIN";
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("role");
+    dispatch(logout());
+    navigate("/login");
+  };
+
+  const handleAddGoal = () => {
+    navigate("/goals");
+  };
 
   return (
-    <header className="bg-slate-800 text-white px-8 py-3 flex justify-between items-center text-sm shadow-md">
-      <div className="flex items-center gap-8">
-        <span className="font-bold text-lg tracking-wide">PennyPilot</span>
-        <nav className="flex gap-4">
-          {navItems.map((item) => (
-            <NavLink
-              key={item.name}
-              to={item.path}
-              className={({ isActive }) =>
-                `px-3 py-1 rounded transition-colors ${
-                  isActive ? 'bg-blue-600 text-white' : 'text-gray-300 hover:text-white'
-                }`
-              }
-            >
-              {item.name}
-            </NavLink>
-          ))}
-        </nav>
+    <nav className="navbar">
+
+      {/* Logo */}
+      <NavLink to="/" className="logo">
+        PennyPilot
+      </NavLink>
+
+      {/* Navigation */}
+      <div className="nav-links">
+
+        <NavLink
+          to="/"
+          end
+          className={({ isActive }) => (isActive ? "active" : "")}
+        >
+          Home
+        </NavLink>
+
+        <NavLink
+          to="/goals"
+          className={({ isActive }) => (isActive ? "active" : "")}
+        >
+          Goals
+        </NavLink>
+
+        <NavLink
+          to="/rules"
+          className={({ isActive }) => (isActive ? "active" : "")}
+        >
+          Rules
+        </NavLink>
+
+        <NavLink
+          to="/accounts"
+          className={({ isActive }) => (isActive ? "active" : "")}
+        >
+          Accounts
+        </NavLink>
+
+        <NavLink
+          to="/simulation"
+          className={({ isActive }) => (isActive ? "active" : "")}
+        >
+          Simulator
+        </NavLink>
+
       </div>
-      <button className="bg-red-500 hover:bg-red-600 px-4 py-1.5 rounded text-white text-xs font-medium">
-        Logout
-      </button>
-    </header>
+
+      {/* Right Side */}
+      <div className="nav-actions">
+
+        {admin && (
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={handleAddGoal}
+          >
+            + Add Saving Goal
+          </button>
+        )}
+
+        <button
+          type="button"
+          className="btn btn-danger"
+          onClick={handleLogout}
+        >
+          Logout
+        </button>
+
+      </div>
+
+    </nav>
   );
-};
+}
 
 export default Navbar;
