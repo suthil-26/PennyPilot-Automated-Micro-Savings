@@ -71,13 +71,19 @@ import com.example.demo.dto.SavingGoalDTO;
 import com.example.demo.model.SavingGoal;
 import com.example.demo.model.User;
 import com.example.demo.repository.UserRepository;
+import com.example.demo.security.JwtUtil;
 import com.example.demo.service.SavingGoalService;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.context.request.RequestAttributes;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.util.List;
 import java.util.Optional;
@@ -92,6 +98,9 @@ public class SavingGoalController {
 
     @Autowired(required = false)
     private UserRepository userRepository;
+
+    @Autowired(required = false)
+    private JwtUtil jwtUtil;
 
     @PostMapping
     public ResponseEntity<SavingGoal> create(
@@ -136,16 +145,43 @@ public class SavingGoalController {
     private User resolveUser(Authentication authentication, SavingGoalDTO dto) {
         String email = null;
 
-        if (authentication != null && authentication.getName() != null && !authentication.getName().isBlank()) {
+        if (authentication != null
+                && authentication.getName() != null
+                && !authentication.getName().isBlank()) {
             email = authentication.getName();
-        } else if (dto != null && dto.getEmail() != null && !dto.getEmail().isBlank()) {
-            email = dto.getEmail();
-        } else if (dto != null && dto.getUser() != null && dto.getUser().getEmail() != null
-                && !dto.getUser().getEmail().isBlank()) {
-            email = dto.getUser().getEmail();
         }
 
-        if (userRepository != null && email != null && !email.isBlank()) {
+        if ((email == null || email.isBlank())) {
+            HttpServletRequest request = currentRequest();
+            if (request != null) {
+                String authHeader = request.getHeader("Authorization");
+                if (authHeader != null && authHeader.startsWith("Bearer ")) {
+                    String token = authHeader.substring(7);
+                    if (jwtUtil != null) {
+                        try {
+                            email = jwtUtil.extractUsername(token);
+                        } catch (Exception ignored) {
+                        }
+                    }
+                }
+            }
+        }
+
+        if ((email == null || email.isBlank()) && dto != null) {
+            if (dto.getEmail() != null && !dto.getEmail().isBlank()) {
+                email = dto.getEmail();
+            } else if (dto.getUser() != null
+                    && dto.getUser().getEmail() != null
+                    && !dto.getUser().getEmail().isBlank()) {
+                email = dto.getUser().getEmail();
+            }
+        }
+
+        if (email == null || email.isBlank()) {
+            email = "unknown@example.com";
+        }
+
+        if (userRepository != null) {
             Optional<User> existing = userRepository.findByEmail(email);
             if (existing.isPresent()) {
                 return existing.get();
@@ -159,9 +195,17 @@ public class SavingGoalController {
         }
 
         User fallback = new User();
-        fallback.setEmail(email != null ? email : "unknown@example.com");
+        fallback.setEmail(email);
         fallback.setPassword("N/A");
         fallback.setRole("USER");
         return fallback;
+    }
+
+    private HttpServletRequest currentRequest() {
+        RequestAttributes attributes = RequestContextHolder.getRequestAttributes();
+        if (attributes instanceof ServletRequestAttributes servletRequestAttributes) {
+            return servletRequestAttributes.getRequest();
+        }
+        return null;
     }
 }
