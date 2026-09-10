@@ -308,7 +308,6 @@ function RulesPage() {
     </main>
   );
 }
-
 function AccountsPage() {
   const [editingAccount, setEditingAccount] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -320,8 +319,15 @@ function AccountsPage() {
 
   return (
     <main>
-      <BankAccountForm account={editingAccount} onSaved={refresh} />
-      <BankAccountList onEdit={setEditingAccount} refreshKey={refreshKey} />
+      <BankAccountForm
+        account={editingAccount}
+        onSaved={refresh}
+      />
+
+      <BankAccountList
+        onEdit={setEditingAccount}
+        refreshKey={refreshKey}
+      />
     </main>
   );
 }
