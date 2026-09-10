@@ -43,14 +43,19 @@ public class BankAccountController {
         BankAccount account = new BankAccount();
 
         account.setBankName(dto.getBankName());
-        account.setAccountHolder(dto.getAccountHolder());
+
+        String holder = dto.getAccountHolder();
+        if (holder == null || holder.isBlank()) {
+            holder = dto.getAccountHolderName();
+        }
+        account.setAccountHolder(holder);
+
         account.setAccountNumber(dto.getAccountNumber());
         account.setAccountType(dto.getAccountType());
         account.setBalance(dto.getBalance() == null ? 0.0 : dto.getBalance());
         account.setUser(resolveUser(authentication, dto));
 
         BankAccount saved = bankAccountService.createBankAccount(account);
-
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
@@ -90,7 +95,10 @@ public class BankAccountController {
             }
         }
 
-        if ((email == null || email.isBlank()) && dto != null && dto.getUserId() != null && userRepository != null) {
+        if ((email == null || email.isBlank())
+                && dto != null
+                && dto.getUserId() != null
+                && userRepository != null) {
             Optional<User> byId = userRepository.findById(dto.getUserId());
             if (byId.isPresent()) {
                 return byId.get();
