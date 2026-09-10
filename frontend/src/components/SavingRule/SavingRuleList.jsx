@@ -1,20 +1,23 @@
-import React, { useState, useEffect } from 'react';
-import savingRuleService from '../../services/savingRuleService';
+import React, { useEffect, useState } from "react";
+import savingRuleService from "../../services/savingRuleService";
 
-const SavingRuleList = () => {
+const SavingRuleList = ({ onEdit, refreshKey }) => {
   const [rules, setRules] = useState([]);
-  const [filter, setFilter] = useState('ALL');
+  const [filter, setFilter] = useState("ALL");
 
   useEffect(() => {
     let mounted = true;
+
     const fetchRules = async () => {
       try {
-        if (savingRuleService) {
-          const fn = savingRuleService.getAll || savingRuleService.getRules;
-          if (typeof fn === 'function') {
-            const res = await fn(filter);
-            const data = res?.data !== undefined ? res.data : res;
-            if (mounted) setRules(Array.isArray(data) ? data : []);
+        const fn = savingRuleService.getAll || savingRuleService.getRules;
+
+        if (typeof fn === "function") {
+          const res = await fn(filter);
+          const data = res?.data !== undefined ? res.data : res;
+
+          if (mounted) {
+            setRules(Array.isArray(data) ? data : []);
           }
         }
       } catch (err) {
@@ -24,10 +27,20 @@ const SavingRuleList = () => {
     };
 
     fetchRules();
+
     return () => {
       mounted = false;
     };
-  }, [filter]);
+  }, [filter, refreshKey]);
+
+  const filteredRules = rules.filter((rule) => {
+    const activeMatch =
+      filter === "ALL" ||
+      rule.ruleType === filter ||
+      (filter === "ALL" && true);
+
+    return activeMatch;
+  });
 
   return (
     <section
@@ -38,7 +51,7 @@ const SavingRuleList = () => {
         border: "1px solid #e2e8f0",
         padding: "1.75rem",
         boxShadow: "0 1px 3px rgba(0, 0, 0, 0.05)",
-        marginTop: "1.5rem"
+        marginTop: "1.5rem",
       }}
     >
       <div
@@ -48,7 +61,7 @@ const SavingRuleList = () => {
           alignItems: "center",
           marginBottom: "1.5rem",
           flexWrap: "wrap",
-          gap: "1rem"
+          gap: "1rem",
         }}
       >
         <div>
@@ -57,7 +70,7 @@ const SavingRuleList = () => {
               fontSize: "1.35rem",
               fontWeight: "700",
               color: "#0f172a",
-              margin: 0
+              margin: 0,
             }}
           >
             Saving Rules
@@ -66,7 +79,7 @@ const SavingRuleList = () => {
             style={{
               color: "#64748b",
               fontSize: "0.875rem",
-              marginTop: "0.25rem"
+              marginTop: "0.25rem",
             }}
           >
             Configured automated saving rules and triggers.
@@ -79,7 +92,7 @@ const SavingRuleList = () => {
             style={{
               fontSize: "0.875rem",
               fontWeight: "600",
-              color: "#475569"
+              color: "#475569",
             }}
           >
             Filter Rules
@@ -99,7 +112,7 @@ const SavingRuleList = () => {
               border: "1px solid #cbd5e1",
               fontSize: "0.875rem",
               backgroundColor: "#ffffff",
-              outline: "none"
+              outline: "none",
             }}
           >
             <option value="ALL">All</option>
@@ -115,22 +128,22 @@ const SavingRuleList = () => {
           display: "grid",
           gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
           gap: "1rem",
-          marginTop: "1rem"
+          marginTop: "1rem",
         }}
       >
-        {rules.length === 0 ? (
+        {filteredRules.length === 0 ? (
           <p
             style={{
               color: "#64748b",
               fontStyle: "italic",
               padding: "1rem 0",
-              gridColumn: "1 / -1"
+              gridColumn: "1 / -1",
             }}
           >
             No saving rules found.
           </p>
         ) : (
-          rules.map((rule, idx) => (
+          filteredRules.map((rule, idx) => (
             <div
               key={rule.id || idx}
               style={{
@@ -145,10 +158,24 @@ const SavingRuleList = () => {
                 fontWeight: "600",
                 color: "#1e293b",
                 fontSize: "0.95rem",
-                transition: "transform 0.15s ease, box-shadow 0.15s ease"
               }}
             >
-              {rule.ruleName || rule.name}
+              <div>
+                <div>{rule.ruleName || rule.name}</div>
+                <div style={{ fontSize: "0.8rem", color: "#64748b", marginTop: "0.25rem" }}>
+                  {rule.ruleType} · {rule.active ? "Active" : "Inactive"}
+                </div>
+              </div>
+
+              <div style={{ display: "flex", gap: "0.5rem" }}>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => onEdit && onEdit(rule)}
+                >
+                  Edit
+                </button>
+              </div>
             </div>
           ))
         )}
