@@ -4,6 +4,7 @@ public class BankAccountDTO {
 
     private String bankName;
     private String accountHolder;
+    private String accountHolderName;
     private String accountNumber;
     private String accountType;
     private Double balance;
@@ -26,6 +27,14 @@ public class BankAccountDTO {
 
     public void setAccountHolder(String accountHolder) {
         this.accountHolder = accountHolder;
+    }
+
+    public String getAccountHolderName() {
+        return accountHolderName;
+    }
+
+    public void setAccountHolderName(String accountHolderName) {
+        this.accountHolderName = accountHolderName;
     }
 
     public String getAccountNumber() {
