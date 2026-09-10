@@ -24,31 +24,70 @@ const SavingRulesPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-10 px-4">
-      <div className="max-w-5xl mx-auto space-y-8">
+    <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "2rem 1.5rem" }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: "2rem" }}>
         
         {/* CREATE RULE FORM CARD */}
-        <section className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
-          <h2 className="text-xl font-bold text-gray-800 mb-5 border-b pb-2">Create Saving Rule</h2>
+        <section
+          className="form-container"
+          style={{
+            background: "#ffffff",
+            padding: "1.75rem",
+            borderRadius: "0.75rem",
+            boxShadow: "0 1px 3px rgba(0, 0, 0, 0.05)",
+            border: "1px solid #e2e8f0"
+          }}
+        >
+          <h2 style={{ fontSize: "1.35rem", fontWeight: "700", color: "#0f172a", marginBottom: "1.25rem" }}>
+            Create Saving Rule
+          </h2>
           
-          <form onSubmit={handleSubmit} className="flex flex-col md:flex-row gap-5 items-end">
-            <div className="flex-1 w-full">
-              <label className="block text-sm font-semibold text-gray-700 mb-1">Rule Name</label>
+          <form
+            onSubmit={handleSubmit}
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+              gap: "1.25rem",
+              alignItems: "flex-end"
+            }}
+          >
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.375rem" }}>
+              <label style={{ fontSize: "0.8125rem", fontWeight: "600", color: "#475569" }}>Rule Name</label>
               <input 
                 type="text" 
                 placeholder="e.g. Salary Saving"
                 value={formData.ruleName}
                 onChange={(e) => setFormData({...formData, ruleName: e.target.value})}
-                className="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all" 
+                className="form-control"
+                style={{
+                  width: "100%",
+                  padding: "0.625rem 0.875rem",
+                  borderRadius: "0.5rem",
+                  border: "1px solid #cbd5e1",
+                  fontSize: "0.875rem",
+                  outline: "none",
+                  backgroundColor: "#ffffff",
+                  boxSizing: "border-box"
+                }}
               />
             </div>
             
-            <div className="w-full md:w-48">
-              <label className="block text-sm font-semibold text-gray-700 mb-1">Rule Type</label>
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.375rem" }}>
+              <label style={{ fontSize: "0.8125rem", fontWeight: "600", color: "#475569" }}>Rule Type</label>
               <select 
                 value={formData.ruleType}
                 onChange={(e) => setFormData({...formData, ruleType: e.target.value})}
-                className="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all bg-white"
+                className="form-control"
+                style={{
+                  width: "100%",
+                  padding: "0.625rem 0.875rem",
+                  borderRadius: "0.5rem",
+                  border: "1px solid #cbd5e1",
+                  fontSize: "0.875rem",
+                  outline: "none",
+                  backgroundColor: "#ffffff",
+                  boxSizing: "border-box"
+                }}
               >
                 <option value="ROUND_UP">ROUND_UP</option>
                 <option value="PERCENTAGE">PERCENTAGE</option>
@@ -56,50 +95,91 @@ const SavingRulesPage = () => {
               </select>
             </div>
 
-            <div className="w-full md:w-48">
-              <label className="block text-sm font-semibold text-gray-700 mb-1">Match Percentage</label>
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.375rem" }}>
+              <label style={{ fontSize: "0.8125rem", fontWeight: "600", color: "#475569" }}>Match Percentage</label>
               <input 
                 type="number" 
                 placeholder="e.g. 10"
                 value={formData.matchPercentage}
                 disabled={formData.ruleType === 'ROUND_UP'}
                 onChange={(e) => setFormData({...formData, matchPercentage: e.target.value})}
-                className="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 outline-none transition-all" 
+                className="form-control"
+                style={{
+                  width: "100%",
+                  padding: "0.625rem 0.875rem",
+                  borderRadius: "0.5rem",
+                  border: "1px solid #cbd5e1",
+                  fontSize: "0.875rem",
+                  outline: "none",
+                  backgroundColor: formData.ruleType === 'ROUND_UP' ? "#f1f5f9" : "#ffffff",
+                  boxSizing: "border-box"
+                }}
               />
             </div>
 
-            <div className="flex items-center h-10 mb-1">
-              <label className="flex items-center cursor-pointer gap-2">
-                <input 
-                  type="checkbox" 
-                  checked={formData.isActive}
-                  onChange={(e) => setFormData({...formData, isActive: e.target.checked})}
-                  className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                />
-                <span className="text-sm font-medium text-gray-700">Active</span>
-              </label>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", height: "42px" }}>
+              <input 
+                type="checkbox" 
+                checked={formData.isActive}
+                onChange={(e) => setFormData({...formData, isActive: e.target.checked})}
+                style={{ width: "1.25rem", height: "1.25rem", cursor: "pointer", accentColor: "#2563eb" }}
+              />
+              <span style={{ fontSize: "0.875rem", fontWeight: "600", color: "#475569" }}>Active</span>
             </div>
 
-            <button 
-              type="submit" 
-              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg text-sm font-semibold shadow-sm transition-colors h-[42px] mb-[2px]"
-            >
-              Save Rule
-            </button>
+            <div>
+              <button 
+                type="submit" 
+                className="btn btn-primary"
+                style={{
+                  width: "100%",
+                  height: "42px",
+                  padding: "0.625rem 1.25rem",
+                  borderRadius: "0.5rem",
+                  backgroundColor: "#2563eb",
+                  color: "#ffffff",
+                  fontWeight: "600",
+                  fontSize: "0.875rem",
+                  border: "none",
+                  cursor: "pointer",
+                  boxShadow: "0 1px 2px rgba(37, 99, 235, 0.2)",
+                  transition: "background-color 0.15s ease"
+                }}
+              >
+                Save Rule
+              </button>
+            </div>
           </form>
         </section>
 
         {/* RULES LIST CARD */}
-        <section className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
-          <div className="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
-            <h2 className="text-xl font-bold text-gray-800">Saving Rules List</h2>
+        <section
+          className="table-container"
+          style={{
+            background: "#ffffff",
+            padding: "1.75rem",
+            borderRadius: "0.75rem",
+            boxShadow: "0 1px 3px rgba(0, 0, 0, 0.05)",
+            border: "1px solid #e2e8f0"
+          }}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem", flexWrap: "wrap", gap: "1rem" }}>
+            <h2 style={{ fontSize: "1.35rem", fontWeight: "700", color: "#0f172a", margin: 0 }}>Saving Rules List</h2>
             
-            <div className="flex items-center gap-3">
-              <label className="text-sm font-medium text-gray-700">Filter Rules:</label>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+              <label style={{ fontSize: "0.875rem", fontWeight: "600", color: "#475569" }}>Filter Rules:</label>
               <select 
                 value={filter}
                 onChange={(e) => setFilter(e.target.value)}
-                className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-white"
+                className="form-control"
+                style={{
+                  padding: "0.5rem 0.875rem",
+                  borderRadius: "0.5rem",
+                  border: "1px solid #cbd5e1",
+                  fontSize: "0.875rem",
+                  backgroundColor: "#ffffff",
+                  outline: "none"
+                }}
               >
                 <option value="All">All Rules</option>
                 <option value="Active">Active Only</option>
@@ -108,43 +188,58 @@ const SavingRulesPage = () => {
             </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+          <div style={{ overflowX: "auto", borderRadius: "0.5rem", border: "1px solid #e2e8f0" }}>
+            <table className="data-table" style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "0.875rem" }}>
               <thead>
-                <tr className="bg-slate-50 text-slate-600 text-sm font-semibold border-y border-gray-200">
-                  <th className="py-3 px-4">Rule Name</th>
-                  <th className="py-3 px-4">Type</th>
-                  <th className="py-3 px-4">Match %</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4 text-center">Actions</th>
+                <tr style={{ backgroundColor: "#f8fafc", borderBottom: "1px solid #e2e8f0" }}>
+                  <th style={{ padding: "0.875rem 1.25rem", fontWeight: "600", color: "#475569", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.05em" }}>Rule Name</th>
+                  <th style={{ padding: "0.875rem 1.25rem", fontWeight: "600", color: "#475569", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.05em" }}>Type</th>
+                  <th style={{ padding: "0.875rem 1.25rem", fontWeight: "600", color: "#475569", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.05em" }}>Match %</th>
+                  <th style={{ padding: "0.875rem 1.25rem", fontWeight: "600", color: "#475569", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.05em" }}>Status</th>
+                  <th style={{ padding: "0.875rem 1.25rem", fontWeight: "600", color: "#475569", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.05em", textAlign: "center" }}>Actions</th>
                 </tr>
               </thead>
-              <tbody className="text-sm">
-                {rules.map((rule) => (
-                  <tr key={rule.id} className="border-b border-gray-100 hover:bg-slate-50 transition-colors">
-                    <td className="py-3 px-4 font-medium text-gray-800">{rule.name}</td>
-                    <td className="py-3 px-4 text-gray-600">
-                      <span className="bg-gray-100 text-gray-700 px-2 py-1 rounded text-xs font-mono">
+              <tbody>
+                {rules.map((rule, index) => (
+                  <tr
+                    key={rule.id}
+                    style={{
+                      backgroundColor: index % 2 === 0 ? "#ffffff" : "#f8fafc",
+                      borderBottom: "1px solid #f1f5f9",
+                      transition: "background-color 0.15s ease"
+                    }}
+                  >
+                    <td style={{ padding: "1rem 1.25rem", fontWeight: "600", color: "#0f172a" }}>{rule.name}</td>
+                    <td style={{ padding: "1rem 1.25rem", color: "#475569" }}>
+                      <span style={{ backgroundColor: "#f1f5f9", color: "#334155", padding: "0.25rem 0.5rem", borderRadius: "0.375rem", fontSize: "0.75rem", fontFamily: "monospace", fontWeight: "600" }}>
                         {rule.type}
                       </span>
                     </td>
-                    <td className="py-3 px-4 text-gray-600">
+                    <td style={{ padding: "1rem 1.25rem", color: "#475569" }}>
                       {rule.type === 'PERCENTAGE' ? `${rule.percentage}%` : '-'}
                     </td>
-                    <td className="py-3 px-4">
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                        rule.active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
-                      }`}>
+                    <td style={{ padding: "1rem 1.25rem" }}>
+                      <span style={{
+                        padding: "0.25rem 0.625rem",
+                        borderRadius: "9999px",
+                        fontSize: "0.75rem",
+                        fontWeight: "600",
+                        backgroundColor: rule.active ? "#dcfce7" : "#fee2e2",
+                        color: rule.active ? "#15803d" : "#b91c1c",
+                        border: `1px solid ${rule.active ? "#bbf7d0" : "#fecaca"}`
+                      }}>
                         {rule.active ? 'Active' : 'Inactive'}
                       </span>
                     </td>
-                    <td className="py-3 px-4 flex justify-center gap-2">
-                      <button className="text-blue-600 hover:bg-blue-50 px-2 py-1 rounded transition-colors">
-                        Edit
-                      </button>
-                      <button className="text-red-600 hover:bg-red-50 px-2 py-1 rounded transition-colors">
-                        Delete
-                      </button>
+                    <td style={{ padding: "1rem 1.25rem", textAlign: "center" }}>
+                      <div className="action-group" style={{ display: "inline-flex", gap: "0.5rem" }}>
+                        <button className="btn btn-primary" style={{ padding: "0.375rem 0.75rem", borderRadius: "0.375rem", backgroundColor: "#2563eb", color: "#fff", border: "none", fontSize: "0.8125rem", fontWeight: "600", cursor: "pointer" }}>
+                          Edit
+                        </button>
+                        <button className="btn btn-danger" style={{ padding: "0.375rem 0.75rem", borderRadius: "0.375rem", backgroundColor: "#dc2626", color: "#fff", border: "none", fontSize: "0.8125rem", fontWeight: "600", cursor: "pointer" }}>
+                          Delete
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
