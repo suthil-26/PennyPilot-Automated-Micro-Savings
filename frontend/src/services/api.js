@@ -7,6 +7,7 @@ const api = axios.create({
   },
 });
 
+// Request interceptor: Injects Bearer token from localStorage
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("token");
@@ -18,6 +19,18 @@ api.interceptors.request.use(
     return config;
   },
   (error) => Promise.reject(error)
+);
+
+// Response interceptor: Clears token and role on 401 response (SRS 15.1)
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response && error.response.status === 401) {
+      localStorage.removeItem("token");
+      localStorage.removeItem("role");
+    }
+    return Promise.reject(error);
+  }
 );
 
 export default api;
