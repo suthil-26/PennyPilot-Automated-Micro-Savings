@@ -23,7 +23,7 @@ public class BankAccount {
 
     private Double balance;
 
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.PERSIST)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 

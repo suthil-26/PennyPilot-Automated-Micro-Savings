@@ -2,22 +2,38 @@ package com.example.demo.controller;
 
 import com.example.demo.dto.BankAccountDTO;
 import com.example.demo.model.BankAccount;
+import com.example.demo.model.User;
+import com.example.demo.repository.UserRepository;
+import com.example.demo.security.JwtUtil;
 import com.example.demo.service.BankAccountService;
 
-import java.util.List;
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.context.request.RequestAttributes;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+
+import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/bank-accounts")
+@CrossOrigin(origins = "http://localhost:3000")
 public class BankAccountController {
 
     @Autowired
     private BankAccountService bankAccountService;
+
+    @Autowired(required = false)
+    private UserRepository userRepository;
+
+    @Autowired(required = false)
+    private JwtUtil jwtUtil;
 
     public BankAccountController() {
     }
@@ -30,10 +46,17 @@ public class BankAccountController {
         BankAccount account = new BankAccount();
 
         account.setBankName(dto.getBankName());
-        account.setAccountHolder(dto.getAccountHolder());
+
+        String holder = dto.getAccountHolder();
+        if (holder == null || holder.isBlank()) {
+            holder = dto.getAccountHolderName();
+        }
+        account.setAccountHolder(holder);
+
         account.setAccountNumber(dto.getAccountNumber());
         account.setAccountType(dto.getAccountType());
-        account.setBalance(dto.getBalance());
+        account.setBalance(dto.getBalance() == null ? 0.0 : dto.getBalance());
+        account.setUser(resolveUser(authentication, dto));
 
         BankAccount saved = bankAccountService.createBankAccount(account);
 
@@ -51,5 +74,68 @@ public class BankAccountController {
         bankAccountService.deleteBankAccount(id);
 
         return ResponseEntity.ok("BankAccount deleted successfully.");
+    }
+
+    private User resolveUser(Authentication authentication, BankAccountDTO dto) {
+        String email = null;
+
+        if (authentication != null
+                && authentication.getName() != null
+                && !authentication.getName().isBlank()) {
+            email = authentication.getName();
+        }
+
+        if ((email == null || email.isBlank())) {
+            HttpServletRequest request = currentRequest();
+            if (request != null) {
+                String authHeader = request.getHeader("Authorization");
+                if (authHeader != null && authHeader.startsWith("Bearer ")) {
+                    String token = authHeader.substring(7);
+                    if (jwtUtil != null) {
+                        try {
+                            email = jwtUtil.extractUsername(token);
+                        } catch (Exception ignored) {
+                        }
+                    }
+                }
+            }
+        }
+
+        if ((email == null || email.isBlank()) && dto != null) {
+            if (dto.getEmail() != null && !dto.getEmail().isBlank()) {
+                email = dto.getEmail();
+            }
+        }
+
+        if (email == null || email.isBlank()) {
+            email = "unknown@example.com";
+        }
+
+        if (userRepository != null) {
+            Optional<User> existing = userRepository.findByEmail(email);
+            if (existing.isPresent()) {
+                return existing.get();
+            }
+
+            User newUser = new User();
+            newUser.setEmail(email);
+            newUser.setPassword("N/A");
+            newUser.setRole("USER");
+            return userRepository.save(newUser);
+        }
+
+        User fallback = new User();
+        fallback.setEmail(email);
+        fallback.setPassword("N/A");
+        fallback.setRole("USER");
+        return fallback;
+    }
+
+    private HttpServletRequest currentRequest() {
+        RequestAttributes attributes = RequestContextHolder.getRequestAttributes();
+        if (attributes instanceof ServletRequestAttributes servletRequestAttributes) {
+            return servletRequestAttributes.getRequest();
+        }
+        return null;
     }
 }
