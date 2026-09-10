@@ -263,65 +263,64 @@ import Dashboard from "./components/Dashboard";
 
 import SavingGoalForm from "./components/SavingGoal/SavingGoalForm";
 import SavingGoalList from "./components/SavingGoal/SavingGoalList";
-
 import SavingRuleForm from "./components/SavingRule/SavingRuleForm";
 import SavingRuleList from "./components/SavingRule/SavingRuleList";
-
 import BankAccountForm from "./components/BankAccount/BankAccountForm";
 import BankAccountList from "./components/BankAccount/BankAccountList";
-
 import TransferForm from "./components/Transfer/TransferForm";
 import TransferList from "./components/Transfer/TransferList";
-
 import SimulationTool from "./components/SimulationTool";
 import { NotificationProvider } from "./components/NotificationStack";
 
 function AuthLanding() {
   return (
-    <main className="auth-shell">
-      <section className="auth-hero">
-        <div className="auth-hero-badge">Smart Personal Finance</div>
-        <h1>PennyPilot</h1>
-        <p>
-          Manage savings goals, automate rules, track bank accounts, and
-          simulate future growth in one clean dashboard.
-        </p>
+    <main className="auth-landing">
+      <section className="auth-landing__left">
+        <div className="auth-brand">
+          <div className="auth-brand__logo">PP</div>
+          <span>PennyPilot</span>
+        </div>
 
-        <div className="auth-hero-stats">
-          <div>
-            <strong>Goals</strong>
-            <span>Track progress</span>
-          </div>
-          <div>
-            <strong>Rules</strong>
-            <span>Automate savings</span>
-          </div>
-          <div>
-            <strong>Simulation</strong>
-            <span>Forecast results</span>
+        <div className="auth-landing__content">
+          <div className="auth-pill">Smart Personal Finance</div>
+          <h1>PennyPilot</h1>
+          <p>
+            Manage savings goals, automate rules, track bank accounts, and
+            simulate future growth in one clean dashboard.
+          </p>
+
+          <div className="auth-features">
+            <div>
+              <strong>Goals</strong>
+              <span>Track progress</span>
+            </div>
+            <div>
+              <strong>Rules</strong>
+              <span>Automate savings</span>
+            </div>
+            <div>
+              <strong>Simulation</strong>
+              <span>Forecast results</span>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="auth-grid">
-        <Link to="/login" className="auth-card-link">
-          <article className="auth-card">
-            <div className="auth-card-icon">→</div>
-            <h2>Login</h2>
-            <p>Access your dashboard and continue managing your savings.</p>
-            <span className="auth-card-action">Go to Login</span>
-          </article>
+      <aside className="auth-landing__right">
+        <Link to="/login" className="auth-cta auth-cta--login">
+          <div className="auth-cta__arrow">→</div>
+          <h2>Login</h2>
+          <p>Already have an account? Sign in here.</p>
+          <span>Go to Login</span>
         </Link>
 
-        <Link to="/register" className="auth-card-link">
-          <article className="auth-card">
-            <div className="auth-card-icon">★</div>
-            <h2>Register</h2>
-            <p>Create a new account to start your automated savings journey.</p>
-            <span className="auth-card-action">Go to Register</span>
-          </article>
+        <Link to="/register" className="auth-cta auth-cta--register">
+          <div className="auth-cta__arrow">✦</div>
+          <h2>Register</h2>
+          <p>New here? Create your account and get started.</p>
+          <span>Go to Register</span>
         </Link>
-      </section>
+      </aside>
     </main>
   );
 }
@@ -408,32 +407,26 @@ function App() {
               path="/"
               element={token ? <Dashboard isAdmin={isAdmin} /> : <AuthLanding />}
             />
-
             <Route
               path="/login"
               element={token ? <Navigate to="/" replace /> : <Login />}
             />
-
             <Route
               path="/register"
               element={token ? <Navigate to="/" replace /> : <Register />}
             />
-
             <Route
               path="/goals"
               element={token ? <GoalsPage /> : <Navigate to="/login" replace />}
             />
-
             <Route
               path="/rules"
               element={token ? <RulesPage /> : <Navigate to="/login" replace />}
             />
-
             <Route
               path="/accounts"
               element={token ? <AccountsPage /> : <Navigate to="/login" replace />}
             />
-
             <Route
               path="/transfers"
               element={
@@ -444,12 +437,10 @@ function App() {
                 )
               }
             />
-
             <Route
               path="/simulation"
               element={token ? <SimulationTool /> : <Navigate to="/login" replace />}
             />
-
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </NotificationProvider>
