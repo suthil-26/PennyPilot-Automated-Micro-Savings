@@ -10,7 +10,15 @@ public class SavingRuleDTO {
     private Boolean active;
     private User user;
 
-    private String email;   // <-- ADD THIS
+   private String email;
+
+public String getEmail() {
+    return email;
+}
+
+public void setEmail(String email) {
+    this.email = email;
+}
 
     public SavingRuleDTO() {}
 
