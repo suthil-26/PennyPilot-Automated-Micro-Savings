@@ -129,20 +129,20 @@ public class SavingGoalController {
     }
 
     @PutMapping("/{id}")
-public ResponseEntity<SavingGoal> update(
-        @PathVariable Long id,
-        @RequestBody SavingGoalDTO dto,
-        Authentication authentication) {
+    public ResponseEntity<SavingGoal> update(
+            @PathVariable Long id,
+            @RequestBody SavingGoalDTO dto,
+            Authentication authentication) {
 
-    SavingGoal savingGoal = new SavingGoal();
-    savingGoal.setTitle(dto.getTitle());
-    savingGoal.setTargetAmount(dto.getTargetAmount());
-    savingGoal.setCurrentAmount(dto.getCurrentAmount() == null ? 0.0 : dto.getCurrentAmount());
-    savingGoal.setStatus(dto.getStatus() == null ? "ACTIVE" : dto.getStatus());
-    savingGoal.setUser(resolveUser(authentication, dto));
+        SavingGoal savingGoal = new SavingGoal();
+        savingGoal.setTitle(dto.getTitle());
+        savingGoal.setTargetAmount(dto.getTargetAmount());
+        savingGoal.setCurrentAmount(dto.getCurrentAmount() == null ? 0.0 : dto.getCurrentAmount());
+        savingGoal.setStatus(dto.getStatus() == null ? "ACTIVE" : dto.getStatus());
+        savingGoal.setUser(resolveUser(authentication, dto));
 
-    return ResponseEntity.ok(savingGoalService.update(id, savingGoal));
-}
+        return ResponseEntity.ok(savingGoalService.update(id, savingGoal));
+    }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<String> delete(@PathVariable Long id) {
