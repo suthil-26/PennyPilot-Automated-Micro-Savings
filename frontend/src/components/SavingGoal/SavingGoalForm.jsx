@@ -1,7 +1,13 @@
 import React, { useState, useEffect, useRef } from "react";
 import sgService from "../../services/savingGoalService";
 
-const SavingGoalForm = ({ goal, editId, onSaved, onClose, onCancel }) => {
+const SavingGoalForm = ({
+  goal,
+  editId,
+  onSaved,
+  onClose,
+  onCancel,
+}) => {
   const [title, setTitle] = useState("");
   const [targetAmount, setTargetAmount] = useState("");
   const [currentAmount, setCurrentAmount] = useState("");
@@ -12,7 +18,17 @@ const SavingGoalForm = ({ goal, editId, onSaved, onClose, onCancel }) => {
   const effectiveEditId = editId || goal?.id || null;
 
   useEffect(() => {
-    if (goal && goal.id) {
+    if (wrapperRef.current && typeof wrapperRef.current.scrollIntoView === "function") {
+      wrapperRef.current.scrollIntoView();
+    }
+
+    if (titleInputRef.current) {
+      titleInputRef.current.focus();
+    }
+  }, []);
+
+  useEffect(() => {
+    if (goal) {
       setTitle(goal.title || "");
       setTargetAmount(
         goal.targetAmount !== undefined && goal.targetAmount !== null
@@ -29,22 +45,13 @@ const SavingGoalForm = ({ goal, editId, onSaved, onClose, onCancel }) => {
       setTargetAmount("");
       setCurrentAmount("");
     }
-
-    requestAnimationFrame(() => {
-      if (wrapperRef.current) {
-        wrapperRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-      if (titleInputRef.current) {
-        titleInputRef.current.focus();
-      }
-    });
   }, [goal]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     const payload = {
-      title,
+      title: title,
       targetAmount: Number(targetAmount),
       currentAmount: Number(currentAmount) || 0,
     };
