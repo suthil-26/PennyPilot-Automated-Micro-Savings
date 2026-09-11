@@ -230,7 +230,7 @@ function SimulationTool() {
     return String(ruleType).toUpperCase();
   };
 
-  const handleSimulate = (event) => {
+  const handleSimulate = async (event) => {
     event.preventDefault();
     setError("");
 
@@ -243,42 +243,48 @@ function SimulationTool() {
     }
 
     const ruleType = getRuleType();
-    let savings = 0;
 
-    if (ruleType === "ROUND_UP") {
-      savings = Math.ceil(amount) - amount;
-    } else if (ruleType === "PERCENTAGE") {
-      const percent = Number(
-        selectedGoal?.matchPercentage ||
-          selectedGoal?.savingRule?.matchPercentage ||
-          1
-      );
-      savings = amount * (percent / 100);
-    } else if (ruleType === "FIXED_AMOUNT") {
-      savings = Number(
-        selectedGoal?.fixedAmount ||
-          selectedGoal?.savingRule?.fixedAmount ||
-          1
-      );
-    } else {
-      savings = 1;
+    try {
+      // Send the simulation request to your Spring Boot backend so it updates the database balances
+      const payload = {
+        purchaseAmount: amount,
+        ruleType: ruleType,
+        bankAccountId: selectedAccountId ? Number(selectedAccountId) : null,
+        savingGoalId: selectedGoalId ? Number(selectedGoalId) : null,
+        percentage: Number(selectedGoal?.matchPercentage || selectedGoal?.savingRule?.matchPercentage || 1)
+      };
+
+      const response = await api.post("/simulation/purchase", payload);
+      
+      // Calculate local preview fallback if needed
+      let savings = 0;
+      if (ruleType === "ROUND_UP") {
+        savings = Math.ceil(amount) - amount;
+      } else if (ruleType === "PERCENTAGE") {
+        const percent = payload.percentage;
+        savings = amount * (percent / 100);
+      } else {
+        savings = 1;
+      }
+      if (savings < 0) savings = 0;
+
+      setResult({
+        purchaseAmount: amount.toFixed(2),
+        ruleType,
+        savings: savings.toFixed(2),
+        accountName:
+          selectedAccount?.bankName ||
+          selectedAccount?.accountNumber ||
+          "Selected bank account",
+        goalName:
+          selectedGoal?.title ||
+          selectedGoal?.goalTitle ||
+          "Selected saving goal",
+      });
+    } catch (err) {
+      console.error("Simulation API error:", err);
+      setError("Failed to process simulation on the backend.");
     }
-
-    if (savings < 0) savings = 0;
-
-    setResult({
-      purchaseAmount: amount.toFixed(2),
-      ruleType,
-      savings: savings.toFixed(2),
-      accountName:
-        selectedAccount?.bankName ||
-        selectedAccount?.accountNumber ||
-        "Selected bank account",
-      goalName:
-        selectedGoal?.title ||
-        selectedGoal?.goalTitle ||
-        "Selected saving goal",
-    });
   };
 
   return (
