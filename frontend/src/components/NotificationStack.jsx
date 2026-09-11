@@ -5,22 +5,18 @@ import React, {
   useState
 } from "react";
 
-const NotificationContext =
-  createContext(null);
+const NotificationContext = createContext(null);
 
 export function NotificationProvider({
   children
 }) {
-  const [notifications, setNotifications] =
-    useState([]);
+  const [notifications, setNotifications] = useState([]);
 
   const addNotification = (
     message,
     type = "success"
   ) => {
-    const id =
-      Date.now() +
-      Math.random();
+    const id = Date.now() + Math.random();
 
     setNotifications(
       (current) => [
@@ -34,24 +30,23 @@ export function NotificationProvider({
     );
   };
 
-  const removeNotification = (
-    id
-  ) => {
+  const removeNotification = (id) => {
     setNotifications(
       (current) =>
         current.filter(
-          (item) =>
-            item.id !== id
+          (item) => item.id !== id
         )
     );
   };
 
   useEffect(() => {
     const handler = (event) => {
-      addNotification(
-        event.detail.message,
-        event.detail.type
-      );
+      if (event.detail) {
+        addNotification(
+          event.detail.message,
+          event.detail.type
+        );
+      }
     };
 
     window.addEventListener(
@@ -76,7 +71,6 @@ export function NotificationProvider({
       }}
     >
       {children}
-
       <NotificationStack />
     </NotificationContext.Provider>
   );
@@ -111,10 +105,7 @@ export function triggerNotification(
 }
 
 function NotificationStack() {
-  const context =
-    useContext(
-      NotificationContext
-    );
+  const context = useContext(NotificationContext);
 
   if (!context) {
     return null;
@@ -141,12 +132,8 @@ function NotificationStack() {
         (notification) => (
           <Notification
             key={notification.id}
-            notification={
-              notification
-            }
-            onDismiss={
-              context.removeNotification
-            }
+            notification={notification}
+            onDismiss={context.removeNotification}
           />
         )
       )}
@@ -159,12 +146,9 @@ function Notification({
   onDismiss
 }) {
   useEffect(() => {
-    const timer =
-      setTimeout(() => {
-        onDismiss(
-          notification.id
-        );
-      }, 3000);
+    const timer = setTimeout(() => {
+      onDismiss(notification.id);
+    }, 3000);
 
     return () => {
       clearTimeout(timer);
@@ -197,9 +181,7 @@ function Notification({
   return (
     <div
       role="alert"
-      data-testid={
-        `alert-${notification.type}`
-      }
+      data-testid={`alert-${notification.type}`}
       style={{
         pointerEvents: "auto",
         padding: "0.875rem 1.25rem",
