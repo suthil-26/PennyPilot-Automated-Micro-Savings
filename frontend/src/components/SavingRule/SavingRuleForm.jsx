@@ -28,11 +28,12 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
     e.preventDefault();
 
     const payload = {
-      ruleName,
-      ruleType,
-      matchPercentage: Number(matchPercentage) || 0,
-      active,
-    };
+  ruleName,
+  ruleType,
+  matchPercentage: Number(matchPercentage) || 0,
+  active,
+  email: localStorage.getItem("email"), // <-- add this
+};
 
     try {
       if (rule && rule.id) {
