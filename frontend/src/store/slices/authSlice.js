@@ -36,7 +36,7 @@ const initialState = {
   user: null,
   token: localStorage.getItem("token") || null,
   role: localStorage.getItem("role") || null,
-  isAuthenticated: Boolean(localStorage.getItem("token")),
+  isAuthenticated: !!localStorage.getItem("token"),
 };
 
 const authSlice = createSlice({
@@ -44,22 +44,16 @@ const authSlice = createSlice({
   initialState,
   reducers: {
     loginSuccess: (state, action) => {
-      const { token, role, user } = action.payload || {};
+      const { user, token, role } = action.payload || {};
 
+      state.user = user || null;
       state.token = token || null;
       state.role = role || null;
-      state.user = user || null;
-      state.isAuthenticated = Boolean(token);
+      state.isAuthenticated = !!token;
 
-      if (token) {
-        localStorage.setItem("token", token);
-      }
-
-      if (role) {
-        localStorage.setItem("role", role);
-      }
+      if (token) localStorage.setItem("token", token);
+      if (role) localStorage.setItem("role", role);
     },
-
     logout: (state) => {
       state.user = null;
       state.token = null;

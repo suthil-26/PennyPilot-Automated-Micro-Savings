@@ -56,11 +56,7 @@ function Login() {
 
       navigate("/", { replace: true });
     } catch (error) {
-      alert(
-        error?.response?.data?.message ||
-          error?.message ||
-          "Login failed"
-      );
+      alert(error?.response?.data?.message || error?.message || "Login failed");
     }
   };
 
