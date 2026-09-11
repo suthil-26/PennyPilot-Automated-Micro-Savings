@@ -1,12 +1,16 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+
 import authService from "../services/authService";
+import { loginSuccess } from "../store/slices/authSlice";
 
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -23,12 +27,14 @@ function Login() {
         responseData?.token ||
         responseData?.jwt ||
         responseData?.accessToken ||
+        localStorage.getItem("token") ||
         "";
 
       const role =
         responseData?.role ||
         responseData?.user?.role ||
-        "ADMIN";
+        localStorage.getItem("role") ||
+        "USER";
 
       const user = responseData?.user || { email, role };
 
@@ -36,12 +42,20 @@ function Login() {
       localStorage.setItem("role", role);
       localStorage.setItem("email", email);
 
+      dispatch(
+        loginSuccess({
+          user,
+          token,
+          role,
+        })
+      );
+
       navigate("/", { replace: true });
     } catch (error) {
       alert(
         error?.response?.data?.message ||
-        error?.message ||
-        "Login failed"
+          error?.message ||
+          "Login failed"
       );
     }
   };
@@ -83,6 +97,10 @@ function Login() {
           <button type="submit" className="auth-primary-btn">
             Login
           </button>
+
+          <p style={{ marginTop: "14px", textAlign: "center" }}>
+            New user? <Link to="/register">Register</Link>
+          </p>
         </form>
       </section>
 

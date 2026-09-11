@@ -21,13 +21,13 @@ function Register() {
       });
 
       setMessage("Registration successful");
-      navigate("/login");
+      navigate("/login", { replace: true });
     } catch (error) {
       setMessage(
         error?.response?.data?.message ||
-        error?.response?.data ||
-        error?.message ||
-        "Registration failed"
+          error?.response?.data ||
+          error?.message ||
+          "Registration failed"
       );
     }
   };
@@ -85,6 +85,10 @@ function Register() {
               {message}
             </p>
           )}
+
+          <p style={{ marginTop: "14px", textAlign: "center" }}>
+            Already have an account? <Link to="/login">Login</Link>
+          </p>
         </form>
       </section>
 
