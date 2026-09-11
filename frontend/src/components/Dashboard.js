@@ -5,6 +5,7 @@ import axios from 'axios';
 
 const Dashboard = (props) => {
   const navigate = useNavigate();
+  
 
   const [goals, setGoals] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
