@@ -12,12 +12,20 @@ function Login() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
+  const getRoleFromToken = (token) => {
+    try {
+      const payload = JSON.parse(atob(token.split(".")[1]));
+      return payload.role || "USER";
+    } catch (e) {
+      return "USER";
+    }
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
 
     try {
       const data = await authService.login({ email, password });
-
       const responseData = data?.data || data;
 
       const token =
@@ -28,8 +36,7 @@ function Login() {
             responseData?.accessToken ||
             "";
 
-      const role = localStorage.getItem("role") || "USER";
-
+      const role = getRoleFromToken(token);
       const user = { email, role };
 
       localStorage.setItem("token", token);
