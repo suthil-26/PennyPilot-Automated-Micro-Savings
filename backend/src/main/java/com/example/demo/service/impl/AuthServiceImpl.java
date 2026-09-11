@@ -29,6 +29,7 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public String register(RegisterRequest request) {
+
         Optional<User> existingUser = userRepository.findByEmail(request.getEmail());
 
         if (existingUser.isPresent()) {
@@ -38,7 +39,9 @@ public class AuthServiceImpl implements AuthService {
         User user = new User();
         user.setEmail(request.getEmail());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
-        user.setRole(request.getRole() != null ? request.getRole() : "USER");
+
+        // Accept the role sent by the client
+        user.setRole(request.getRole());
 
         userRepository.save(user);
 
@@ -47,6 +50,7 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public String login(AuthDTO request) {
+
         Optional<User> optionalUser = userRepository.findByEmail(request.getEmail());
 
         if (optionalUser.isEmpty()) {
