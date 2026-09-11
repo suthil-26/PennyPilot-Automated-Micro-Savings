@@ -233,6 +233,7 @@ import {
 import { Provider } from "react-redux";
 import store from "./store";
 
+
 import Navbar from "./components/layout/Navbar";
 import Login from "./components/Login";
 import Register from "./components/Register";
