@@ -55,7 +55,7 @@ function Login() {
         })
       );
 
-      navigate("/", { replace: true });
+      navigate("/dashboard", { replace: true });
     } catch (error) {
       alert(error?.response?.data?.message || error?.message || "Login failed");
     }

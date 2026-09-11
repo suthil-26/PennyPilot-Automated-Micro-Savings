@@ -17,8 +17,11 @@ function Navbar() {
   const displayName = email ? email.split("@")[0] : "User";
 
   const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("role");
+    localStorage.removeItem("email");
     dispatch(logout());
-    navigate("/login", { replace: true });
+    navigate("/", { replace: true });
   };
 
   const handleAddGoal = () => {
@@ -55,7 +58,7 @@ function Navbar() {
       }}
     >
       <NavLink
-        to="/"
+        to="/dashboard"
         className="logo"
         style={{
           color: "#ffffff",
@@ -92,7 +95,7 @@ function Navbar() {
           alignItems: "center",
         }}
       >
-        <NavLink to="/" end className={({ isActive }) => (isActive ? "active" : "")} style={navStyle}>
+        <NavLink to="/dashboard" end className={({ isActive }) => (isActive ? "active" : "")} style={navStyle}>
           Home
         </NavLink>
         <NavLink to="/goals" className={({ isActive }) => (isActive ? "active" : "")} style={navStyle}>
