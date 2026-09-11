@@ -31,18 +31,26 @@ public class SavingGoalServiceImpl implements SavingGoalService {
     }
 
     @Override
-    public SavingGoal update(Long id, SavingGoal savingGoal) {
+public SavingGoal update(Long id, SavingGoal savingGoal) {
 
-        SavingGoal existing = repository.findById(id).orElseThrow();
+    SavingGoal existing = repository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Saving Goal not found"));
 
-        existing.setTitle(savingGoal.getTitle());
-        existing.setTargetAmount(savingGoal.getTargetAmount());
-        existing.setCurrentAmount(savingGoal.getCurrentAmount());
+    existing.setTitle(savingGoal.getTitle());
+    existing.setTargetAmount(savingGoal.getTargetAmount());
+    existing.setCurrentAmount(savingGoal.getCurrentAmount());
+
+    if (savingGoal.getStatus() != null) {
         existing.setStatus(savingGoal.getStatus());
-        existing.setUser(savingGoal.getUser());
-
-        return repository.save(existing);
     }
+
+    // Don't overwrite the existing user with null
+    if (savingGoal.getUser() != null) {
+        existing.setUser(savingGoal.getUser());
+    }
+
+    return repository.save(existing);
+}
 
     @Override
     public void delete(Long id) {

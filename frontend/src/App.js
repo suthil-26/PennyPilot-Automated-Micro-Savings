@@ -94,7 +94,13 @@ function GoalsPage() {
 
   return (
     <main>
-      <SavingGoalForm editId={editingGoal?.id} onClose={refresh} />
+      <SavingGoalForm
+    goal={editingGoal}
+    editId={editingGoal?.id}
+    onSaved={refresh}
+    onClose={refresh}
+    onCancel={refresh}
+/>
       <SavingGoalList onEdit={setEditingGoal} refreshKey={refreshKey} />
     </main>
   );
