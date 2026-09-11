@@ -9,11 +9,11 @@ import {
 import { Provider, useSelector } from "react-redux";
 import store from "./store";
 
-import PennyPilotExactUI from "./components/PennyPilotExactUI";
+// import PennyPilotExactUI from "./components/PennyPilotExactUI";
 import Navbar from "./components/layout/Navbar";
 import Login from "./components/Login";
 import Register from "./components/Register";
-import Dashboard from "./components/Dashboard";
+// import Dashboard from "./components/Dashboard";
 
 import SavingGoalForm from "./components/SavingGoal/SavingGoalForm";
 import SavingGoalList from "./components/SavingGoal/SavingGoalList";
