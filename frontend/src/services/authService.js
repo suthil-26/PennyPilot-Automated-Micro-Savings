@@ -68,25 +68,7 @@ import api from "./api";
 const authService = {
   login: async (credentials) => {
     const response = await api.post("/auth/login", credentials);
-
-    const token =
-      typeof response.data === "string"
-        ? response.data
-        : response.data?.token ||
-          response.data?.jwt ||
-          response.data?.accessToken ||
-          "";
-
-    const role = response.data?.role || "USER";
-
-    localStorage.setItem("token", token);
-    localStorage.setItem("role", role);
-
-    return {
-      token,
-      role,
-      data: response.data,
-    };
+    return response.data;
   },
 
   register: async (userData) => {
