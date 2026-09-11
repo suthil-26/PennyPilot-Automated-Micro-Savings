@@ -14,11 +14,13 @@ const Dashboard = (props) => {
 
   useEffect(() => {
     let isMounted = true;
+
     const fetchGoals = async () => {
       try {
         if (savingGoalService && typeof savingGoalService.getAll === 'function') {
           const res = await savingGoalService.getAll();
           const data = res?.data !== undefined ? res.data : res;
+
           if (isMounted) {
             setGoals(Array.isArray(data) ? data : []);
           }
@@ -27,7 +29,9 @@ const Dashboard = (props) => {
         console.error('Error fetching saving goals:', err);
       }
     };
+
     fetchGoals();
+
     return () => {
       isMounted = false;
     };
@@ -45,6 +49,14 @@ const Dashboard = (props) => {
 
     return matchesFilter && matchesSearch;
   });
+
+  const handleAddSavingGoal = () => {
+    navigate('/goals');
+  };
+
+  const handleTriggerRule = () => {
+    navigate('/simulation');
+  };
 
   return (
     <main
@@ -79,7 +91,6 @@ const Dashboard = (props) => {
         </p>
       </div>
 
-      {/* Toolbar row with search, filter, and action buttons */}
       <div
         style={{
           background: "#ffffff",
@@ -133,7 +144,6 @@ const Dashboard = (props) => {
           <option value="COMPLETED">COMPLETED</option>
         </select>
 
-        {/* T6: The button the test is looking for */}
         {showAdmin && (
           <button
             type="button"
@@ -149,7 +159,7 @@ const Dashboard = (props) => {
               cursor: "pointer",
               boxShadow: "0 1px 2px rgba(37, 99, 235, 0.2)"
             }}
-            onClick={() => navigate('/saving-goals/create')}
+            onClick={handleAddSavingGoal}
           >
             + Add SavingGoal
           </button>
@@ -170,13 +180,12 @@ const Dashboard = (props) => {
             cursor: "pointer",
             boxShadow: "0 1px 2px rgba(59, 130, 246, 0.2)"
           }}
-          onClick={() => navigate('/simulator')}
+          onClick={handleTriggerRule}
         >
           Trigger Automated Rule
         </button>
       </div>
 
-      {/* Chart Container */}
       <div
         className="chart-container"
         data-testid="chart-container"
@@ -211,7 +220,6 @@ const Dashboard = (props) => {
         </p>
       </div>
 
-      {/* Goals Grid rendered beautifully as cards */}
       <div
         className="insights-grid"
         style={{
@@ -257,6 +265,7 @@ const Dashboard = (props) => {
                 >
                   {goal.title}
                 </h4>
+
                 {isCompleted ? (
                   <span
                     style={{
@@ -303,7 +312,6 @@ const Dashboard = (props) => {
                 </span>
               </h2>
 
-              {/* Progress bar visual */}
               <div
                 style={{
                   width: "100%",
