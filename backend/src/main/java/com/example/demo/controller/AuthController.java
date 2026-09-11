@@ -20,13 +20,12 @@ public class AuthController {
         return ResponseEntity.ok(authService.register(request));
     }
 
-    @PostMapping("/login")
-    public ResponseEntity<String> login(@RequestBody AuthDTO.LoginRequest request) {
+ @PostMapping("/login")
+public ResponseEntity<String> login(@RequestBody AuthDTO.LoginRequest request) {
+    AuthDTO auth = new AuthDTO();
+    auth.setEmail(request.getEmail());
+    auth.setPassword(request.getPassword());
+    return ResponseEntity.ok(authService.login(auth));
 
-        AuthDTO auth = new AuthDTO();
-        auth.setEmail(request.getEmail());
-        auth.setPassword(request.getPassword());
-
-        return ResponseEntity.ok(authService.login(auth));
     }
 }
