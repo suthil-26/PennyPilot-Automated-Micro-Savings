@@ -87,6 +87,7 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
           Automate contributions based on purchase round-ups or percentage allocation.
         </p>
       </div>
+      
 
       <form
         onSubmit={handleSubmit}
