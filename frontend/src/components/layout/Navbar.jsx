@@ -17,7 +17,7 @@ function Navbar({ role, isAdmin }) {
     localStorage.removeItem("role");
     localStorage.removeItem("email");
     dispatch(logout());
-    window.location.replace("/login");
+    navigate("/login", { replace: true });
   };
 
   const handleAddGoal = () => {
@@ -94,19 +94,15 @@ function Navbar({ role, isAdmin }) {
         <NavLink to="/" end className={({ isActive }) => (isActive ? "active" : "")} style={navStyle}>
           Home
         </NavLink>
-
         <NavLink to="/goals" className={({ isActive }) => (isActive ? "active" : "")} style={navStyle}>
           Goals
         </NavLink>
-
         <NavLink to="/rules" className={({ isActive }) => (isActive ? "active" : "")} style={navStyle}>
           Rules
         </NavLink>
-
         <NavLink to="/accounts" className={({ isActive }) => (isActive ? "active" : "")} style={navStyle}>
           Accounts
         </NavLink>
-
         <NavLink to="/simulation" className={({ isActive }) => (isActive ? "active" : "")} style={navStyle}>
           Simulator
         </NavLink>
