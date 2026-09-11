@@ -36,11 +36,19 @@ function Register() {
     <main className="auth-shell auth-shell--register">
       <section className="auth-card auth-card--form">
         <div className="auth-brand">
-          <div className="auth-brand-mark">PP</div>
-          <span>PennyPilot</span>
-        </div>
+  <div className="auth-brand-mark">PP</div>
+  <span
+    style={{
+      fontSize: "2.5rem",
+      fontWeight: "900",
+      letterSpacing: "-0.04em",
+    }}
+  >
+    PennyPilot
+  </span>
+</div>
 
-        <h1 className="auth-title">Create Account</h1>
+        <h3 className="auth-title">Create Account</h3>
         <p className="auth-subtitle">
           Sign up to begin your automated savings journey.
         </p>
