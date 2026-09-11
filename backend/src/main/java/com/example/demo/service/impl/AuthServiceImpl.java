@@ -26,6 +26,7 @@ public class AuthServiceImpl implements AuthService {
 
     @Autowired
     private JwtUtil jwtUtil;
+    
 
     @Override
     public String register(RegisterRequest request) {
@@ -74,4 +75,5 @@ public class AuthServiceImpl implements AuthService {
 
         return jwtUtil.generateToken(userDetails);
     }
+    
 }
