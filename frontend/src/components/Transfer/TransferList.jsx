@@ -73,6 +73,7 @@ const TransferList = ({
               <th className="p-2 border">Status</th>
               {admin && <th className="p-2 border">Action</th>}
             </tr>
+            
           </thead>
           <tbody>
             {transfers.length === 0 ? (
