@@ -180,14 +180,12 @@ public class SavingRuleController {
             @RequestBody SavingRuleDTO dto,
             Authentication authentication) {
 
-        User user = resolveUser(authentication, dto);
-
         SavingRule savingRule = new SavingRule();
         savingRule.setRuleName(dto.getRuleName());
         savingRule.setRuleType(dto.getRuleType());
         savingRule.setMatchPercentage(dto.getMatchPercentage() == null ? 0.0 : dto.getMatchPercentage());
         savingRule.setActive(dto.getActive() == null ? Boolean.TRUE : dto.getActive());
-        savingRule.setUser(user);
+        savingRule.setUser(resolveUser(authentication, dto));
 
         SavingRule saved = savingRuleService.save(savingRule);
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
@@ -239,14 +237,9 @@ public class SavingRuleController {
             }
         }
 
-        if ((email == null || email.isBlank()) && dto != null) {
-            if (dto.getEmail() != null && !dto.getEmail().isBlank()) {
-                email = dto.getEmail();
-            } else if (dto.getUser() != null
-                    && dto.getUser().getEmail() != null
-                    && !dto.getUser().getEmail().isBlank()) {
-                email = dto.getUser().getEmail();
-            }
+        if ((email == null || email.isBlank()) && dto != null && dto.getUser() != null
+                && dto.getUser().getEmail() != null && !dto.getUser().getEmail().isBlank()) {
+            email = dto.getUser().getEmail();
         }
 
         if (email == null || email.isBlank()) {
