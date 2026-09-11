@@ -223,21 +223,22 @@
 // }
 
 // export default App;
+
 import React, { useState } from "react";
 import {
   BrowserRouter,
   Routes,
   Route,
   Navigate,
+  useLocation,
 } from "react-router-dom";
 import { Provider } from "react-redux";
 import store from "./store";
 
-
+import PennyPilotExactUI from "./components/PennyPilotExactUI";
 import Navbar from "./components/layout/Navbar";
 import Login from "./components/Login";
 import Register from "./components/Register";
-import Dashboard from "./components/Dashboard";
 
 import SavingGoalForm from "./components/SavingGoal/SavingGoalForm";
 import SavingGoalList from "./components/SavingGoal/SavingGoalList";
@@ -308,14 +309,6 @@ function AccountsPage({ role, displayName }) {
   );
 }
 
-function DashboardPage({ role, displayName, isAdmin }) {
-  return (
-    <PageShell active="Home" role={role} user={displayName}>
-      <Dashboard isAdmin={isAdmin} />
-    </PageShell>
-  );
-}
-
 function TransfersPage({ role, displayName, isAdmin }) {
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -339,110 +332,112 @@ function SimulationPage({ role, displayName }) {
   );
 }
 
-function App() {
+function AppRoutes() {
+  const location = useLocation();
+
   const role = String(localStorage.getItem("role") || "USER").toUpperCase();
   const email = localStorage.getItem("email") || "";
   const displayName = email ? email.split("@")[0] : "User";
   const isAdmin = role === "ADMIN";
   const token = localStorage.getItem("token") || "";
 
+  const showNavbar = token && location.pathname !== "/";
+
+  return (
+    <NotificationProvider>
+      {showNavbar ? <Navbar role={role} isAdmin={isAdmin} /> : null}
+
+      <Routes>
+        <Route
+          path="/login"
+          element={token ? <Navigate to="/" replace /> : <Login />}
+        />
+        <Route
+          path="/register"
+          element={token ? <Navigate to="/" replace /> : <Register />}
+        />
+
+        <Route
+          path="/"
+          element={
+            token ? <PennyPilotExactUI /> : <Navigate to="/login" replace />
+          }
+        />
+
+        <Route
+          path="/goals"
+          element={
+            token ? (
+              <GoalsPage role={role} displayName={displayName} />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
+
+        <Route
+          path="/rules"
+          element={
+            token ? (
+              <RulesPage role={role} displayName={displayName} />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
+
+        <Route
+          path="/accounts"
+          element={
+            token ? (
+              <AccountsPage role={role} displayName={displayName} />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
+
+        <Route
+          path="/transfers"
+          element={
+            token ? (
+              isAdmin ? (
+                <TransfersPage
+                  role={role}
+                  displayName={displayName}
+                  isAdmin={isAdmin}
+                />
+              ) : (
+                <Navigate to="/" replace />
+              )
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
+
+        <Route
+          path="/simulation"
+          element={
+            token ? (
+              <SimulationPage role={role} displayName={displayName} />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
+
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </NotificationProvider>
+  );
+}
+
+function App() {
   return (
     <Provider store={store}>
       <BrowserRouter>
-        <NotificationProvider>
-          {token ? <Navbar role={role} isAdmin={isAdmin} /> : null}
-
-          <Routes>
-            <Route
-              path="/login"
-              element={token ? <Navigate to="/" replace /> : <Login />}
-            />
-            <Route
-              path="/register"
-              element={token ? <Navigate to="/" replace /> : <Register />}
-            />
-
-            <Route
-              path="/"
-              element={
-                token ? (
-                  <DashboardPage
-                    role={role}
-                    displayName={displayName}
-                    isAdmin={isAdmin}
-                  />
-                ) : (
-                  <Navigate to="/login" replace />
-                )
-              }
-            />
-
-            <Route
-              path="/goals"
-              element={
-                token ? (
-                  <GoalsPage role={role} displayName={displayName} />
-                ) : (
-                  <Navigate to="/login" replace />
-                )
-              }
-            />
-
-            <Route
-              path="/rules"
-              element={
-                token ? (
-                  <RulesPage role={role} displayName={displayName} />
-                ) : (
-                  <Navigate to="/login" replace />
-                )
-              }
-            />
-
-            <Route
-              path="/accounts"
-              element={
-                token ? (
-                  <AccountsPage role={role} displayName={displayName} />
-                ) : (
-                  <Navigate to="/login" replace />
-                )
-              }
-            />
-
-            <Route
-              path="/transfers"
-              element={
-                token ? (
-                  isAdmin ? (
-                    <TransfersPage
-                      role={role}
-                      displayName={displayName}
-                      isAdmin={isAdmin}
-                    />
-                  ) : (
-                    <Navigate to="/" replace />
-                  )
-                ) : (
-                  <Navigate to="/login" replace />
-                )
-              }
-            />
-
-            <Route
-              path="/simulation"
-              element={
-                token ? (
-                  <SimulationPage role={role} displayName={displayName} />
-                ) : (
-                  <Navigate to="/login" replace />
-                )
-              }
-            />
-
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </NotificationProvider>
+        <AppRoutes />
       </BrowserRouter>
     </Provider>
   );
