@@ -153,51 +153,70 @@ function Register() {
 
   return (
     <main className="auth-shell auth-shell--register">
+      {/* Left Side */}
       <section className="auth-card auth-card--form">
-        <div className="auth-brand">
+
+        {/* Logo */}
+        <div
+          className="auth-brand"
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            gap: "14px",
+            width: "100%",
+            marginBottom: "35px",
+          }}
+        >
           <div className="auth-brand-mark">PP</div>
+
           <span
             style={{
-              fontSize: "2.5rem",
+              fontSize: "2.6rem",
               fontWeight: "900",
               letterSpacing: "-0.04em",
+              color: "#121a35",
             }}
           >
-            <center>PennyPilot</center> 
+            PennyPilot
           </span>
         </div>
 
         <h3 className="auth-title">Create Account</h3>
+
         <p className="auth-subtitle">
           Sign up to begin your automated savings journey.
         </p>
 
         <form className="auth-form" onSubmit={handleSubmit}>
           <label htmlFor="register-email">Email</label>
+
           <input
             id="register-email"
             type="email"
             placeholder="Enter email"
             value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            onChange={(e) => setEmail(e.target.value)}
             required
           />
 
           <label htmlFor="register-password">Password</label>
+
           <input
             id="register-password"
             type="password"
             placeholder="Enter password"
             value={password}
-            onChange={(event) => setPassword(event.target.value)}
+            onChange={(e) => setPassword(e.target.value)}
             required
           />
 
           <label htmlFor="register-role">Role</label>
+
           <select
             id="register-role"
             value={role}
-            onChange={(event) => setRole(event.target.value)}
+            onChange={(e) => setRole(e.target.value)}
           >
             <option value="USER">USER</option>
             <option value="ADMIN">ADMIN</option>
@@ -213,16 +232,26 @@ function Register() {
             </p>
           )}
 
-          <p style={{ marginTop: "14px", textAlign: "center" }}>
-            Already have an account? <Link to="/login">Login</Link>
+          <p
+            style={{
+              marginTop: "16px",
+              textAlign: "center",
+            }}
+          >
+            Already have an account?{" "}
+            <Link to="/login">Login</Link>
           </p>
         </form>
       </section>
 
+      {/* Right Side */}
       <aside className="auth-card auth-card--side auth-card--register-side">
         <div className="auth-side-inner">
           <h2>Already have an account?</h2>
-          <p>Login to continue tracking your savings goals and accounts.</p>
+
+          <p>
+            Login to continue tracking your savings goals and accounts.
+          </p>
 
           <Link to="/login" className="auth-secondary-btn">
             Sign In
