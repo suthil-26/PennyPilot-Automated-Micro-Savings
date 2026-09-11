@@ -21,7 +21,7 @@ function Navbar() {
     localStorage.removeItem("role");
     localStorage.removeItem("email");
     dispatch(logout());
-    navigate("/", { replace: true });
+    navigate("/login", { replace: true });
   };
 
   const handleAddGoal = () => {
