@@ -10,8 +10,9 @@ public class SavingRuleDTO {
     private Boolean active;
     private User user;
 
-    public SavingRuleDTO() {
-    }
+    private String email;   // <-- ADD THIS
+
+    public SavingRuleDTO() {}
 
     public String getRuleName() {
         return ruleName;
@@ -51,5 +52,15 @@ public class SavingRuleDTO {
 
     public void setUser(User user) {
         this.user = user;
+    }
+
+    // NEW
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 }
