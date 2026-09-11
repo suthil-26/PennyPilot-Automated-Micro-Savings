@@ -6,10 +6,11 @@ function Navbar({ role, isAdmin }) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
+  const currentRole =
+    String(localStorage.getItem("role") || role || "USER").toUpperCase();
+
   const admin =
-    isAdmin !== undefined
-      ? isAdmin
-      : String(role || "").toUpperCase() === "ADMIN";
+    isAdmin !== undefined ? isAdmin : currentRole === "ADMIN";
 
   const email = localStorage.getItem("email") || "";
   const displayName = email ? email.split("@")[0] : "User";
@@ -19,12 +20,23 @@ function Navbar({ role, isAdmin }) {
     localStorage.removeItem("role");
     localStorage.removeItem("email");
     dispatch(logout());
-    navigate("/login");
+    navigate("/login", { replace: true });
   };
 
   const handleAddGoal = () => {
     navigate("/goals");
   };
+
+  const navStyle = ({ isActive }) => ({
+    color: isActive ? "#ffffff" : "#94a3b8",
+    textDecoration: "none",
+    fontWeight: isActive ? "600" : "500",
+    fontSize: "0.9375rem",
+    padding: "0.4rem 0.75rem",
+    borderRadius: "0.5rem",
+    backgroundColor: isActive ? "rgba(59, 130, 246, 0.15)" : "transparent",
+    transition: "all 0.2s ease",
+  });
 
   return (
     <nav
@@ -82,99 +94,23 @@ function Navbar({ role, isAdmin }) {
           alignItems: "center",
         }}
       >
-        <NavLink
-          to="/"
-          end
-          className={({ isActive }) => (isActive ? "active" : "")}
-          style={({ isActive }) => ({
-            color: isActive ? "#ffffff" : "#94a3b8",
-            textDecoration: "none",
-            fontWeight: isActive ? "600" : "500",
-            fontSize: "0.9375rem",
-            padding: "0.4rem 0.75rem",
-            borderRadius: "0.5rem",
-            backgroundColor: isActive
-              ? "rgba(59, 130, 246, 0.15)"
-              : "transparent",
-            transition: "all 0.2s ease",
-          })}
-        >
+        <NavLink to="/" end className={({ isActive }) => (isActive ? "active" : "")} style={navStyle}>
           Home
         </NavLink>
 
-        <NavLink
-          to="/goals"
-          className={({ isActive }) => (isActive ? "active" : "")}
-          style={({ isActive }) => ({
-            color: isActive ? "#ffffff" : "#94a3b8",
-            textDecoration: "none",
-            fontWeight: isActive ? "600" : "500",
-            fontSize: "0.9375rem",
-            padding: "0.4rem 0.75rem",
-            borderRadius: "0.5rem",
-            backgroundColor: isActive
-              ? "rgba(59, 130, 246, 0.15)"
-              : "transparent",
-            transition: "all 0.2s ease",
-          })}
-        >
+        <NavLink to="/goals" className={({ isActive }) => (isActive ? "active" : "")} style={navStyle}>
           Goals
         </NavLink>
 
-        <NavLink
-          to="/rules"
-          className={({ isActive }) => (isActive ? "active" : "")}
-          style={({ isActive }) => ({
-            color: isActive ? "#ffffff" : "#94a3b8",
-            textDecoration: "none",
-            fontWeight: isActive ? "600" : "500",
-            fontSize: "0.9375rem",
-            padding: "0.4rem 0.75rem",
-            borderRadius: "0.5rem",
-            backgroundColor: isActive
-              ? "rgba(59, 130, 246, 0.15)"
-              : "transparent",
-            transition: "all 0.2s ease",
-          })}
-        >
+        <NavLink to="/rules" className={({ isActive }) => (isActive ? "active" : "")} style={navStyle}>
           Rules
         </NavLink>
 
-        <NavLink
-          to="/accounts"
-          className={({ isActive }) => (isActive ? "active" : "")}
-          style={({ isActive }) => ({
-            color: isActive ? "#ffffff" : "#94a3b8",
-            textDecoration: "none",
-            fontWeight: isActive ? "600" : "500",
-            fontSize: "0.9375rem",
-            padding: "0.4rem 0.75rem",
-            borderRadius: "0.5rem",
-            backgroundColor: isActive
-              ? "rgba(59, 130, 246, 0.15)"
-              : "transparent",
-            transition: "all 0.2s ease",
-          })}
-        >
+        <NavLink to="/accounts" className={({ isActive }) => (isActive ? "active" : "")} style={navStyle}>
           Accounts
         </NavLink>
 
-        <NavLink
-          to="/simulation"
-          className={({ isActive }) => (isActive ? "active" : "")}
-          style={({ isActive }) => ({
-            color: isActive ? "#ffffff" : "#94a3b8",
-            textDecoration: "none",
-            fontWeight: isActive ? "600" : "500",
-            fontSize: "0.9375rem",
-            padding: "0.4rem 0.75rem",
-            borderRadius: "0.5rem",
-            backgroundColor: isActive
-              ? "rgba(59, 130, 246, 0.15)"
-              : "transparent",
-            transition: "all 0.2s ease",
-          })}
-        >
+        <NavLink to="/simulation" className={({ isActive }) => (isActive ? "active" : "")} style={navStyle}>
           Simulator
         </NavLink>
       </div>
@@ -192,10 +128,13 @@ function Navbar({ role, isAdmin }) {
             color: "#e2e8f0",
             fontWeight: "600",
             fontSize: "0.95rem",
-            paddingRight: "0.5rem",
+            padding: "0.35rem 0.65rem",
+            borderRadius: "999px",
+            backgroundColor: "rgba(255,255,255,0.06)",
+            border: "1px solid rgba(255,255,255,0.08)",
           }}
         >
-          {displayName}
+          {displayName} ({currentRole})
         </span>
 
         {admin && (
