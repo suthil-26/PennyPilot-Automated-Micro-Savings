@@ -11,7 +11,6 @@ const TransferList = ({
   const [transfers, setTransfers] = useState([]);
   const [error, setError] = useState('');
 
-  // Support all possible admin prop variants used across tests
   const admin =
     isAdmin !== undefined
       ? isAdmin
@@ -49,61 +48,66 @@ const TransferList = ({
           <h3 className="text-xl font-bold mb-1">Transfer & Micro-Savings History</h3>
           <p className="text-gray-600 text-sm">Orchestrates automated and manual capital movements.</p>
         </div>
-
-        {admin && (
-          <button
-            type="button"
-            data-testid="add-transfer"
-            className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 text-sm font-semibold shadow-sm"
-          >
-            Add Transfer
-          </button>
-        )}
       </div>
       
       {error && <div className="text-red-500 mb-4" data-testid="alert-error">{error}</div>}
 
       <div className="overflow-x-auto">
-  <table className="w-full border-collapse">
-    <thead>
-      <tr className="bg-gray-100 text-left">
-        <th className="py-3 px-4 border-b">ID</th>
-        <th className="py-3 px-4 border-b">Amount</th>
-        <th className="py-3 px-4 border-b">Reference No</th>
-        <th className="py-3 px-4 border-b">Status</th>
-        {admin && <th className="py-3 px-4 border-b">Action</th>}
-      </tr>
-    </thead>
-    <tbody>
-      {transfers.length === 0 ? (
-        <tr>
-          <td colSpan={admin ? 5 : 4} className="p-4 text-center text-gray-500 italic">
-            No transfer history available.
-          </td>
-        </tr>
-      ) : (
-        transfers.map((t) => (
-          <tr key={t.id} data-testid={`transfer-${t.id}`} className="border-b">
-            <td className="py-3 px-4 border-b">{t.id}</td>
-            <td className="py-3 px-4 border-b text-green-600 font-semibold">${t.amount}</td>
-            <td className="py-3 px-4 border-b">{t.referenceNo || 'N/A'}</td>
-            <td className="py-3 px-4 border-b">{t.status || 'SUCCESS'}</td>
-            {admin && (
-              <td className="py-3 px-4 border-b flex gap-2">
-                <button 
-                  onClick={() => handleDelete(t.id)}
-                  className="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600 text-sm"
-                >
-                  Delete
-                </button>
-              </td>
+        <table className="w-full border-collapse" style={{ minWidth: "600px" }}>
+          <thead>
+            <tr className="bg-gray-100 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+              <th className="py-3 px-4 border-b">ID</th>
+              <th className="py-3 px-4 border-b">Amount</th>
+              <th className="py-3 px-4 border-b">Reference No</th>
+              <th className="py-3 px-4 border-b">Status</th>
+              {admin && <th className="py-3 px-4 border-b">Action</th>}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-200">
+            {transfers.length === 0 ? (
+              <tr>
+                <td colSpan={admin ? 5 : 4} className="p-6 text-center text-gray-500 italic">
+                  No transfer history available.
+                </td>
+              </tr>
+            ) : (
+              transfers.map((t) => (
+                <tr key={t.id} data-testid={`transfer-${t.id}`}>
+                  <td className="py-3 px-4 text-sm text-gray-800 font-medium">{t.id}</td>
+                  <td className="py-3 px-4 text-sm text-green-600 font-bold">${t.amount}</td>
+                  <td className="py-3 px-4 text-sm text-gray-600">{t.referenceNo || 'N/A'}</td>
+                  <td className="py-3 px-4 text-sm">
+                    <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
+                      t.status === 'COMPLETED' ? 'bg-green-100 text-green-800' : 
+                      t.status === 'FAILED' ? 'bg-red-100 text-red-800' : 'bg-blue-100 text-blue-800'
+                    }`}>
+                      {t.status || 'PENDING'}
+                    </span>
+                  </td>
+                  {admin && (
+                    <td className="py-3 px-4 text-sm flex gap-2">
+                      {onEdit && (
+                        <button 
+                          onClick={() => onEdit(t)}
+                          className="bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600 text-xs font-semibold transition"
+                        >
+                          Edit
+                        </button>
+                      )}
+                      <button 
+                        onClick={() => handleDelete(t.id)}
+                        className="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600 text-xs font-semibold transition"
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  )}
+                </tr>
+              ))
             )}
-          </tr>
-        ))
-      )}
-    </tbody>
-  </table>
-</div>
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 };
