@@ -59,6 +59,43 @@ public class BankAccountController {
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<BankAccount> update(
+            @PathVariable Long id,
+            @RequestBody BankAccountDTO dto,
+            Authentication authentication) {
+
+        // Fetch existing account or handle via service/repository if available
+        List<BankAccount> allAccounts = bankAccountService.getAllBankAccounts();
+        BankAccount existingAccount = allAccounts.stream()
+                .filter(acc -> acc.getId().equals(id))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Bank Account not found with id: " + id));
+
+        existingAccount.setBankName(dto.getBankName());
+
+        String holder = dto.getAccountHolder();
+        if (holder == null || holder.isBlank()) {
+            holder = dto.getAccountHolderName();
+        }
+        if (holder != null && !holder.isBlank()) {
+            existingAccount.setAccountHolder(holder);
+        }
+
+        existingAccount.setAccountNumber(dto.getAccountNumber());
+        existingAccount.setAccountType(dto.getAccountType());
+        if (dto.getBalance() != null) {
+            existingAccount.setBalance(dto.getBalance());
+        }
+
+        if (dto.getUserId() != null && userRepository != null) {
+            userRepository.findById(dto.getUserId()).ifPresent(existingAccount::setUser);
+        }
+
+        BankAccount updated = bankAccountService.createBankAccount(existingAccount);
+        return ResponseEntity.ok(updated);
+    }
+
     @GetMapping
     public ResponseEntity<List<BankAccount>> getAll(Authentication authentication) {
         return ResponseEntity.ok(bankAccountService.getAllBankAccounts());
