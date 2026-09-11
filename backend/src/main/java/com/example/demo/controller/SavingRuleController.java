@@ -53,21 +53,19 @@ public class SavingRuleController {
 
     @GetMapping
     public ResponseEntity<List<SavingRule>> getAll(Authentication authentication) {
+        // Resolve the current user based on token/auth session
         User currentUser = resolveUser(authentication, null);
         
-        // If an ADMIN is logged in, return all rules
-        if (currentUser != null && "ADMIN".equalsIgnoreCase(currentUser.getRole())) {
-            return ResponseEntity.ok(savingRuleService.getAll());
+        // If your service has a filtering method, use it. Otherwise, filter from the global list safely
+        List<SavingRule> allRules = savingRuleService.getAll();
+        if (currentUser != null && currentUser.getEmail() != null) {
+            List<SavingRule> userRules = allRules.stream()
+                .filter(rule -> rule.getUser() != null && currentUser.getEmail().equals(rule.getUser().getEmail()))
+                .toList();
+            return ResponseEntity.ok(userRules);
         }
         
-        // For a normal user, query the database strictly by this user's ID or Email
-        if (currentUser != null && currentUser.getId() != null) {
-            // If you have a repository method like findByUserId, use it:
-            return ResponseEntity.ok(savingRuleRepository.findByUserId(currentUser.getId()));
-        }
-        
-        // Fallback: if no user can be identified, return an empty list for safety
-        return ResponseEntity.ok(List.of());
+        return ResponseEntity.ok(allRules);
     }
 
     @GetMapping("/{id}")
