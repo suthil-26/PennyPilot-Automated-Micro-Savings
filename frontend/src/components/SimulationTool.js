@@ -67,6 +67,7 @@ const SmartSimulator = () => {
           </label>
           <input
             id="purchase-amount"
+            data-testid="purchase-amount-input"
             className="form-control"
             type="number"
             placeholder="Enter purchase amount"
@@ -119,6 +120,7 @@ const SmartSimulator = () => {
 
         <button
           type="button"
+          data-testid="simulate-btn"
           className="btn btn-primary"
           onClick={handleSimulate}
           style={{
