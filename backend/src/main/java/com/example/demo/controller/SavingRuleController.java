@@ -116,24 +116,27 @@ public class SavingRuleController {
     }
 }
 
-        if (userRepository != null && email != null && !email.isBlank()) {
-            Optional<User> existing = userRepository.findByEmail(email);
-            if (existing.isPresent()) {
-                return existing.get();
-            }
+        if (userRepository != null) {
 
-            User newUser = new User();
-            newUser.setEmail(email);
-            newUser.setPassword("N/A");
-            newUser.setRole("USER");
-            return userRepository.save(newUser);
-        }
+    if (email == null || email.isBlank()) {
+        throw new RuntimeException("Unable to determine logged in user.");
+    }
 
-        User fallback = new User();
-        fallback.setEmail(email != null && !email.isBlank() ? email : "unknown@example.com");
-        fallback.setPassword("N/A");
-        fallback.setRole("USER");
-        return fallback;
+    Optional<User> existing = userRepository.findByEmail(email);
+
+    if (existing.isPresent()) {
+        return existing.get();
+    }
+
+    User newUser = new User();
+    newUser.setEmail(email);
+    newUser.setPassword("N/A");
+    newUser.setRole("USER");
+
+    return userRepository.save(newUser);
+}
+
+       throw new RuntimeException("User Repository not available.");
     }
 
     private HttpServletRequest currentRequest() {
