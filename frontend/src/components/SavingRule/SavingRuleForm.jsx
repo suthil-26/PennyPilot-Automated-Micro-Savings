@@ -28,12 +28,12 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
     e.preventDefault();
 
     const payload = {
-  ruleName,
-  ruleType,
-  matchPercentage: Number(matchPercentage) || 0,
-  active,
-  email: localStorage.getItem("email"), // <-- add this
-};
+      ruleName,
+      ruleType,
+      matchPercentage: Number(matchPercentage) || 0,
+      active,
+      email: localStorage.getItem("email"),
+    };
 
     try {
       if (rule && rule.id) {
@@ -87,14 +87,13 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
           Automate contributions based on purchase round-ups or percentage allocation.
         </p>
       </div>
-      
 
       <form
         onSubmit={handleSubmit}
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-          gap: "1.25rem",
+          gridTemplateColumns: "1.2fr 1fr 1fr auto auto",
+          gap: "1rem",
           alignItems: "flex-end",
         }}
       >
@@ -210,6 +209,7 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
             alignItems: "center",
             gap: "0.5rem",
             height: "42px",
+            paddingBottom: "14px",
           }}
         >
           <input
@@ -242,7 +242,6 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
             type="submit"
             className="btn btn-primary"
             style={{
-              width: "100%",
               height: "42px",
               padding: "0.625rem 1.25rem",
               borderRadius: "0.5rem",
@@ -253,7 +252,7 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
               border: "none",
               cursor: "pointer",
               boxShadow: "0 1px 2px rgba(37, 99, 235, 0.2)",
-              transition: "background-color 0.15s ease",
+              whiteSpace: "nowrap",
             }}
           >
             Save Saving Rule
