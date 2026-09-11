@@ -15,16 +15,22 @@ const SavingRuleList = ({ refreshKey }) => {
         savingRuleService.getRules;
 
       if (typeof fn === "function") {
-        const res = await fn(filter);
+        const res = await fn(); // Fetch all rules
         const data = res?.data !== undefined ? res.data : res;
-        setRules(Array.isArray(data) ? data : []);
+        const allRules = Array.isArray(data) ? data : [];
+
+        // Apply local filter to ensure robust filtering for ALL, ROUND_UP, or PERCENTAGE
+        if (filter === "ALL") {
+          setRules(allRules);
+        } else {
+          setRules(allRules.filter(rule => (rule.ruleType || rule.type) === filter));
+        }
       }
     } catch (err) {
       console.error(err);
       setRules([]);
     }
   };
-
   useEffect(() => {
     fetchRules();
     // eslint-disable-next-line react-hooks/exhaustive-deps
