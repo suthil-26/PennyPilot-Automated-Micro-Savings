@@ -18,14 +18,14 @@ const SavingGoalForm = ({
   const effectiveEditId = editId || goal?.id || null;
 
   useEffect(() => {
-    if (wrapperRef.current && typeof wrapperRef.current.scrollIntoView === "function") {
-      wrapperRef.current.scrollIntoView();
-    }
+  if (wrapperRef.current && typeof wrapperRef.current.scrollIntoView === "function") {
+    wrapperRef.current.scrollIntoView();
+  }
 
-    if (titleInputRef.current) {
-      titleInputRef.current.focus();
-    }
-  }, []);
+  if (titleInputRef.current) {
+    titleInputRef.current.focus();
+  }
+}, [goal]);
 
   useEffect(() => {
     if (goal) {
