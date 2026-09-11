@@ -77,7 +77,7 @@ const authService = {
           response.data?.accessToken ||
           "";
 
-    const role = response.data?.role || "ADMIN";
+    const role = response.data?.role || "USER";
 
     localStorage.setItem("token", token);
     localStorage.setItem("role", role);

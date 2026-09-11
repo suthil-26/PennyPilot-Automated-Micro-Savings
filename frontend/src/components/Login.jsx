@@ -33,7 +33,6 @@ function Login() {
       const role =
         responseData?.role ||
         responseData?.user?.role ||
-        localStorage.getItem("role") ||
         "USER";
 
       const user = responseData?.user || { email, role };
