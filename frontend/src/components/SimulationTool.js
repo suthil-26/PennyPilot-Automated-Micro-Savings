@@ -243,30 +243,44 @@ function SimulationTool() {
     }
 
     const ruleType = getRuleType();
+    let savings = 0;
+
+    if (ruleType === "ROUND_UP") {
+      savings = Math.ceil(amount) - amount;
+    } else if (ruleType === "PERCENTAGE") {
+      const percent = Number(
+        selectedGoal?.matchPercentage ||
+          selectedGoal?.savingRule?.matchPercentage ||
+          1
+      );
+      savings = amount * (percent / 100);
+    } else if (ruleType === "FIXED_AMOUNT") {
+      savings = Number(
+        selectedGoal?.fixedAmount ||
+          selectedGoal?.savingRule?.fixedAmount ||
+          1
+      );
+    } else {
+      savings = 1;
+    }
+
+    if (savings < 0) savings = 0;
 
     try {
-      // Send the simulation request to your Spring Boot backend so it updates the database balances
+      // Send payload to backend so the database updates balances and logs the transfer
       const payload = {
         purchaseAmount: amount,
         ruleType: ruleType,
         bankAccountId: selectedAccountId ? Number(selectedAccountId) : null,
         savingGoalId: selectedGoalId ? Number(selectedGoalId) : null,
-        percentage: Number(selectedGoal?.matchPercentage || selectedGoal?.savingRule?.matchPercentage || 1)
+        percentage: Number(
+          selectedGoal?.matchPercentage ||
+            selectedGoal?.savingRule?.matchPercentage ||
+            1
+        ),
       };
 
-      const response = await api.post("/simulation/purchase", payload);
-      
-      // Calculate local preview fallback if needed
-      let savings = 0;
-      if (ruleType === "ROUND_UP") {
-        savings = Math.ceil(amount) - amount;
-      } else if (ruleType === "PERCENTAGE") {
-        const percent = payload.percentage;
-        savings = amount * (percent / 100);
-      } else {
-        savings = 1;
-      }
-      if (savings < 0) savings = 0;
+      await api.post("/simulation/purchase", payload);
 
       setResult({
         purchaseAmount: amount.toFixed(2),
@@ -437,6 +451,7 @@ function SimulationTool() {
 
         <button
           type="submit"
+          data-testid="simulate-btn"
           className="btn btn-primary"
           style={{
             width: "100%",
