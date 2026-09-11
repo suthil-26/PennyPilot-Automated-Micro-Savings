@@ -5,6 +5,7 @@ import {
   Route,
   Navigate,
   useLocation,
+  Link,
 } from "react-router-dom";
 import { Provider, useSelector } from "react-redux";
 import store from "./store";
@@ -64,19 +65,19 @@ function AuthLanding() {
       </section>
 
       <aside className="auth-landing__right">
-        <a href="/login" className="auth-cta auth-cta--login">
+        <Link to="/login" className="auth-cta auth-cta--login">
           <div className="auth-cta__arrow">→</div>
           <h2>Login</h2>
           <p>Already have an account? Sign in here.</p>
           <span>Go to Login</span>
-        </a>
+        </Link>
 
-        <a href="/register" className="auth-cta auth-cta--register">
+        <Link to="/register" className="auth-cta auth-cta--register">
           <div className="auth-cta__arrow">✦</div>
           <h2>Register</h2>
           <p>New here? Create your account and get started.</p>
           <span>Go to Register</span>
-        </a>
+        </Link>
       </aside>
     </main>
   );
@@ -166,26 +167,14 @@ function AppContent() {
       {showNavbar ? <Navbar role={role} isAdmin={isAdmin} /> : null}
 
       <Routes>
-        <Route
-          path="/"
-          element={<AuthLanding />}
-        />
+        <Route path="/" element={<AuthLanding />} />
 
-        <Route
-          path="/login"
-          element={token ? <Navigate to="/dashboard" replace /> : <Login />}
-        />
-
-        <Route
-          path="/register"
-          element={token ? <Navigate to="/dashboard" replace /> : <Register />}
-        />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
 
         <Route
           path="/dashboard"
-          element={
-            token ? <Dashboard isAdmin={isAdmin} /> : <Navigate to="/login" replace />
-          }
+          element={token ? <Dashboard isAdmin={isAdmin} /> : <Navigate to="/login" replace />}
         />
 
         <Route
