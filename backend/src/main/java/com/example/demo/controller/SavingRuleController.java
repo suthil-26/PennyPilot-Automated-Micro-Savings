@@ -53,7 +53,19 @@ public class SavingRuleController {
 
     @GetMapping
     public ResponseEntity<List<SavingRule>> getAll(Authentication authentication) {
-        return ResponseEntity.ok(savingRuleService.getAll());
+        // Resolve the current user based on token/auth session
+        User currentUser = resolveUser(authentication, null);
+        
+        // If your service has a filtering method, use it. Otherwise, filter from the global list safely
+        List<SavingRule> allRules = savingRuleService.getAll();
+        if (currentUser != null && currentUser.getEmail() != null) {
+            List<SavingRule> userRules = allRules.stream()
+                .filter(rule -> rule.getUser() != null && currentUser.getEmail().equals(rule.getUser().getEmail()))
+                .toList();
+            return ResponseEntity.ok(userRules);
+        }
+        
+        return ResponseEntity.ok(allRules);
     }
 
     @GetMapping("/{id}")
@@ -103,38 +115,33 @@ public class SavingRuleController {
         }
 
         if ((email == null || email.isBlank()) && dto != null) {
-
-    if (dto.getEmail() != null && !dto.getEmail().isBlank()) {
-        email = dto.getEmail();
-    }
-
-    else if (dto.getUser() != null
-            && dto.getUser().getEmail() != null
-            && !dto.getUser().getEmail().isBlank()) {
-
-        email = dto.getUser().getEmail();
-    }
-}
+            if (dto.getEmail() != null && !dto.getEmail().isBlank()) {
+                email = dto.getEmail();
+            } else if (dto.getUser() != null
+                    && dto.getUser().getEmail() != null
+                    && !dto.getUser().getEmail().isBlank()) {
+                email = dto.getUser().getEmail();
+            }
+        }
 
         if (userRepository != null) {
+            if (email == null || email.isBlank()) {
+                throw new RuntimeException("Unable to determine logged in user.");
+            }
 
-    if (email == null || email.isBlank()) {
-        throw new RuntimeException("Unable to determine logged in user.");
-    }
+            Optional<User> existing = userRepository.findByEmail(email);
 
-    Optional<User> existing = userRepository.findByEmail(email);
+            if (existing.isPresent()) {
+                return existing.get();
+            }
 
-    if (existing.isPresent()) {
-        return existing.get();
-    }
+            User newUser = new User();
+            newUser.setEmail(email);
+            newUser.setPassword("N/A");
+            newUser.setRole("USER");
 
-    User newUser = new User();
-    newUser.setEmail(email);
-    newUser.setPassword("N/A");
-    newUser.setRole("USER");
-
-    return userRepository.save(newUser);
-}
+            return userRepository.save(newUser);
+        }
 
         User fallback = new User();
         fallback.setEmail(email != null && !email.isBlank() ? email : "unknown@example.com");
