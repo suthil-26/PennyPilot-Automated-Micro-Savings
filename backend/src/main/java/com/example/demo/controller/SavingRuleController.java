@@ -53,20 +53,22 @@ public class SavingRuleController {
 
     @GetMapping
     public ResponseEntity<List<SavingRule>> getAll(Authentication authentication) {
-        // Resolve the current user based on token/auth session
         User currentUser = resolveUser(authentication, null);
         
         List<SavingRule> allRules = savingRuleService.getAll();
 
-        // If the logged-in user is an ADMIN, let them see all records across users
+        // If the logged-in user is an ADMIN, they can see everything across all users
         if (currentUser != null && "ADMIN".equalsIgnoreCase(currentUser.getRole())) {
             return ResponseEntity.ok(allRules);
         }
         
-        // Otherwise, strictly filter rules so standard users only see their own items
+        // For a normal user, strictly filter rules where the owner matches their email exactly.
+        // Rules with null users will NOT show up for regular users.
         if (currentUser != null && currentUser.getEmail() != null) {
             List<SavingRule> userRules = allRules.stream()
-                .filter(rule -> rule.getUser() != null && currentUser.getEmail().equals(rule.getUser().getEmail()))
+                .filter(rule -> rule.getUser() != null 
+                    && rule.getUser().getEmail() != null 
+                    && rule.getUser().getEmail().equalsIgnoreCase(currentUser.getEmail()))
                 .toList();
             return ResponseEntity.ok(userRules);
         }
