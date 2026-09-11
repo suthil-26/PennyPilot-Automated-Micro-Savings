@@ -42,61 +42,78 @@ const TransferList = ({
   };
 
   return (
-    <div className="p-6 bg-white rounded-lg shadow-md mt-6">
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem", flexWrap: "wrap", gap: "1rem" }}>
-        <div>
-          <h3 className="text-xl font-bold mb-1">Transfer & Micro-Savings History</h3>
-          <p className="text-gray-600 text-sm">Orchestrates automated and manual capital movements.</p>
-        </div>
+    <div 
+      style={{
+        background: "#ffffff",
+        borderRadius: "0.75rem",
+        border: "1px solid #e2e8f0",
+        padding: "1.75rem",
+        boxShadow: "0 1px 3px rgba(0, 0, 0, 0.05)",
+        marginTop: "1.5rem"
+      }}
+    >
+      <div style={{ marginBottom: "1.5rem" }}>
+        <h3 style={{ fontSize: "1.35rem", fontWeight: "700", color: "#0f172a", margin: 0 }}>
+          Transfer & Micro-Savings History
+        </h3>
+        <p style={{ color: "#64748b", fontSize: "0.875rem", marginTop: "0.25rem" }}>
+          Orchestrates automated and manual capital movements.
+        </p>
       </div>
       
-      {error && <div className="text-red-500 mb-4" data-testid="alert-error">{error}</div>}
+      {error && <div style={{ color: "#dc2626", marginBottom: "1rem", fontSize: "0.875rem" }} data-testid="alert-error">{error}</div>}
 
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse" style={{ minWidth: "600px" }}>
+      <div style={{ overflowX: "auto" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
           <thead>
-            <tr className="bg-gray-100 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-              <th className="py-3 px-4 border-b">ID</th>
-              <th className="py-3 px-4 border-b">Amount</th>
-              <th className="py-3 px-4 border-b">Reference No</th>
-              <th className="py-3 px-4 border-b">Status</th>
-              {admin && <th className="py-3 px-4 border-b">Action</th>}
+            <tr style={{ backgroundColor: "#f8fafc", borderBottom: "2px solid #e2e8f0" }}>
+              <th style={{ padding: "0.75rem 1rem", fontSize: "0.75rem", fontWeight: "700", color: "#475569", textTransform: "uppercase", width: "10%" }}>ID</th>
+              <th style={{ padding: "0.75rem 1rem", fontSize: "0.75rem", fontWeight: "700", color: "#475569", textTransform: "uppercase", width: "20%" }}>Amount</th>
+              <th style={{ padding: "0.75rem 1rem", fontSize: "0.75rem", fontWeight: "700", color: "#475569", textTransform: "uppercase", width: "30%" }}>Reference No</th>
+              <th style={{ padding: "0.75rem 1rem", fontSize: "0.75rem", fontWeight: "700", color: "#475569", textTransform: "uppercase", width: "20%" }}>Status</th>
+              {admin && <th style={{ padding: "0.75rem 1rem", fontSize: "0.75rem", fontWeight: "700", color: "#475569", textTransform: "uppercase", width: "20%" }}>Action</th>}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200">
+          <tbody>
             {transfers.length === 0 ? (
               <tr>
-                <td colSpan={admin ? 5 : 4} className="p-6 text-center text-gray-500 italic">
+                <td colSpan={admin ? 5 : 4} style={{ padding: "1.5rem", textAlign: "center", color: "#64748b", fontStyle: "italic", fontSize: "0.875rem" }}>
                   No transfer history available.
                 </td>
               </tr>
             ) : (
               transfers.map((t) => (
-                <tr key={t.id} data-testid={`transfer-${t.id}`}>
-                  <td className="py-3 px-4 text-sm text-gray-800 font-medium">{t.id}</td>
-                  <td className="py-3 px-4 text-sm text-green-600 font-bold">${t.amount}</td>
-                  <td className="py-3 px-4 text-sm text-gray-600">{t.referenceNo || 'N/A'}</td>
-                  <td className="py-3 px-4 text-sm">
-                    <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
-                      t.status === 'COMPLETED' ? 'bg-green-100 text-green-800' : 
-                      t.status === 'FAILED' ? 'bg-red-100 text-red-800' : 'bg-blue-100 text-blue-800'
-                    }`}>
+                <tr key={t.id} data-testid={`transfer-${t.id}`} style={{ borderBottom: "1px solid #e2e8f0" }}>
+                  <td style={{ padding: "1rem", fontSize: "0.875rem", color: "#0f172a", fontWeight: "600" }}>{t.id}</td>
+                  <td style={{ padding: "1rem", fontSize: "0.875rem", color: "#16a34a", fontWeight: "700" }}>${t.amount}</td>
+                  <td style={{ padding: "1rem", fontSize: "0.875rem", color: "#475569" }}>{t.referenceNo || 'N/A'}</td>
+                  <td style={{ padding: "1rem", fontSize: "0.875rem" }}>
+                    <span style={{
+                      backgroundColor: t.status === 'COMPLETED' ? "#dcfce7" : t.status === 'FAILED' ? "#fee2e2" : "#dbeafe",
+                      color: t.status === 'COMPLETED' ? "#15803d" : t.status === 'FAILED' ? "#991b1b" : "#1d4ed8",
+                      padding: "0.25rem 0.625rem",
+                      borderRadius: "9999px",
+                      fontSize: "0.75rem",
+                      fontWeight: "600",
+                      border: `1px solid ${t.status === 'COMPLETED' ? "#bbf7d0" : t.status === 'FAILED' ? "#fecaca" : "#bfdbfe"}`
+                    }}>
                       {t.status || 'PENDING'}
                     </span>
                   </td>
                   {admin && (
-                    <td className="py-3 px-4 text-sm flex gap-2">
-                      {onEdit && (
-                        <button 
-                          onClick={() => onEdit(t)}
-                          className="bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600 text-xs font-semibold transition"
-                        >
-                          Edit
-                        </button>
-                      )}
+                    <td style={{ padding: "1rem", fontSize: "0.875rem" }}>
                       <button 
                         onClick={() => handleDelete(t.id)}
-                        className="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600 text-xs font-semibold transition"
+                        style={{
+                          backgroundColor: "#dc2626",
+                          color: "#ffffff",
+                          padding: "0.375rem 0.75rem",
+                          borderRadius: "0.375rem",
+                          border: "none",
+                          fontSize: "0.75rem",
+                          fontWeight: "600",
+                          cursor: "pointer"
+                        }}
                       >
                         Delete
                       </button>
