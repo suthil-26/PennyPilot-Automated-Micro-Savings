@@ -231,36 +231,45 @@ const TransferList = ({ userRole }) => {
       
       {error && <div className="text-red-500 mb-4" data-testid="alert-error">{error}</div>}
 
-      <table className="w-full border-collapse">
-        <thead>
-          <tr className="bg-gray-100 text-left">
-            <th className="p-2 border">ID</th>
-            <th className="p-2 border">Amount</th>
-            <th className="p-2 border">Reference No</th>
-            {userRole === 'ADMIN' && <th className="p-2 border">Action</th>}
-          </tr>
-        </thead>
-        <tbody>
-          {transfers.map((t) => (
-            <tr key={t.id} className="border-b">
-              <td className="p-2 border">{t.id}</td>
-              <td className="p-2 border text-green-600">${t.amount}</td>
-              <td className="p-2 border">{t.referenceNo}</td>
-              {userRole === 'ADMIN' && (
-                <td className="p-2 border">
-                  {/* Sensitive Transfer actions hidden for non-admins as per SRS */}
-                  <button 
-                    onClick={() => handleDelete(t.id)}
-                    className="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600"
-                  >
-                    Delete
-                  </button>
-                </td>
-              )}
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse">
+          <thead>
+            <tr className="bg-gray-100 text-left">
+              <th className="p-2 border">ID</th>
+              <th className="p-2 border">Amount</th>
+              <th className="p-2 border">Reference No</th>
+              {userRole === 'ADMIN' && <th className="p-2 border">Action</th>}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {transfers.length === 0 ? (
+              <tr>
+                <td colSpan={userRole === 'ADMIN' ? 4 : 3} className="p-4 text-center text-gray-500">
+                  No transfer history available.
+                </td>
+              </tr>
+            ) : (
+              transfers.map((t) => (
+                <tr key={t.id} className="border-b">
+                  <td className="p-2 border">{t.id}</td>
+                  <td className="p-2 border text-green-600 font-semibold">${t.amount}</td>
+                  <td className="p-2 border">{t.referenceNo}</td>
+                  {userRole === 'ADMIN' && (
+                    <td className="p-2 border">
+                      <button 
+                        onClick={() => handleDelete(t.id)}
+                        className="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600 text-sm"
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  )}
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 };
