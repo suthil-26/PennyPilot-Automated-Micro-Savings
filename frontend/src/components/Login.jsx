@@ -9,7 +9,6 @@ function decodeJwtPayload(token) {
   try {
     const part = token.split(".")[1];
     if (!part) return {};
-
     const base64 = part.replace(/-/g, "+").replace(/_/g, "/");
     const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
     return JSON.parse(window.atob(padded));
@@ -29,8 +28,7 @@ function Login() {
     event.preventDefault();
 
     try {
-      const response = await authService.login({ email, password });
-      const data = response?.data ?? response;
+      const data = await authService.login({ email, password });
 
       const token =
         typeof data === "string"
@@ -38,7 +36,7 @@ function Login() {
           : data?.token || data?.jwt || data?.accessToken || "";
 
       if (!token) {
-        throw new Error("Token not received from server");
+        throw new Error("Token not received");
       }
 
       const payload = decodeJwtPayload(token);

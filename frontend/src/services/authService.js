@@ -66,16 +66,8 @@
 import api from "./api";
 
 const authService = {
-  login: async (credentials) => {
-    const response = await api.post("/auth/login", credentials);
-    return response;
-  },
-
-  register: async (data) => {
-    const response = await api.post("/auth/register", data);
-    return response;
-  },
-
+  login: (credentials) => api.post("/auth/login", credentials).then((res) => res.data),
+  register: (data) => api.post("/auth/register", data).then((res) => res.data),
   logout: () => {
     localStorage.removeItem("token");
     localStorage.removeItem("role");
