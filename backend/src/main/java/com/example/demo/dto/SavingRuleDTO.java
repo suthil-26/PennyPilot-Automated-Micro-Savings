@@ -9,10 +9,10 @@ public class SavingRuleDTO {
     private Double matchPercentage;
     private Boolean active;
     private User user;
+    private String email;
 
-    private String email;   // <-- ADD THIS
-    
-    public SavingRuleDTO() {}
+    public SavingRuleDTO() {
+    }
 
     public String getRuleName() {
         return ruleName;
@@ -53,8 +53,6 @@ public class SavingRuleDTO {
     public void setUser(User user) {
         this.user = user;
     }
-
-    // NEW
 
     public String getEmail() {
         return email;
