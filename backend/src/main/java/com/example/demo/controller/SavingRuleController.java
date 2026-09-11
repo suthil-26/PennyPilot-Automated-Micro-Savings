@@ -103,12 +103,18 @@ public class SavingRuleController {
         }
 
         if ((email == null || email.isBlank()) && dto != null) {
-            if (dto.getUser() != null
-                    && dto.getUser().getEmail() != null
-                    && !dto.getUser().getEmail().isBlank()) {
-                email = dto.getUser().getEmail();
-            }
-        }
+
+    if (dto.getEmail() != null && !dto.getEmail().isBlank()) {
+        email = dto.getEmail();
+    }
+
+    else if (dto.getUser() != null
+            && dto.getUser().getEmail() != null
+            && !dto.getUser().getEmail().isBlank()) {
+
+        email = dto.getUser().getEmail();
+    }
+}
 
         if (userRepository != null && email != null && !email.isBlank()) {
             Optional<User> existing = userRepository.findByEmail(email);
