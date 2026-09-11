@@ -256,124 +256,172 @@ import { NotificationProvider } from "./components/NotificationStack";
 import PageShell from "./components/layout/PageShell";
 import "./components/layout/PageShell.css";
 
+function GoalsPage({ role, displayName }) {
+  const [editingGoal, setEditingGoal] = useState(null);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  const refresh = () => {
+    setEditingGoal(null);
+    setRefreshKey((value) => value + 1);
+  };
+
+  return (
+    <PageShell active="Goals" role={role} user={displayName}>
+      <SavingGoalForm editId={editingGoal?.id} onClose={refresh} />
+      <SavingGoalList onEdit={setEditingGoal} refreshKey={refreshKey} />
+    </PageShell>
+  );
+}
+
+function RulesPage({ role, displayName }) {
+  const [editingRule, setEditingRule] = useState(null);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  const refresh = () => {
+    setEditingRule(null);
+    setRefreshKey((value) => value + 1);
+  };
+
+  return (
+    <PageShell active="Rules" role={role} user={displayName}>
+      <SavingRuleForm rule={editingRule} onSaved={refresh} />
+      <SavingRuleList onEdit={setEditingRule} refreshKey={refreshKey} />
+    </PageShell>
+  );
+}
+
+function AccountsPage({ role, displayName }) {
+  const [editingAccount, setEditingAccount] = useState(null);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  const refresh = () => {
+    setEditingAccount(null);
+    setRefreshKey((value) => value + 1);
+  };
+
+  return (
+    <PageShell active="Accounts" role={role} user={displayName}>
+      <BankAccountForm account={editingAccount} onSaved={refresh} />
+      <BankAccountList onEdit={setEditingAccount} refreshKey={refreshKey} />
+    </PageShell>
+  );
+}
+
+function DashboardPage({ role, displayName, isAdmin }) {
+  return (
+    <PageShell active="Home" role={role} user={displayName}>
+      <Dashboard isAdmin={isAdmin} />
+    </PageShell>
+  );
+}
+
+function TransfersPage({ role, displayName, isAdmin }) {
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  const refresh = () => {
+    setRefreshKey((value) => value + 1);
+  };
+
+  return (
+    <PageShell active="Simulator" role={role} user={displayName}>
+      <TransferForm onSaved={refresh} />
+      <TransferList role={role} isAdmin={isAdmin} refreshKey={refreshKey} />
+    </PageShell>
+  );
+}
+
+function SimulationPage({ role, displayName }) {
+  return (
+    <PageShell active="Simulator" role={role} user={displayName}>
+      <SimulationTool />
+    </PageShell>
+  );
+}
+
 function App() {
-  const role = localStorage.getItem("role") || "USER";
+  const role = String(localStorage.getItem("role") || "USER").toUpperCase();
   const email = localStorage.getItem("email") || "";
   const displayName = email ? email.split("@")[0] : "User";
-  const isAdmin = String(role || "").toUpperCase() === "ADMIN";
-  const token = localStorage.getItem("token");
-
-  function GoalsPage() {
-    const [editingGoal, setEditingGoal] = useState(null);
-    const [refreshKey, setRefreshKey] = useState(0);
-
-    const refresh = () => {
-      setEditingGoal(null);
-      setRefreshKey((value) => value + 1);
-    };
-
-    return (
-      <PageShell active="Goals" role={role} user={displayName}>
-        <SavingGoalForm editId={editingGoal?.id} onClose={refresh} />
-        <SavingGoalList onEdit={setEditingGoal} refreshKey={refreshKey} />
-      </PageShell>
-    );
-  }
-
-  function RulesPage() {
-    const [editingRule, setEditingRule] = useState(null);
-    const [refreshKey, setRefreshKey] = useState(0);
-
-    const refresh = () => {
-      setEditingRule(null);
-      setRefreshKey((value) => value + 1);
-    };
-
-    return (
-      <PageShell active="Rules" role={role} user={displayName}>
-        <SavingRuleForm rule={editingRule} onSaved={refresh} />
-        <SavingRuleList onEdit={setEditingRule} refreshKey={refreshKey} />
-      </PageShell>
-    );
-  }
-
-  function AccountsPage() {
-    const [editingAccount, setEditingAccount] = useState(null);
-    const [refreshKey, setRefreshKey] = useState(0);
-
-    const refresh = () => {
-      setEditingAccount(null);
-      setRefreshKey((value) => value + 1);
-    };
-
-    return (
-      <PageShell active="Accounts" role={role} user={displayName}>
-        <BankAccountForm account={editingAccount} onSaved={refresh} />
-        <BankAccountList onEdit={setEditingAccount} refreshKey={refreshKey} />
-      </PageShell>
-    );
-  }
-
-  function DashboardPage() {
-    return (
-      <PageShell active="Home" role={role} user={displayName}>
-        <Dashboard isAdmin={isAdmin} />
-      </PageShell>
-    );
-  }
-
-  function TransfersPage() {
-    const [refreshKey, setRefreshKey] = useState(0);
-
-    const refresh = () => {
-      setRefreshKey((value) => value + 1);
-    };
-
-    return (
-      <PageShell active="Simulator" role={role} user={displayName}>
-        <TransferForm onSaved={refresh} />
-        <TransferList role={role} isAdmin={isAdmin} refreshKey={refreshKey} />
-      </PageShell>
-    );
-  }
+  const isAdmin = role === "ADMIN";
+  const token = localStorage.getItem("token") || "";
 
   return (
     <Provider store={store}>
       <BrowserRouter>
         <NotificationProvider>
-          {token ? (
-            <Navbar role={role} isAdmin={isAdmin} />
-          ) : null}
+          {token ? <Navbar role={role} isAdmin={isAdmin} /> : null}
 
           <Routes>
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
+            <Route
+              path="/login"
+              element={token ? <Navigate to="/" replace /> : <Login />}
+            />
+            <Route
+              path="/register"
+              element={token ? <Navigate to="/" replace /> : <Register />}
+            />
 
             <Route
               path="/"
-              element={token ? <DashboardPage /> : <Navigate to="/login" replace />}
+              element={
+                token ? (
+                  <DashboardPage
+                    role={role}
+                    displayName={displayName}
+                    isAdmin={isAdmin}
+                  />
+                ) : (
+                  <Navigate to="/login" replace />
+                )
+              }
             />
 
             <Route
               path="/goals"
-              element={token ? <GoalsPage /> : <Navigate to="/login" replace />}
+              element={
+                token ? (
+                  <GoalsPage role={role} displayName={displayName} />
+                ) : (
+                  <Navigate to="/login" replace />
+                )
+              }
             />
 
             <Route
               path="/rules"
-              element={token ? <RulesPage /> : <Navigate to="/login" replace />}
+              element={
+                token ? (
+                  <RulesPage role={role} displayName={displayName} />
+                ) : (
+                  <Navigate to="/login" replace />
+                )
+              }
             />
 
             <Route
               path="/accounts"
-              element={token ? <AccountsPage /> : <Navigate to="/login" replace />}
+              element={
+                token ? (
+                  <AccountsPage role={role} displayName={displayName} />
+                ) : (
+                  <Navigate to="/login" replace />
+                )
+              }
             />
 
             <Route
               path="/transfers"
               element={
                 token ? (
-                  isAdmin ? <TransfersPage /> : <Navigate to="/" replace />
+                  isAdmin ? (
+                    <TransfersPage
+                      role={role}
+                      displayName={displayName}
+                      isAdmin={isAdmin}
+                    />
+                  ) : (
+                    <Navigate to="/" replace />
+                  )
                 ) : (
                   <Navigate to="/login" replace />
                 )
@@ -384,9 +432,7 @@ function App() {
               path="/simulation"
               element={
                 token ? (
-                  <PageShell active="Simulator" role={role} user={displayName}>
-                    <SimulationTool />
-                  </PageShell>
+                  <SimulationPage role={role} displayName={displayName} />
                 ) : (
                   <Navigate to="/login" replace />
                 )
