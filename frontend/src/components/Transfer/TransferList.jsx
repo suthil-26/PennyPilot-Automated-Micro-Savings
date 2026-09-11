@@ -64,55 +64,46 @@ const TransferList = ({
       {error && <div className="text-red-500 mb-4" data-testid="alert-error">{error}</div>}
 
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse">
-          <thead>
-            <tr className="bg-gray-100 text-left">
-              <th className="p-2 border">ID</th>
-              <th className="p-2 border">Amount</th>
-              <th className="p-2 border">Reference No</th>
-              <th className="p-2 border">Status</th>
-              {admin && <th className="p-2 border">Action</th>}
-            </tr>
-            
-          </thead>
-          <tbody>
-            {transfers.length === 0 ? (
-              <tr>
-                <td colSpan={admin ? 5 : 4} className="p-4 text-center text-gray-500 italic">
-                  No transfer history available.
-                </td>
-              </tr>
-            ) : (
-              transfers.map((t) => (
-                <tr key={t.id} data-testid={`transfer-${t.id}`} className="border-b">
-                  <td className="p-2 border">{t.id}</td>
-                  <td className="p-2 border text-green-600 font-semibold">${t.amount}</td>
-                  <td className="p-2 border">{t.referenceNo || 'N/A'}</td>
-                  <td className="p-2 border">{t.status || 'SUCCESS'}</td>
-                  {admin && (
-                    <td className="p-2 border flex gap-2">
-                      {onEdit && (
-                        <button 
-                          onClick={() => onEdit(t)}
-                          className="bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600 text-sm"
-                        >
-                          Edit
-                        </button>
-                      )}
-                      <button 
-                        onClick={() => handleDelete(t.id)}
-                        className="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600 text-sm"
-                      >
-                        Delete
-                      </button>
-                    </td>
-                  )}
-                </tr>
-              ))
+  <table className="w-full border-collapse">
+    <thead>
+      <tr className="bg-gray-100 text-left">
+        <th className="py-3 px-4 border-b">ID</th>
+        <th className="py-3 px-4 border-b">Amount</th>
+        <th className="py-3 px-4 border-b">Reference No</th>
+        <th className="py-3 px-4 border-b">Status</th>
+        {admin && <th className="py-3 px-4 border-b">Action</th>}
+      </tr>
+    </thead>
+    <tbody>
+      {transfers.length === 0 ? (
+        <tr>
+          <td colSpan={admin ? 5 : 4} className="p-4 text-center text-gray-500 italic">
+            No transfer history available.
+          </td>
+        </tr>
+      ) : (
+        transfers.map((t) => (
+          <tr key={t.id} data-testid={`transfer-${t.id}`} className="border-b">
+            <td className="py-3 px-4 border-b">{t.id}</td>
+            <td className="py-3 px-4 border-b text-green-600 font-semibold">${t.amount}</td>
+            <td className="py-3 px-4 border-b">{t.referenceNo || 'N/A'}</td>
+            <td className="py-3 px-4 border-b">{t.status || 'SUCCESS'}</td>
+            {admin && (
+              <td className="py-3 px-4 border-b flex gap-2">
+                <button 
+                  onClick={() => handleDelete(t.id)}
+                  className="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600 text-sm"
+                >
+                  Delete
+                </button>
+              </td>
             )}
-          </tbody>
-        </table>
-      </div>
+          </tr>
+        ))
+      )}
+    </tbody>
+  </table>
+</div>
     </div>
   );
 };
