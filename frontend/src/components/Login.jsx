@@ -5,6 +5,19 @@ import { useDispatch } from "react-redux";
 import authService from "../services/authService";
 import { loginSuccess } from "../store/slices/authSlice";
 
+function decodeJwtPayload(token) {
+  try {
+    const part = token.split(".")[1];
+    if (!part) return {};
+
+    const base64 = part.replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
+    return JSON.parse(window.atob(padded));
+  } catch {
+    return {};
+  }
+}
+
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -12,32 +25,24 @@ function Login() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const getRoleFromToken = (token) => {
-    try {
-      const payload = JSON.parse(atob(token.split(".")[1]));
-      return payload.role || "USER";
-    } catch (e) {
-      return "USER";
-    }
-  };
-
   const handleSubmit = async (event) => {
     event.preventDefault();
 
     try {
-      const data = await authService.login({ email, password });
-      const responseData = data?.data || data;
+      const response = await authService.login({ email, password });
+      const data = response?.data ?? response;
 
       const token =
-        typeof responseData === "string"
-          ? responseData
-          : responseData?.token ||
-            responseData?.jwt ||
-            responseData?.accessToken ||
-            "";
+        typeof data === "string"
+          ? data
+          : data?.token || data?.jwt || data?.accessToken || "";
 
-      const role = getRoleFromToken(token);
-      const user = { email, role };
+      if (!token) {
+        throw new Error("Token not received from server");
+      }
+
+      const payload = decodeJwtPayload(token);
+      const role = String(payload.role || "USER").toUpperCase();
 
       localStorage.setItem("token", token);
       localStorage.setItem("email", email);
@@ -45,7 +50,7 @@ function Login() {
 
       dispatch(
         loginSuccess({
-          user,
+          user: { email, role },
           token,
           role,
         })
