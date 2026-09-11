@@ -18,14 +18,14 @@ const SavingGoalForm = ({
   const effectiveEditId = editId || goal?.id || null;
 
   useEffect(() => {
-  if (wrapperRef.current && typeof wrapperRef.current.scrollIntoView === "function") {
-    wrapperRef.current.scrollIntoView();
-  }
+    if (wrapperRef.current && typeof wrapperRef.current.scrollIntoView === "function") {
+      wrapperRef.current.scrollIntoView({ behavior: "smooth" });
+    }
 
-  if (titleInputRef.current) {
-    titleInputRef.current.focus();
-  }
-}, [goal]);
+    if (titleInputRef.current) {
+      titleInputRef.current.focus();
+    }
+  }, [goal, effectiveEditId]);
 
   useEffect(() => {
     if (goal) {
@@ -47,13 +47,23 @@ const SavingGoalForm = ({
     }
   }, [goal]);
 
+  const handleCurrentAmountChange = (e) => {
+    const value = e.target.value;
+    // Prevent negative numbers on current amount input
+    if (value !== "" && parseFloat(value) < 0) {
+      setCurrentAmount("0");
+    } else {
+      setCurrentAmount(value);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     const payload = {
       title: title,
-      targetAmount: Number(targetAmount),
-      currentAmount: Number(currentAmount) || 0,
+      targetAmount: parseFloat(targetAmount) || 0,
+      currentAmount: parseFloat(currentAmount) || 0,
     };
 
     try {
@@ -93,6 +103,7 @@ const SavingGoalForm = ({
           type="text"
           placeholder="SavingGoal Title"
           required
+          autoFocus={!!effectiveEditId}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
         />
@@ -101,6 +112,8 @@ const SavingGoalForm = ({
         <input
           id="target-amount"
           type="number"
+          step="0.01"
+          min="0"
           placeholder="Enter Target Amount"
           required
           value={targetAmount}
@@ -111,9 +124,11 @@ const SavingGoalForm = ({
         <input
           id="current-amount"
           type="number"
+          step="0.01"
+          min="0"
           placeholder="Enter Current Amount"
           value={currentAmount}
-          onChange={(e) => setCurrentAmount(e.target.value)}
+          onChange={handleCurrentAmountChange}
         />
 
         <button type="submit">Save SavingGoal</button>
