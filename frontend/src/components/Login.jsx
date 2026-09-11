@@ -16,30 +16,25 @@ function Login() {
     event.preventDefault();
 
     try {
-      const data = await authService.login({
-        email,
-        password,
-      });
+      const data = await authService.login({ email, password });
 
       const responseData = data?.data || data;
 
       const token =
-        responseData?.token ||
-        responseData?.jwt ||
-        responseData?.accessToken ||
-        localStorage.getItem("token") ||
-        "";
+        typeof responseData === "string"
+          ? responseData
+          : responseData?.token ||
+            responseData?.jwt ||
+            responseData?.accessToken ||
+            "";
 
-      const role =
-        responseData?.role ||
-        responseData?.user?.role ||
-        "USER";
+      const role = localStorage.getItem("role") || "USER";
 
-      const user = responseData?.user || { email, role };
+      const user = { email, role };
 
       localStorage.setItem("token", token);
-      localStorage.setItem("role", role);
       localStorage.setItem("email", email);
+      localStorage.setItem("role", role);
 
       dispatch(
         loginSuccess({
