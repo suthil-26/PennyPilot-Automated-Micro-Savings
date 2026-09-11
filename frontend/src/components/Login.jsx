@@ -28,7 +28,8 @@ function Login() {
     event.preventDefault();
 
     try {
-      const data = await authService.login({ email, password });
+      const response = await authService.login({ email, password });
+      const data = response?.data ?? response;
 
       const token =
         typeof data === "string"

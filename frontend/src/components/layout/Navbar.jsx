@@ -1,21 +1,22 @@
 import { NavLink, useNavigate } from "react-router-dom";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { logout } from "../../store/slices/authSlice";
 
-function Navbar({ role, isAdmin }) {
+function Navbar() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const currentRole = String(localStorage.getItem("role") || role || "USER").toUpperCase();
-  const admin = isAdmin !== undefined ? isAdmin : currentRole === "ADMIN";
+  const auth = useSelector((state) => state.auth) || {};
+  const storedRole = localStorage.getItem("role") || "";
+  const storedEmail = localStorage.getItem("email") || "";
 
-  const email = localStorage.getItem("email") || "";
+  const currentRole = String(auth.role || storedRole || "USER").toUpperCase();
+  const admin = currentRole === "ADMIN";
+
+  const email = auth.user?.email || storedEmail;
   const displayName = email ? email.split("@")[0] : "User";
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("role");
-    localStorage.removeItem("email");
     dispatch(logout());
     navigate("/login", { replace: true });
   };
