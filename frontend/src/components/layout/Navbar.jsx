@@ -16,11 +16,8 @@ function Navbar({ role, isAdmin }) {
     localStorage.removeItem("token");
     localStorage.removeItem("role");
     localStorage.removeItem("email");
-
     dispatch(logout());
-
     navigate("/login", { replace: true });
-    window.location.reload();
   };
 
   const handleAddGoal = () => {
