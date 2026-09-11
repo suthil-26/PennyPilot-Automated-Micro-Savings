@@ -86,7 +86,7 @@ const TransferList = ({
                 <tr key={t.id} data-testid={`transfer-${t.id}`} style={{ borderBottom: "1px solid #e2e8f0" }}>
                   <td style={{ padding: "1rem", fontSize: "0.875rem", color: "#0f172a", fontWeight: "600" }}>{t.id}</td>
                   <td style={{ padding: "1rem", fontSize: "0.875rem", color: "#16a34a", fontWeight: "700" }}>${t.amount}</td>
-                  <td style={{ padding: "1rem", fontSize: "0.875rem", color: "#475569" }}>{t.referenceNo || 'N/A'}</td>
+                  <td style={{ padding: "1rem", fontSize: "0.875rem", color: "#475569" }}>{t.referenceNo || `PP-TRX-${t.id}`}</td>
                   <td style={{ padding: "1rem", fontSize: "0.875rem" }}>
                     <span style={{
                       backgroundColor: t.status === 'COMPLETED' ? "#dcfce7" : t.status === 'FAILED' ? "#fee2e2" : "#dbeafe",
