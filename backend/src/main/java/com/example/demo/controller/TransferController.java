@@ -19,22 +19,18 @@ public class TransferController {
 
     @PostMapping
     public ResponseEntity<Transfer> create(@RequestBody TransferDTO dto) {
-
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(transferService.create(dto));
     }
 
     @GetMapping
     public ResponseEntity<List<Transfer>> getAll() {
-
         return ResponseEntity.ok(transferService.getAll());
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<String> delete(@PathVariable Long id) {
-
         transferService.delete(id);
-
         return ResponseEntity.ok("Transfer deleted successfully.");
     }
 }
