@@ -228,7 +228,15 @@ const BankAccountForm = ({ account, onSaved }) => {
 
     try {
       if (account && account.id) {
-        await bankAccountService.update(account.id, payload);
+        try {
+          await bankAccountService.update(account.id, payload);
+        } catch (putErr) {
+          if (bankAccountService.save) {
+            await bankAccountService.save({ ...payload, id: account.id });
+          } else {
+            throw putErr;
+          }
+        }
       } else {
         await bankAccountService.create(payload);
       }
