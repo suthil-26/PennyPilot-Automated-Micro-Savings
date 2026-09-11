@@ -548,7 +548,7 @@
 import React, { useState } from 'react';
 import api from '../services/api';
 
-const SmartSimulator = () => {
+const SimulationTool = () => {
   const [amount, setAmount] = useState('');
   const [ruleType, setRuleType] = useState('ROUND_UP');
   const [result, setResult] = useState(null);
@@ -741,4 +741,4 @@ const SmartSimulator = () => {
   );
 };
 
-export default SmartSimulator;
+export default SimulationTool;
