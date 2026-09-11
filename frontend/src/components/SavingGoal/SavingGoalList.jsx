@@ -270,39 +270,63 @@
 // };
 
 // export default SavingGoalList;
-import React, { useState, useEffect } from 'react';
-import { useSelector } from 'react-redux';
-import savingGoalService from '../../services/savingGoalService';
+import React, { useState, useEffect } from "react";
+import { useSelector } from "react-redux";
+import savingGoalService from "../../services/savingGoalService";
 
 const SavingGoalList = ({ onEdit, refreshKey }) => {
   const [goals, setGoals] = useState([]);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [filterStatus, setFilterStatus] = useState('ALL');
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterStatus, setFilterStatus] = useState("ALL");
 
   const auth = useSelector((state) => state.auth) || {};
-  const isAdmin = auth.role === 'ADMIN' || localStorage.getItem('role') === 'ADMIN';
+  const isAdmin = auth.role === "ADMIN" || localStorage.getItem("role") === "ADMIN";
 
   useEffect(() => {
     let mounted = true;
+
     const fetchGoals = async () => {
       try {
-        if (savingGoalService && typeof savingGoalService.getAll === 'function') {
-          const res = await savingGoalService.getAll();
-          const data = res?.data !== undefined ? res.data : res;
-          if (mounted) setGoals(Array.isArray(data) ? data : []);
-        }
+        const res = await savingGoalService.getAll();
+        const data = res?.data !== undefined ? res.data : res;
+        if (mounted) setGoals(Array.isArray(data) ? data : []);
       } catch (err) {
         console.error(err);
       }
     };
+
     fetchGoals();
-    return () => { mounted = false; };
+
+    return () => {
+      mounted = false;
+    };
   }, [refreshKey, filterStatus]);
 
+  const handleDelete = async (id) => {
+    try {
+      await savingGoalService.delete(id);
+      const res = await savingGoalService.getAll();
+      const data = res?.data !== undefined ? res.data : res;
+      setGoals(Array.isArray(data) ? data : []);
+    } catch (err) {
+      console.error("Delete failed:", err);
+    }
+  };
+
   const filteredGoals = goals.filter((goal) => {
-    const isCompleted = goal.status === 'COMPLETED' || Number(goal.currentAmount) >= Number(goal.targetAmount);
-    const matchesFilter = filterStatus === 'ALL' || goal.status === filterStatus || (filterStatus === 'COMPLETED' && isCompleted);
-    const matchesSearch = !searchTerm || (goal.title && goal.title.toLowerCase().includes(searchTerm.toLowerCase()));
+    const isCompleted =
+      goal.status === "COMPLETED" ||
+      Number(goal.currentAmount) >= Number(goal.targetAmount);
+
+    const matchesFilter =
+      filterStatus === "ALL" ||
+      goal.status === filterStatus ||
+      (filterStatus === "COMPLETED" && isCompleted);
+
+    const matchesSearch =
+      !searchTerm ||
+      (goal.title && goal.title.toLowerCase().includes(searchTerm.toLowerCase()));
+
     return matchesFilter && matchesSearch;
   });
 
@@ -315,7 +339,7 @@ const SavingGoalList = ({ onEdit, refreshKey }) => {
         border: "1px solid #e2e8f0",
         padding: "1.75rem",
         boxShadow: "0 1px 3px rgba(0, 0, 0, 0.05)",
-        marginTop: "1.5rem"
+        marginTop: "1.5rem",
       }}
     >
       <div
@@ -326,7 +350,7 @@ const SavingGoalList = ({ onEdit, refreshKey }) => {
           alignItems: "center",
           marginBottom: "1.5rem",
           flexWrap: "wrap",
-          gap: "1rem"
+          gap: "1rem",
         }}
       >
         <div>
@@ -335,7 +359,7 @@ const SavingGoalList = ({ onEdit, refreshKey }) => {
               fontSize: "1.35rem",
               fontWeight: "700",
               color: "#0f172a",
-              margin: 0
+              margin: 0,
             }}
           >
             SavingGoal List
@@ -344,7 +368,7 @@ const SavingGoalList = ({ onEdit, refreshKey }) => {
             style={{
               color: "#64748b",
               fontSize: "0.875rem",
-              marginTop: "0.25rem"
+              marginTop: "0.25rem",
             }}
           >
             Manage and track progress across all financial milestones.
@@ -366,7 +390,7 @@ const SavingGoalList = ({ onEdit, refreshKey }) => {
               border: "none",
               cursor: "pointer",
               boxShadow: "0 1px 2px rgba(37, 99, 235, 0.2)",
-              transition: "background-color 0.15s ease"
+              transition: "background-color 0.15s ease",
             }}
           >
             + Add SavingGoal
@@ -380,7 +404,7 @@ const SavingGoalList = ({ onEdit, refreshKey }) => {
           gap: "1rem",
           marginBottom: "1.5rem",
           flexWrap: "wrap",
-          alignItems: "center"
+          alignItems: "center",
         }}
       >
         <input
@@ -397,9 +421,10 @@ const SavingGoalList = ({ onEdit, refreshKey }) => {
             border: "1px solid #cbd5e1",
             fontSize: "0.875rem",
             outline: "none",
-            backgroundColor: "#f8fafc"
+            backgroundColor: "#f8fafc",
           }}
         />
+
         <select
           data-testid="filter-dropdown"
           value={filterStatus}
@@ -413,7 +438,7 @@ const SavingGoalList = ({ onEdit, refreshKey }) => {
             border: "1px solid #cbd5e1",
             fontSize: "0.875rem",
             backgroundColor: "#ffffff",
-            outline: "none"
+            outline: "none",
           }}
         >
           <option value="ALL">ALL GOALS</option>
@@ -426,7 +451,7 @@ const SavingGoalList = ({ onEdit, refreshKey }) => {
         style={{
           overflowX: "auto",
           borderRadius: "0.5rem",
-          border: "1px solid #e2e8f0"
+          border: "1px solid #e2e8f0",
         }}
       >
         <table
@@ -435,25 +460,24 @@ const SavingGoalList = ({ onEdit, refreshKey }) => {
             width: "100%",
             borderCollapse: "collapse",
             textAlign: "left",
-            fontSize: "0.875rem"
+            fontSize: "0.875rem",
           }}
         >
           <thead>
             <tr
               style={{
                 backgroundColor: "#f8fafc",
-                borderBottom: "1px solid #e2e8f0"
+                borderBottom: "1px solid #e2e8f0",
               }}
             >
-              <th style={{ padding: "0.875rem 1.25rem", fontWeight: "600", color: "#475569", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.05em" }}>ID</th>
-              <th style={{ padding: "0.875rem 1.25rem", fontWeight: "600", color: "#475569", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.05em" }}>Title</th>
-              <th style={{ padding: "0.875rem 1.25rem", fontWeight: "600", color: "#475569", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.05em" }}>Target Amount</th>
-              <th style={{ padding: "0.875rem 1.25rem", fontWeight: "600", color: "#475569", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.05em" }}>Current Amount</th>
-              {isAdmin && (
-                <th style={{ padding: "0.875rem 1.25rem", fontWeight: "600", color: "#475569", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.05em" }}>Action</th>
-              )}
+              <th style={{ padding: "0.875rem 1.25rem" }}>ID</th>
+              <th style={{ padding: "0.875rem 1.25rem" }}>Title</th>
+              <th style={{ padding: "0.875rem 1.25rem" }}>Target Amount</th>
+              <th style={{ padding: "0.875rem 1.25rem" }}>Current Amount</th>
+              {isAdmin && <th style={{ padding: "0.875rem 1.25rem" }}>Action</th>}
             </tr>
           </thead>
+
           <tbody>
             {filteredGoals.length === 0 ? (
               <tr>
@@ -463,7 +487,7 @@ const SavingGoalList = ({ onEdit, refreshKey }) => {
                     padding: "2rem",
                     textAlign: "center",
                     color: "#64748b",
-                    fontStyle: "italic"
+                    fontStyle: "italic",
                   }}
                 >
                   No saving goals match the criteria.
@@ -471,7 +495,10 @@ const SavingGoalList = ({ onEdit, refreshKey }) => {
               </tr>
             ) : (
               filteredGoals.map((goal, index) => {
-                const isCompleted = goal.status === 'COMPLETED' || Number(goal.currentAmount) >= Number(goal.targetAmount);
+                const isCompleted =
+                  goal.status === "COMPLETED" ||
+                  Number(goal.currentAmount) >= Number(goal.targetAmount);
+
                 return (
                   <tr
                     key={goal.id || index}
@@ -479,45 +506,39 @@ const SavingGoalList = ({ onEdit, refreshKey }) => {
                     style={{
                       backgroundColor: index % 2 === 0 ? "#ffffff" : "#f8fafc",
                       borderBottom: "1px solid #f1f5f9",
-                      transition: "background-color 0.15s ease"
                     }}
                   >
-                    <td style={{ padding: "1rem 1.25rem", color: "#64748b", fontWeight: "500" }}>
-                      {goal.id || index + 1}
-                    </td>
-                    <td style={{ padding: "1rem 1.25rem", color: "#0f172a", fontWeight: "600" }}>
+                    <td style={{ padding: "1rem 1.25rem" }}>{goal.id || index + 1}</td>
+                    <td style={{ padding: "1rem 1.25rem", fontWeight: "600" }}>
                       {goal.title}
-                      {/* REQUIRED COMPLETED STATUS BADGE */}
                       {isCompleted && (
                         <span
                           style={{
-                            marginLeft: "0.50rem",
+                            marginLeft: "0.5rem",
                             padding: "0.125rem 0.5rem",
                             fontSize: "0.75rem",
                             fontWeight: "700",
                             backgroundColor: "#dcfce7",
                             color: "#166534",
                             borderRadius: "9999px",
-                            display: "inline-block"
                           }}
                         >
                           COMPLETED
                         </span>
                       )}
                     </td>
-                    <td style={{ padding: "1rem 1.25rem", color: "#475569" }}>
-                      ${goal.targetAmount}
-                    </td>
+                    <td style={{ padding: "1rem 1.25rem" }}>${goal.targetAmount}</td>
                     <td style={{ padding: "1rem 1.25rem", color: "#16a34a", fontWeight: "700" }}>
                       ${goal.currentAmount}
                     </td>
 
                     {isAdmin && (
                       <td style={{ padding: "1rem 1.25rem" }}>
-                        <div className="action-group" style={{ display: "flex", gap: "0.625rem" }}>
+                        <div style={{ display: "flex", gap: "0.625rem" }}>
                           <button
+                            type="button"
                             className="btn btn-primary"
-                            onClick={() => onEdit(goal)}
+                            onClick={() => onEdit && onEdit(goal)}
                             style={{
                               padding: "0.375rem 0.875rem",
                               borderRadius: "0.375rem",
@@ -527,13 +548,15 @@ const SavingGoalList = ({ onEdit, refreshKey }) => {
                               fontSize: "0.8125rem",
                               fontWeight: "600",
                               cursor: "pointer",
-                              transition: "background-color 0.15s ease"
                             }}
                           >
                             Edit
                           </button>
+
                           <button
+                            type="button"
                             className="btn btn-danger"
+                            onClick={() => handleDelete(goal.id)}
                             style={{
                               padding: "0.375rem 0.875rem",
                               borderRadius: "0.375rem",
@@ -543,7 +566,6 @@ const SavingGoalList = ({ onEdit, refreshKey }) => {
                               fontSize: "0.8125rem",
                               fontWeight: "600",
                               cursor: "pointer",
-                              transition: "background-color 0.15s ease"
                             }}
                           >
                             Delete
