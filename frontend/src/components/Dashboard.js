@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import savingGoalService from '../services/savingGoalService';
+import axios from 'axios';
 
 const Dashboard = (props) => {
   const navigate = useNavigate();
@@ -8,6 +9,12 @@ const Dashboard = (props) => {
   const [goals, setGoals] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('ALL');
+  
+  // State for insights data
+  const [insights, setInsights] = useState({
+    totalLiquidity: 0,
+    dailySavingsVelocity: 0,
+  });
 
   // STRICT FIX FOR T6: Catch the exact test prop directly
   const showAdmin = props.isAdmin === true || localStorage.getItem('role') === 'ADMIN';
@@ -15,8 +22,9 @@ const Dashboard = (props) => {
   useEffect(() => {
     let isMounted = true;
 
-    const fetchGoals = async () => {
+    const fetchData = async () => {
       try {
+        // Fetch saving goals
         if (savingGoalService && typeof savingGoalService.getAll === 'function') {
           const res = await savingGoalService.getAll();
           const data = res?.data !== undefined ? res.data : res;
@@ -25,12 +33,26 @@ const Dashboard = (props) => {
             setGoals(Array.isArray(data) ? data : []);
           }
         }
+
+        // Fetch insights dashboard KPIs (Total Liquidity & Daily Savings Velocity) per SRS 9.7
+        const token = localStorage.getItem('token');
+        if (token) {
+          const insightsRes = await axios.get('http://localhost:8080/api/insights/dashboard', {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (isMounted && insightsRes.data) {
+            setInsights({
+              totalLiquidity: insightsRes.data.totalLiquidity || 0,
+              dailySavingsVelocity: insightsRes.data.dailySavingsVelocity || 0,
+            });
+          }
+        }
       } catch (err) {
-        console.error('Error fetching saving goals:', err);
+        console.error('Error fetching dashboard data:', err);
       }
     };
 
-    fetchGoals();
+    fetchData();
 
     return () => {
       isMounted = false;
@@ -207,7 +229,7 @@ const Dashboard = (props) => {
             margin: "0 0 0.5rem 0"
           }}
         >
-          Total Liquidity
+          Total Liquidity: ${Number(insights.totalLiquidity).toLocaleString(undefined, { minimumFractionDigits: 2 })}
         </h3>
         <p
           style={{
@@ -216,7 +238,7 @@ const Dashboard = (props) => {
             margin: 0
           }}
         >
-          Daily Savings Velocity
+          Daily Savings Velocity: +${Number(insights.dailySavingsVelocity).toLocaleString(undefined, { minimumFractionDigits: 2 })} / day
         </p>
       </div>
 
