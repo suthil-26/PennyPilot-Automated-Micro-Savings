@@ -426,7 +426,7 @@ section article p {
 
 .auth-landing__right {
   gap: 20px;
-  background: linear-gradient(135deg, #34d399 0%, #14b8a6 45%, #0f766e 100%);
+  background: linear-gradient(135deg, blue 0%, #14b8a6 45%, #0f766e 100%);
 }
 
 .auth-cta {
