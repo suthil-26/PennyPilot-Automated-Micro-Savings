@@ -209,11 +209,7 @@ function AppContent() {
         <Route
           path="/transfers"
           element={
-            token ? (
-              isAdmin ? <TransfersPage /> : <Navigate to="/dashboard" replace />
-            ) : (
-              <Navigate to="/login" replace />
-            )
+            token ? <TransfersPage /> : <Navigate to="/login" replace />
           }
         />
 
