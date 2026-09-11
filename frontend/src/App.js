@@ -175,10 +175,10 @@ function AppContent() {
           element={token ? <Navigate to="/" replace /> : <Register />}
         />
 
-        <Route
+        {/* <Route
           path="/"
           element={token ? <PennyPilotExactUI /> : <AuthLanding />}
-        />
+        /> */}
 
         <Route
           path="/goals"
