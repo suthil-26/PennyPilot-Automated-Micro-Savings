@@ -181,188 +181,331 @@
 // };
 
 // export default SmartSimulator;
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import api from "../services/api";
 
-const SmartSimulator = () => {
-  const [amount, setAmount] = useState("");
-  const [ruleType, setRuleType] = useState("ROUND_UP");
+function SimulationTool() {
+  const [purchaseAmount, setPurchaseAmount] = useState("");
+  const [bankAccounts, setBankAccounts] = useState([]);
+  const [goals, setGoals] = useState([]);
+  const [selectedAccountId, setSelectedAccountId] = useState("");
+  const [selectedGoalId, setSelectedGoalId] = useState("");
   const [result, setResult] = useState(null);
+  const [error, setError] = useState("");
 
-  const handleSimulate = () => {
-    const purchase = parseFloat(amount) || 0;
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        const [accountsRes, goalsRes] = await Promise.all([
+          api.get("/bank-accounts"),
+          api.get("/saving-goals"),
+        ]);
+
+        setBankAccounts(Array.isArray(accountsRes.data) ? accountsRes.data : []);
+        setGoals(Array.isArray(goalsRes.data) ? goalsRes.data : []);
+      } catch (err) {
+        console.error("Failed to load simulation data:", err);
+      }
+    };
+
+    loadData();
+  }, []);
+
+  const selectedAccount = useMemo(
+    () => bankAccounts.find((a) => String(a.id) === String(selectedAccountId)),
+    [bankAccounts, selectedAccountId]
+  );
+
+  const selectedGoal = useMemo(
+    () => goals.find((g) => String(g.id) === String(selectedGoalId)),
+    [goals, selectedGoalId]
+  );
+
+  const getRuleType = () => {
+    const ruleType =
+      selectedGoal?.ruleType ||
+      selectedGoal?.savingRule?.ruleType ||
+      "ROUND_UP";
+
+    return String(ruleType).toUpperCase();
+  };
+
+  const handleSimulate = (event) => {
+    event.preventDefault();
+    setError("");
+
+    const amount = Number(purchaseAmount);
+
+    if (!amount || amount <= 0) {
+      setResult(null);
+      setError("Enter a valid purchase amount.");
+      return;
+    }
+
+    const ruleType = getRuleType();
     let savings = 0;
 
     if (ruleType === "ROUND_UP") {
-      savings = Math.ceil(purchase) - purchase;
-      if (savings === 0) savings = 1.0;
+      savings = Math.ceil(amount) - amount;
+    } else if (ruleType === "PERCENTAGE") {
+      const percent =
+        Number(selectedGoal?.matchPercentage || selectedGoal?.savingRule?.matchPercentage || 1);
+      savings = amount * (percent / 100);
+    } else if (ruleType === "FIXED_AMOUNT") {
+      savings = Number(selectedGoal?.fixedAmount || selectedGoal?.savingRule?.fixedAmount || 1);
     } else {
-      savings = purchase * 0.1;
+      savings = 1;
     }
 
-    setResult({ purchase, savings });
+    if (savings < 0) savings = 0;
+
+    setResult({
+      purchaseAmount: amount.toFixed(2),
+      ruleType,
+      savings: savings.toFixed(2),
+      accountName:
+        selectedAccount?.bankName ||
+        selectedAccount?.accountNumber ||
+        "Selected bank account",
+      goalName:
+        selectedGoal?.title ||
+        selectedGoal?.goalTitle ||
+        "Selected saving goal",
+    });
   };
 
   return (
     <main
-      data-testid="simulation-tool"
       style={{
-        maxWidth: "580px",
-        margin: "2.5rem auto",
-        background: "#ffffff",
-        borderRadius: "0.75rem",
-        border: "1px solid #e2e8f0",
-        padding: "2rem",
-        boxShadow:
-          "0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -2px rgba(0, 0, 0, 0.03)",
+        minHeight: "calc(100vh - 84px)",
+        background: "#f8fafc",
+        padding: "2rem 1rem",
       }}
     >
-      <div style={{ marginBottom: "1.75rem", textAlign: "left" }}>
+      <div
+        style={{
+          maxWidth: "760px",
+          margin: "0 auto",
+          background: "#ffffff",
+          border: "1px solid #e2e8f0",
+          borderRadius: "20px",
+          boxShadow: "0 12px 30px rgba(15, 23, 42, 0.08)",
+          padding: "2rem",
+        }}
+      >
         <h1
           style={{
-            fontSize: "1.75rem",
+            margin: 0,
+            fontSize: "2rem",
             fontWeight: "800",
             color: "#0f172a",
-            letterSpacing: "-0.025em",
-            margin: 0,
+            letterSpacing: "-0.03em",
           }}
         >
           Smart Simulator
         </h1>
+
         <p
           style={{
+            marginTop: "0.5rem",
             color: "#64748b",
-            fontSize: "0.875rem",
-            marginTop: "0.35rem",
+            fontSize: "0.95rem",
+            lineHeight: 1.6,
           }}
         >
           Forecast and test how automated rules calculate savings on daily purchases.
         </p>
-      </div>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: "0.375rem" }}>
-          <label
-            htmlFor="purchase-amount"
-            style={{
-              fontSize: "0.8125rem",
-              fontWeight: "600",
-              color: "#475569",
-            }}
-          >
-            Purchase Amount
-          </label>
-          <input
-            id="purchase-amount"
-            className="form-control"
-            type="number"
-            placeholder="Enter purchase amount"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            style={{
-              width: "100%",
-              padding: "0.625rem 0.875rem",
-              borderRadius: "0.5rem",
-              border: "1px solid #cbd5e1",
-              fontSize: "0.875rem",
-              outline: "none",
-              backgroundColor: "#ffffff",
-              boxSizing: "border-box",
-            }}
-          />
-        </div>
-
-        <div style={{ display: "flex", flexDirection: "column", gap: "0.375rem" }}>
-          <label
-            htmlFor="simulation-rule"
-            style={{
-              fontSize: "0.8125rem",
-              fontWeight: "600",
-              color: "#475569",
-            }}
-          >
-            Rule Type
-          </label>
-          <select
-            id="simulation-rule"
-            className="form-control"
-            value={ruleType}
-            onChange={(e) => setRuleType(e.target.value)}
-            style={{
-              width: "100%",
-              padding: "0.625rem 0.875rem",
-              borderRadius: "0.5rem",
-              border: "1px solid #cbd5e1",
-              fontSize: "0.875rem",
-              outline: "none",
-              backgroundColor: "#ffffff",
-              boxSizing: "border-box",
-            }}
-          >
-            <option value="ROUND_UP">ROUND_UP</option>
-            <option value="PERCENTAGE">PERCENTAGE</option>
-          </select>
-        </div>
-
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={handleSimulate}
-          style={{
-            width: "100%",
-            padding: "0.75rem 1.5rem",
-            borderRadius: "0.5rem",
-            backgroundColor: "#2563eb",
-            color: "#ffffff",
-            fontWeight: "600",
-            fontSize: "0.9375rem",
-            border: "none",
-            cursor: "pointer",
-            boxShadow: "0 2px 4px rgba(37, 99, 235, 0.25)",
-            transition: "background-color 0.15s ease",
-            marginTop: "0.5rem",
-          }}
-        >
-          Simulate Purchase
-        </button>
-      </div>
-
-      {result && (
-        <div
-          data-testid="simulation-result"
+        <form
+          onSubmit={handleSimulate}
           style={{
             marginTop: "1.75rem",
-            padding: "1.5rem",
-            background: "#f0fdf4",
-            border: "1px solid #bbf7d0",
-            borderRadius: "0.75rem",
-            textAlign: "center",
-            boxShadow: "0 1px 3px rgba(0, 0, 0, 0.03)",
+            display: "grid",
+            gap: "1.25rem",
           }}
         >
-          <h3
+          <div>
+            <label
+              htmlFor="purchaseAmount"
+              style={{
+                display: "block",
+                marginBottom: "0.5rem",
+                fontWeight: "700",
+                color: "#334155",
+              }}
+            >
+              Purchase Amount ($)
+            </label>
+            <input
+              id="purchaseAmount"
+              type="number"
+              min="0"
+              step="0.01"
+              value={purchaseAmount}
+              onChange={(e) => setPurchaseAmount(e.target.value)}
+              placeholder="Enter purchase amount"
+              style={{
+                width: "100%",
+                padding: "0.9rem 1rem",
+                borderRadius: "12px",
+                border: "1px solid #cbd5e1",
+                outline: "none",
+                fontSize: "1rem",
+              }}
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="bankAccount"
+              style={{
+                display: "block",
+                marginBottom: "0.5rem",
+                fontWeight: "700",
+                color: "#334155",
+              }}
+            >
+              From Bank Account
+            </label>
+            <select
+              id="bankAccount"
+              value={selectedAccountId}
+              onChange={(e) => setSelectedAccountId(e.target.value)}
+              style={{
+                width: "100%",
+                padding: "0.9rem 1rem",
+                borderRadius: "12px",
+                border: "1px solid #cbd5e1",
+                outline: "none",
+                fontSize: "1rem",
+                background: "#fff",
+              }}
+            >
+              <option value="">Select bank account</option>
+              {bankAccounts.map((account) => (
+                <option key={account.id} value={account.id}>
+                  {account.bankName || account.accountNumber || `Account ${account.id}`}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="savingGoal"
+              style={{
+                display: "block",
+                marginBottom: "0.5rem",
+                fontWeight: "700",
+                color: "#334155",
+              }}
+            >
+              To Saving Goal
+            </label>
+            <select
+              id="savingGoal"
+              value={selectedGoalId}
+              onChange={(e) => setSelectedGoalId(e.target.value)}
+              style={{
+                width: "100%",
+                padding: "0.9rem 1rem",
+                borderRadius: "12px",
+                border: "1px solid #cbd5e1",
+                outline: "none",
+                fontSize: "1rem",
+                background: "#fff",
+              }}
+            >
+              <option value="">Select saving goal</option>
+              {goals.map((goal) => (
+                <option key={goal.id} value={goal.id}>
+                  {goal.title || goal.goalTitle || `Goal ${goal.id}`}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <button
+            type="submit"
             style={{
-              margin: "0 0 0.5rem 0",
-              color: "#166534",
-              fontSize: "1.125rem",
+              width: "100%",
+              padding: "0.95rem 1rem",
+              borderRadius: "12px",
+              border: "none",
+              background: "#2563eb",
+              color: "#ffffff",
+              fontSize: "1rem",
               fontWeight: "700",
+              cursor: "pointer",
+              boxShadow: "0 6px 16px rgba(37, 99, 235, 0.25)",
             }}
           >
-            Simulation Result
-          </h3>
-          <p
+            Simulate Purchase
+          </button>
+        </form>
+
+        {error && (
+          <div
             style={{
-              margin: 0,
-              color: "#15803d",
-              fontSize: "1.125rem",
-              fontWeight: "700",
+              marginTop: "1rem",
+              padding: "0.85rem 1rem",
+              borderRadius: "12px",
+              background: "#fef2f2",
+              border: "1px solid #fecaca",
+              color: "#b91c1c",
+              fontWeight: "600",
             }}
           >
-            Calculated Savings: {result.savings}
-          </p>
-        </div>
-      )}
+            {error}
+          </div>
+        )}
+
+        {result && (
+          <section
+            style={{
+              marginTop: "1.5rem",
+              padding: "1.5rem",
+              borderRadius: "16px",
+              background: "#ecfdf5",
+              border: "1px solid #bbf7d0",
+              textAlign: "center",
+            }}
+          >
+            <h2
+              style={{
+                margin: 0,
+                fontSize: "1.35rem",
+                fontWeight: "800",
+                color: "#166534",
+              }}
+            >
+              Simulation Result
+            </h2>
+
+            <p
+              style={{
+                margin: "1rem 0 0",
+                color: "#166534",
+                fontSize: "1rem",
+                lineHeight: 1.8,
+                fontWeight: "600",
+              }}
+            >
+              Purchase of ${result.purchaseAmount} processed
+              <br />
+              Rule Applied: {result.ruleType}
+              <br />
+              Amount Saved: ${result.savings}
+              <br />
+              From: {result.accountName}
+              <br />
+              To: {result.goalName}
+            </p>
+          </section>
+        )}
+      </div>
     </main>
   );
-};
+}
 
-export default SmartSimulator;
+export default SimulationTool;
