@@ -107,6 +107,10 @@ function Navbar() {
         <NavLink to="/accounts" className={({ isActive }) => (isActive ? "active" : "")} style={navStyle}>
           Accounts
         </NavLink>
+        {/* Added Transfers link to align with SRS transfer history module specs */}
+        <NavLink to="/transfers" className={({ isActive }) => (isActive ? "active" : "")} style={navStyle}>
+          Transfers
+        </NavLink>
         <NavLink to="/simulation" className={({ isActive }) => (isActive ? "active" : "")} style={navStyle}>
           Simulator
         </NavLink>
