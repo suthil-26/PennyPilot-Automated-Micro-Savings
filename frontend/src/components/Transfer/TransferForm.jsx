@@ -28,21 +28,24 @@ function TransferForm({
 
   const [bankAccountId, setBankAccountId] =
     useState(
-      transfer?.bankAccount?.id || ""
+      transfer?.bankAccount?.id || transfer?.bankAccountId || ""
     );
 
   const [savingGoalId, setSavingGoalId] =
     useState(
-      transfer?.savingGoal?.id || ""
+      transfer?.savingGoal?.id || transfer?.savingGoalId || ""
     );
 
   const handleSubmit = async (event) => {
     event.preventDefault();
 
+    // Safely structure payload to prevent "The given id must not be null" backend errors
     const data = {
       amount: Number(amount),
       transferDate,
       status,
+      bankAccountId: bankAccountId ? Number(bankAccountId) : null,
+      savingGoalId: savingGoalId ? Number(savingGoalId) : null,
       bankAccount: bankAccountId
         ? { id: Number(bankAccountId) }
         : null,
@@ -142,6 +145,7 @@ function TransferForm({
             id="transfer-amount"
             className="form-control"
             type="number"
+            step="0.01"
             placeholder="Enter transfer amount"
             value={amount}
             onChange={(event) =>
@@ -268,6 +272,7 @@ function TransferForm({
                 event.target.value
               )
             }
+            required
             style={{
               width: "100%",
               padding: "0.625rem 0.875rem",
@@ -304,6 +309,7 @@ function TransferForm({
                 event.target.value
               )
             }
+            required
             style={{
               width: "100%",
               padding: "0.625rem 0.875rem",
