@@ -1,46 +1,52 @@
-import React, { useEffect, useState } from "react";
+import React, { useState, useEffect } from "react";
 import savingRuleService from "../../services/savingRuleService";
 
-const SavingRuleList = ({ onEdit, refreshKey }) => {
+const SavingRuleList = ({ refreshKey }) => {
   const [rules, setRules] = useState([]);
   const [filter, setFilter] = useState("ALL");
 
-  useEffect(() => {
-    let mounted = true;
+  const isAdmin =
+    String(localStorage.getItem("role") || "").toUpperCase() === "ADMIN";
 
-    const fetchRules = async () => {
-      try {
-        const fn = savingRuleService.getAll || savingRuleService.getRules;
+  const fetchRules = async () => {
+    try {
+      const fn =
+        savingRuleService.getAll ||
+        savingRuleService.getRules;
 
-        if (typeof fn === "function") {
-          const res = await fn(filter);
-          const data = res?.data !== undefined ? res.data : res;
-
-          if (mounted) {
-            setRules(Array.isArray(data) ? data : []);
-          }
-        }
-      } catch (err) {
-        console.error(err);
-        if (mounted) setRules([]);
+      if (typeof fn === "function") {
+        const res = await fn(filter);
+        const data = res?.data !== undefined ? res.data : res;
+        setRules(Array.isArray(data) ? data : []);
       }
-    };
+    } catch (err) {
+      console.error(err);
+      setRules([]);
+    }
+  };
 
+  useEffect(() => {
     fetchRules();
-
-    return () => {
-      mounted = false;
-    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filter, refreshKey]);
 
-  const filteredRules = rules.filter((rule) => {
-    const activeMatch =
-      filter === "ALL" ||
-      rule.ruleType === filter ||
-      (filter === "ALL" && true);
+  const handleDelete = async (id) => {
+    const ok = window.confirm("Delete this saving rule?");
+    if (!ok) return;
 
-    return activeMatch;
-  });
+    try {
+      if (typeof savingRuleService.delete === "function") {
+        await savingRuleService.delete(id);
+      } else if (typeof savingRuleService.remove === "function") {
+        await savingRuleService.remove(id);
+      }
+
+      fetchRules();
+    } catch (err) {
+      console.error(err);
+      alert("Failed to delete saving rule");
+    }
+  };
 
   return (
     <section
@@ -131,7 +137,7 @@ const SavingRuleList = ({ onEdit, refreshKey }) => {
           marginTop: "1rem",
         }}
       >
-        {filteredRules.length === 0 ? (
+        {rules.length === 0 ? (
           <p
             style={{
               color: "#64748b",
@@ -143,7 +149,7 @@ const SavingRuleList = ({ onEdit, refreshKey }) => {
             No saving rules found.
           </p>
         ) : (
-          filteredRules.map((rule, idx) => (
+          rules.map((rule, idx) => (
             <div
               key={rule.id || idx}
               style={{
@@ -155,27 +161,38 @@ const SavingRuleList = ({ onEdit, refreshKey }) => {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
-                fontWeight: "600",
-                color: "#1e293b",
-                fontSize: "0.95rem",
+                gap: "0.75rem",
               }}
             >
               <div>
-                <div>{rule.ruleName || rule.name}</div>
-                <div style={{ fontSize: "0.8rem", color: "#64748b", marginTop: "0.25rem" }}>
+                <div
+                  style={{
+                    fontWeight: "600",
+                    color: "#1e293b",
+                    fontSize: "0.95rem",
+                  }}
+                >
+                  {rule.ruleName || rule.name}
+                </div>
+                <div style={{ color: "#64748b", fontSize: "0.85rem" }}>
                   {rule.ruleType} · {rule.active ? "Active" : "Inactive"}
                 </div>
               </div>
 
-              <div style={{ display: "flex", gap: "0.5rem" }}>
+              {isAdmin && (
                 <button
                   type="button"
-                  className="btn btn-primary"
-                  onClick={() => onEdit && onEdit(rule)}
+                  className="btn btn-danger"
+                  onClick={() => handleDelete(rule.id)}
+                  style={{
+                    minHeight: "38px",
+                    padding: "0.45rem 0.85rem",
+                    borderRadius: "0.5rem",
+                  }}
                 >
-                  Edit
+                  Delete
                 </button>
-              </div>
+              )}
             </div>
           ))
         )}
