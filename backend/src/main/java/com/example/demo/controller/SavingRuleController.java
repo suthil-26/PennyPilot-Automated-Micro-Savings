@@ -158,7 +158,9 @@ import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @RestController
@@ -176,19 +178,26 @@ public class SavingRuleController {
     private JwtUtil jwtUtil;
 
     @PostMapping
-    public ResponseEntity<SavingRule> create(
+    public ResponseEntity<Map<String, Object>> create(
             @RequestBody SavingRuleDTO dto,
             Authentication authentication) {
+
+        User user = resolveUser(authentication, dto);
 
         SavingRule savingRule = new SavingRule();
         savingRule.setRuleName(dto.getRuleName());
         savingRule.setRuleType(dto.getRuleType());
         savingRule.setMatchPercentage(dto.getMatchPercentage() == null ? 0.0 : dto.getMatchPercentage());
         savingRule.setActive(dto.getActive() == null ? Boolean.TRUE : dto.getActive());
-        savingRule.setUser(resolveUser(authentication, dto));
+        savingRule.setUser(user);
 
         SavingRule saved = savingRuleService.save(savingRule);
-        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("message", "Saving rule created successfully");
+        response.put("id", saved.getId());
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping
@@ -201,13 +210,6 @@ public class SavingRuleController {
         return savingRuleService.getById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
-    }
-
-    @PutMapping("/{id}")
-    public ResponseEntity<SavingRule> update(
-            @PathVariable Long id,
-            @RequestBody SavingRule savingRule) {
-        return ResponseEntity.ok(savingRuleService.update(id, savingRule));
     }
 
     @DeleteMapping("/{id}")
