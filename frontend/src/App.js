@@ -144,14 +144,21 @@ function AccountsPage() {
 function TransfersPage() {
   const [refreshKey, setRefreshKey] = useState(0);
 
+  // Get the role from Redux store to check if the user is an admin
+  const role = String(useSelector((state) => state.auth?.role) || "").toUpperCase();
+  const isAdmin = role === "ADMIN";
+
   const refresh = () => {
     setRefreshKey((v) => v + 1);
   };
 
   return (
-    <main>
-      <TransferForm onSaved={refresh} />
-      <TransferList role="ADMIN" isAdmin={true} refreshKey={refreshKey} />
+    <main className="p-6">
+      {/* Only show the manual transfer form if the user is an ADMIN */}
+      {isAdmin && <TransferForm onSaved={refresh} />}
+
+      {/* Both admins and users can view the transfer history list */}
+      <TransferList role={role} isAdmin={isAdmin} refreshKey={refreshKey} />
     </main>
   );
 }
