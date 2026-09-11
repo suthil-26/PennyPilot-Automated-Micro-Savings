@@ -163,7 +163,7 @@ function Register() {
               letterSpacing: "-0.04em",
             }}
           >
-            <center></center>PennyPilot
+            <center>PennyPilot</center> 
           </span>
         </div>
 
