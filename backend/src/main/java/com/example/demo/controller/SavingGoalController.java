@@ -1,70 +1,3 @@
-// package com.example.demo.controller;
-
-// import com.example.demo.dto.SavingGoalDTO;
-// import com.example.demo.model.SavingGoal;
-// import com.example.demo.service.SavingGoalService;
-// import org.springframework.beans.factory.annotation.Autowired;
-// import org.springframework.http.HttpStatus;
-// import org.springframework.http.ResponseEntity;
-// import org.springframework.security.core.Authentication;
-// import org.springframework.web.bind.annotation.*;
-
-
-// import java.util.List;
-
-// @RestController
-// @RequestMapping("/api/saving-goals")
-// @CrossOrigin(origins = "http://localhost:3000")
-// public class SavingGoalController {
-    
-
-//     @Autowired
-//     private SavingGoalService savingGoalService;
-    
-
-//     @PostMapping
-//     public ResponseEntity<SavingGoal> create(
-//             @RequestBody SavingGoalDTO dto,
-//             Authentication authentication) {
-
-//         SavingGoal savingGoal = new SavingGoal();
-
-//         savingGoal.setTitle(dto.getTitle());
-//         savingGoal.setTargetAmount(dto.getTargetAmount());
-//         savingGoal.setCurrentAmount(dto.getCurrentAmount() == null ? 0.0 : dto.getCurrentAmount());
-//         savingGoal.setStatus(dto.getStatus() == null ? "ACTIVE" : dto.getStatus());
-//         savingGoal.setUser(dto.getUser());
-
-//         return ResponseEntity.status(HttpStatus.CREATED)
-//                 .body(savingGoalService.create(savingGoal));
-//     }
-
-//     @GetMapping
-//     public ResponseEntity<List<SavingGoal>> getAll(Authentication authentication) {
-//         return ResponseEntity.ok(savingGoalService.getAll());
-//     }
-
-//     @GetMapping("/{id}")
-//     public ResponseEntity<SavingGoal> getById(@PathVariable Long id) {
-//         return ResponseEntity.ok(savingGoalService.getById(id));
-//     }
-
-//     @PutMapping("/{id}")
-//     public ResponseEntity<SavingGoal> update(
-//             @PathVariable Long id,
-//             @RequestBody SavingGoal savingGoal) {
-
-//         return ResponseEntity.ok(savingGoalService.update(id, savingGoal));
-//     }
-
-//     @DeleteMapping("/{id}")
-//     public ResponseEntity<String> delete(@PathVariable Long id) {
-
-//         savingGoalService.delete(id);
-
-//         return ResponseEntity.ok("SavingGoal deleted successfully.");
-//     }
-// }
 package com.example.demo.controller;
 
 import com.example.demo.dto.SavingGoalDTO;
@@ -120,7 +53,27 @@ public class SavingGoalController {
 
     @GetMapping
     public ResponseEntity<List<SavingGoal>> getAll(Authentication authentication) {
-        return ResponseEntity.ok(savingGoalService.getAll());
+        // Resolve the active user from the token/session
+        User currentUser = resolveUser(authentication, null);
+        
+        List<SavingGoal> allGoals = savingGoalService.getAll();
+
+        // If the logged-in user is an ADMIN, let them see all goals across users
+        if (currentUser != null && "ADMIN".equalsIgnoreCase(currentUser.getRole())) {
+            return ResponseEntity.ok(allGoals);
+        }
+        
+        // Otherwise, strictly filter goals so standard users only see their own items
+        if (currentUser != null && currentUser.getEmail() != null) {
+            List<SavingGoal> userGoals = allGoals.stream()
+                .filter(goal -> goal.getUser() != null 
+                    && goal.getUser().getEmail() != null 
+                    && goal.getUser().getEmail().equalsIgnoreCase(currentUser.getEmail()))
+                .toList();
+            return ResponseEntity.ok(userGoals);
+        }
+        
+        return ResponseEntity.ok(List.of());
     }
 
     @GetMapping("/{id}")
