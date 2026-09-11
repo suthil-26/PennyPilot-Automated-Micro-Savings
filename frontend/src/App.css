@@ -1,60 +1,13 @@
+/* ======================================================================
+   PennyPilot - Clean polished UI
+   ====================================================================== */
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-html,
-body,
-#root {
-  min-height: 100%;
-}
-
-body {
-  margin: 0;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-    Oxygen, Ubuntu, Cantarell, 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif !important;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  background-color: #f8fafc !important;
-  color: #0f172a !important;
-}
-
-code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-    'Liberation Mono', 'Courier New', monospace !important;
-}
-
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: #f1f5f9;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-
-/* Main page width */
 main {
-  width: min(94%, 1400px) !important;
-  margin: 24px auto !important;
+  width: min(94%, 1400px);
+  margin: 24px auto;
 }
 
-/* ==========================================================================
-   Navbar
-   ========================================================================== */
-
+/* Navbar */
 .navbar {
   display: flex;
   justify-content: space-between;
@@ -71,7 +24,7 @@ main {
 }
 
 .logo {
-  color: #ffffff;
+  color: #fff;
   text-decoration: none;
   font-weight: 800;
   font-size: 1.35rem;
@@ -81,22 +34,14 @@ main {
   gap: 0.5rem;
 }
 
-.logo span,
-.auth-brand span {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: #0f172a;
-}
-
-.logo .pp-mark,
-.logo > span:first-child,
+.logo span:first-child,
 .auth-brand-mark,
 .auth-brand__logo {
   width: 42px;
   height: 42px;
   border-radius: 12px;
   background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-  color: #ffffff;
+  color: #fff;
   font-size: 1rem;
   font-weight: 800;
   display: inline-flex;
@@ -122,11 +67,11 @@ main {
 }
 
 .nav-links a:hover {
-  color: #ffffff;
+  color: #fff;
 }
 
 .nav-links a.active {
-  color: #ffffff;
+  color: #fff;
   font-weight: 600;
   background: rgba(59, 130, 246, 0.15);
 }
@@ -147,10 +92,7 @@ main {
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* ==========================================================================
-   Buttons
-   ========================================================================== */
-
+/* Buttons */
 .btn,
 .auth-primary-btn,
 .auth-secondary-btn {
@@ -187,10 +129,7 @@ main {
   transform: translateY(-1px);
 }
 
-/* ==========================================================================
-   Page cards: forms, tables, cards
-   ========================================================================== */
-
+/* Cards */
 .form-container,
 .table-container,
 .chart-container,
@@ -198,12 +137,10 @@ main {
 section article {
   position: relative;
   overflow: hidden;
-  border-radius: 24px !important;
-  border: 1px solid rgba(226, 232, 240, 0.95) !important;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.96)) !important;
-  box-shadow:
-    0 18px 40px rgba(15, 23, 42, 0.06),
-    0 2px 6px rgba(15, 23, 42, 0.03) !important;
+  border-radius: 24px;
+  border: 1px solid rgba(226, 232, 240, 0.95);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.96));
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.06), 0 2px 6px rgba(15, 23, 42, 0.03);
 }
 
 .form-container::before,
@@ -225,7 +162,7 @@ section article::before {
 .chart-container,
 .insight-card,
 section article {
-  padding: 2rem !important;
+  padding: 2rem;
 }
 
 .form-container > *,
@@ -243,38 +180,38 @@ section article > * {
 .chart-container h3,
 .insight-card h4,
 section article h3 {
-  color: #0f172a !important;
-  letter-spacing: -0.04em !important;
+  color: #0f172a;
+  letter-spacing: -0.04em;
 }
 
 .form-container h1,
 .form-container h2 {
-  font-size: 2rem !important;
-  font-weight: 800 !important;
-  margin-bottom: 0.5rem !important;
+  font-size: 2rem;
+  font-weight: 800;
+  margin-bottom: 0.5rem;
 }
 
 .form-container p,
 .table-container p,
 .chart-container p,
 section article p {
-  color: #64748b !important;
-  line-height: 1.65 !important;
+  color: #64748b;
+  line-height: 1.65;
 }
 
-/* IMPORTANT: forms are stacked vertically to avoid label/input misalignment */
+/* Forms */
 .form-container form {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 14px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .form-container label {
-  display: block !important;
-  color: #334155 !important;
-  font-size: 0.82rem !important;
-  font-weight: 700 !important;
-  margin: 0 0 6px !important;
+  display: block;
+  color: #334155;
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin: 0 0 6px;
 }
 
 .form-container input,
@@ -297,28 +234,24 @@ section article p {
 .form-container textarea:focus,
 .form-control:focus {
   border-color: #2563eb;
-  background: #ffffff;
+  background: #fff;
   box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
-}
-
-.form-container button,
-.form-container .btn {
-  min-height: 48px;
-  border-radius: 14px;
-  font-weight: 700;
 }
 
 .form-container button {
   width: fit-content;
   padding: 0 20px;
   align-self: flex-start;
+  min-height: 48px;
+  border-radius: 14px;
+  font-weight: 700;
 }
 
 /* Tables */
 .table-header-flex {
-  padding-bottom: 1rem !important;
-  margin-bottom: 1.5rem !important;
-  border-bottom: 1px solid #eef2ff !important;
+  padding-bottom: 1rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid #eef2ff;
 }
 
 .data-table {
@@ -370,44 +303,41 @@ section article p {
 }
 
 .insight-card {
-  border-top: 4px solid #2563eb !important;
+  border-top: 4px solid #2563eb;
 }
 
 .insight-card h4 {
-  font-size: 1.1rem !important;
+  font-size: 1.1rem;
 }
 
 .insight-card h2 {
-  font-size: 2.05rem !important;
-  font-weight: 800 !important;
-  margin: 0.35rem 0 0.8rem !important;
+  font-size: 2.05rem;
+  font-weight: 800;
+  margin: 0.35rem 0 0.8rem;
 }
 
-/* Goal cards / simulation */
+/* Goal cards / simulator */
 [data-testid="goal-card"] {
-  border-radius: 20px !important;
-  padding: 1.35rem !important;
+  border-radius: 20px;
+  padding: 1.35rem;
 }
 
 [data-testid="goal-card"] .btn {
-  min-height: 38px !important;
-  border-radius: 10px !important;
+  min-height: 38px;
+  border-radius: 10px;
 }
 
 [data-testid="simulation-tool"] {
-  border-radius: 24px !important;
-  padding: 2rem !important;
-  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.06) !important;
+  border-radius: 24px;
+  padding: 2rem;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.06);
 }
 
 [data-testid="simulation-result"] {
-  border-radius: 18px !important;
+  border-radius: 18px;
 }
 
-/* ==========================================================================
-   Auth landing page
-   ========================================================================== */
-
+/* Auth landing page */
 .auth-landing {
   min-height: 100vh;
   display: grid;
@@ -425,9 +355,7 @@ section article p {
 }
 
 .auth-landing__left {
-  background:
-    radial-gradient(circle at top left, rgba(37, 99, 235, 0.08), transparent 30%),
-    #f4f7fb;
+  background: radial-gradient(circle at top left, rgba(37, 99, 235, 0.08), transparent 30%), #f4f7fb;
 }
 
 .auth-brand {
@@ -584,10 +512,7 @@ section article p {
   box-shadow: 0 14px 28px rgba(20, 184, 166, 0.22);
 }
 
-/* ==========================================================================
-   Auth login/register split pages
-   ========================================================================== */
-
+/* Auth login/register pages */
 .auth-shell {
   min-height: 100vh;
   display: grid;
@@ -704,7 +629,7 @@ section article p {
 .auth-form input:focus,
 .auth-form select:focus {
   border-color: #14b8a6;
-  background: #ffffff;
+  background: #fff;
   box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.12);
 }
 
@@ -774,10 +699,7 @@ section article p {
   font-size: 1rem;
 }
 
-/* ==========================================================================
-   Responsive
-   ========================================================================== */
-
+/* Responsive */
 @media (max-width: 960px) {
   .auth-landing,
   .auth-shell {
@@ -810,21 +732,21 @@ section article p {
 
 @media (max-width: 768px) {
   .navbar {
-    flex-direction: column !important;
-    height: auto !important;
-    padding: 1rem !important;
-    gap: 0.875rem !important;
+    flex-direction: column;
+    height: auto;
+    padding: 1rem;
+    gap: 0.875rem;
   }
 
   .nav-links {
-    flex-wrap: wrap !important;
-    justify-content: center !important;
-    gap: 0.35rem !important;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.35rem;
   }
 
   .nav-actions {
-    flex-wrap: wrap !important;
-    justify-content: center !important;
+    flex-wrap: wrap;
+    justify-content: center;
   }
 
   .form-container,
@@ -832,24 +754,23 @@ section article p {
   .chart-container,
   .insight-card,
   section article {
-    padding: 1.25rem !important;
-    border-radius: 18px !important;
+    padding: 1.25rem;
+    border-radius: 18px;
   }
 
   .table-header-flex {
-    flex-direction: column !important;
-    align-items: flex-start !important;
-    gap: 1rem !important;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
   }
 
   .insights-grid {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: 1fr;
   }
 
-  main,
-  .main-content {
-    width: 96% !important;
-    padding: 0 0.5rem !important;
+  main {
+    width: 96%;
+    padding: 0 0.5rem;
   }
 
   .auth-landing__content h1 {
@@ -861,7 +782,7 @@ section article p {
   }
 
   .form-container form {
-    gap: 12px !important;
+    gap: 12px;
   }
 
   .form-container button {
@@ -893,4 +814,4 @@ section article p {
   .auth-features div {
     padding: 14px;
   }
-} 
+}
