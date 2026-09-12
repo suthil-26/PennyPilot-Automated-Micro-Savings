@@ -117,7 +117,11 @@ public class AuthServiceImpl implements AuthService {
         User user = new User();
         user.setEmail(request.getEmail());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
-        user.setRole(request.getRole() != null ? request.getRole() : "USER");
+        
+        // SECURITY HARDENING FIX: 
+        // Always force public signups to be a standard "USER". 
+        // This completely ignores any malicious or tampered role parameter from the request.
+        user.setRole("USER");
 
         userRepository.save(user);
 
