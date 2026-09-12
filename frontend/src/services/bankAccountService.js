@@ -2,9 +2,15 @@ import axios from "axios";
 
 const API_URL = "http://localhost:8080/api";
 
-// Helper to get authorization headers from localStorage
+// Robust helper to find and attach authorization headers from any localStorage key variant
 const getAuthHeaders = () => {
-  const token = localStorage.getItem("token") || localStorage.getItem("jwt") || "";
+  const token = 
+    localStorage.getItem("token") || 
+    localStorage.getItem("jwt") || 
+    localStorage.getItem("accessToken") || 
+    localStorage.getItem("jwtToken") || 
+    "";
+
   return {
     headers: {
       Authorization: token ? `Bearer ${token}` : "",
