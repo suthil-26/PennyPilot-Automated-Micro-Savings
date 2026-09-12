@@ -6,27 +6,31 @@ const BankAccountList = ({ onEdit, refreshKey }) => {
   const [accounts, setAccounts] = useState([]);
 
   const auth = useSelector((state) => state.auth) || {};
-  const isAdmin =
-    auth.role === "ADMIN" || localStorage.getItem("role") === "ADMIN";
+  const role = String(auth.role || localStorage.getItem("role") || "").toUpperCase();
+  const isAdmin = role === "ADMIN";
 
   const fetchAccounts = async () => {
     try {
       const res =
         typeof bankAccountService.getAllBankAccounts === "function"
           ? await bankAccountService.getAllBankAccounts()
-          : await bankAccountService.getAll();
+          : typeof bankAccountService.getAll === "function"
+          ? await bankAccountService.getAll()
+          : { data: [] };
 
       const data = res?.data !== undefined ? res.data : res;
-      setAccounts(Array.isArray(data) ? data : []);
+      
+      // Ensure data is always an array
+      const accountList = Array.isArray(data) ? data : [];
+      setAccounts(accountList);
     } catch (err) {
-      console.error(err);
+      console.error("Failed to load bank accounts:", err);
       setAccounts([]);
     }
   };
 
   useEffect(() => {
     fetchAccounts();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [refreshKey]);
 
   const handleDelete = async (id) => {
@@ -42,7 +46,7 @@ const BankAccountList = ({ onEdit, refreshKey }) => {
 
       fetchAccounts();
     } catch (err) {
-      console.error(err);
+      console.error("Failed to delete bank account:", err);
       alert("Failed to delete bank account");
     }
   };
@@ -58,7 +62,9 @@ const BankAccountList = ({ onEdit, refreshKey }) => {
 
       <div className="insights-grid">
         {accounts.length === 0 ? (
-          <p>No bank accounts found.</p>
+          <p style={{ color: "#64748b", fontStyle: "italic", padding: "1rem" }}>
+            No bank accounts found.
+          </p>
         ) : (
           accounts.map((account, index) => (
             <div 
@@ -68,14 +74,14 @@ const BankAccountList = ({ onEdit, refreshKey }) => {
             >
               <h4>{account.bankName}</h4>
               <hr />
-              <p>Account Holder: {account.accountHolder}</p>
+              <p>Account Holder: {account.accountHolder || account.accountHolderName}</p>
               <p>Account Number: {account.accountNumber}</p>
               <p>
                 <b>Balance:</b> ${account.balance}
               </p>
 
               {isAdmin && (
-                <div className="action-group">
+                <div className="action-group" style={{ display: "flex", gap: "0.5rem", marginTop: "1rem" }}>
                   <button
                     type="button"
                     className="btn btn-primary"
@@ -101,4 +107,5 @@ const BankAccountList = ({ onEdit, refreshKey }) => {
   );
 };
 
+//export DateBankAccountList = BankAccountList;
 export default BankAccountList;
