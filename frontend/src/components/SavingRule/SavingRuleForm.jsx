@@ -98,8 +98,8 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
         onSubmit={handleSubmit}
         style={{
           display: "grid",
-          gridTemplateColumns: "1.8fr 1.2fr 1.2fr auto auto",
-          gap: "1rem",
+          gridTemplateColumns: "1.6fr 1.2fr 1.2fr auto auto",
+          gap: "1.25rem",
           alignItems: "end",
           width: "100%",
         }}
@@ -111,7 +111,7 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
             style={{
               fontSize: "0.8125rem",
               fontWeight: "700",
-              color: "#334155",
+              color: "#1e293b",
             }}
           >
             Rule Name
@@ -139,13 +139,13 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
         </div>
 
         {/* Field 2: Rule Type */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "0.375rem", position: "relative" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "0.375rem" }}>
           <label
             htmlFor="rule-type"
             style={{
               fontSize: "0.8125rem",
               fontWeight: "700",
-              color: "#334155",
+              color: "#1e293b",
             }}
           >
             Rule Type
@@ -159,33 +159,21 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
             style={{
               width: "100%",
               height: "42px",
-              padding: "0 0.875rem",
+              padding: "0 2.5rem 0 0.875rem",
               borderRadius: "0.625rem",
               border: "1px solid #cbd5e1",
               fontSize: "0.875rem",
               outline: "none",
               backgroundColor: "#ffffff",
               boxSizing: "border-box",
-              fontWeight: "600",
-              color: "#334155",
+              fontWeight: "700",
+              color: "#0f172a",
+              appearance: "auto",
             }}
           >
             <option value="ROUND_UP">ROUND_UP</option>
             <option value="PERCENTAGE">PERCENTAGE</option>
           </select>
-          <div
-            data-testid="type-preview"
-            style={{
-              position: "absolute",
-              bottom: "-18px",
-              left: 0,
-              fontSize: "0.7rem",
-              color: "#2563eb",
-              fontWeight: "700",
-            }}
-          >
-            {ruleType}
-          </div>
         </div>
 
         {/* Field 3: Match Percentage */}
@@ -195,7 +183,7 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
             style={{
               fontSize: "0.8125rem",
               fontWeight: "700",
-              color: "#334155",
+              color: "#1e293b",
             }}
           >
             Match Percentage
@@ -249,7 +237,7 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
             style={{
               fontSize: "0.875rem",
               fontWeight: "700",
-              color: "#334155",
+              color: "#1e293b",
               cursor: "pointer",
               margin: 0,
               userSelect: "none",
