@@ -537,7 +537,7 @@ const BankAccountList = ({ onEdit, refreshKey }) => {
           Bank Accounts
         </h2>
         <p style={{ color: "#64748b", fontSize: "0.875rem", marginTop: "0.25rem" }}>
-          Overview of registered bank accounts and available balances. Use the Account ID for transfers.
+          Overview of registered bank accounts and available balances.
         </p>
       </div>
 
@@ -548,12 +548,8 @@ const BankAccountList = ({ onEdit, refreshKey }) => {
           </p>
         ) : (
           accounts.map((acc, index) => {
-            // Defensively check all possible ID field variations returned by the backend
-            const accountId = acc.id !== undefined && acc.id !== null 
-              ? acc.id 
-              : (acc.accountId !== undefined && acc.accountId !== null 
-                  ? acc.accountId 
-                  : index + 1);
+            // Extract identifier safely
+            const accountId = acc.id || acc.accountId || acc._id || (index + 1);
 
             return (
               <div
@@ -575,7 +571,7 @@ const BankAccountList = ({ onEdit, refreshKey }) => {
                     <h4 style={{ fontSize: "1.1rem", fontWeight: "700", color: "#0f172a", margin: 0 }}>
                       {acc.bankName || acc.name || "Bank Account"}
                     </h4>
-                    {/* Explicit Account ID Badge */}
+                    {/* Visual Account ID Badge */}
                     <span
                       style={{
                         backgroundColor: "#dbeafe",
@@ -599,6 +595,11 @@ const BankAccountList = ({ onEdit, refreshKey }) => {
                   <p style={{ margin: "0.2rem 0", fontSize: "0.875rem", fontWeight: "600", color: "#16a34a" }}>
                     Balance: ${acc.balance !== undefined ? acc.balance : "0.00"}
                   </p>
+                  {/* Fallback raw data string snippet to verify exact keys */}
+                  <details style={{ marginTop: "0.5rem", fontSize: "0.75rem", color: "#94a3b8" }}>
+                    <summary style={{ cursor: "pointer" }}>View Raw Data Keys</summary>
+                    <pre style={{ margin: "4px 0 0 0" }}>{JSON.stringify(acc, null, 2)}</pre>
+                  </details>
                 </div>
 
                 {onEdit && (
