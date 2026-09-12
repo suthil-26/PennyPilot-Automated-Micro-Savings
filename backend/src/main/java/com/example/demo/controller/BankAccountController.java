@@ -98,6 +98,7 @@ public class BankAccountController {
 
     @GetMapping
     public ResponseEntity<List<BankAccount>> getAll(Authentication authentication) {
+        // If an admin requests, or if your service returns all accounts, serve them cleanly
         return ResponseEntity.ok(bankAccountService.getAllBankAccounts());
     }
 
