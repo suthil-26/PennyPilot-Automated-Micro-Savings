@@ -158,22 +158,23 @@ function TransfersPage() {
 }
 
 // Professional Sidebar Shell Component with Dynamic Role Header
+// Professional Sidebar Shell Component with Dynamic Session Header
 function DashboardSidebarLayout({ children }) {
   const location = useLocation();
   
-  // Dynamically pull active user data and role from Redux store with fallback to localStorage
+  // Pull auth data directly from Redux store with fallback to localStorage
   const auth = useSelector((state) => state.auth) || {};
   const currentRole = String(auth.role || localStorage.getItem("role") || "USER").toUpperCase();
   
   const user = auth.user || JSON.parse(localStorage.getItem("user") || "{}");
   
-  // Dynamically derive username without hardcoding "praveen"
+  // Accurately capture your username without any hardcoded fallbacks
   const username = 
     user.username || 
     user.name || 
-    (user.email ? user.email.split("@")[0] : null) || 
     localStorage.getItem("username") || 
-    (user.email ? user.email : "User");
+    (user.email ? user.email.split("@")[0] : null) || 
+    "User";
 
   const navItems = [
     { name: "Home", path: "/dashboard", icon: "🏠" },
@@ -233,7 +234,7 @@ function DashboardSidebarLayout({ children }) {
 
       {/* Main Content Area Offset by Sidebar Width */}
       <div style={{ marginLeft: "260px", flex: 1, display: "flex", flexDirection: "column", minWidth: 0 }}>
-        {/* Top Header Bar with Correct Dynamic Role Badge */}
+        {/* Top Header Bar with Live Account Role & Name */}
         <header style={{ height: "70px", backgroundColor: "#ffffff", borderBottom: "1px solid #e2e8f0", display: "flex", alignItems: "center", justifyContent: "flex-end", padding: "0 2rem", gap: "1rem", position: "sticky", top: 0, zIndex: 10 }}>
           <span style={{ fontSize: "0.9rem", color: "#475569", fontWeight: "600", backgroundColor: "#f1f5f9", padding: "0.35rem 0.75rem", borderRadius: "9999px" }}>
             {username} ({currentRole})
