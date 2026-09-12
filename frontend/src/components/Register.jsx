@@ -122,6 +122,7 @@ import { Link, useNavigate } from "react-router-dom";
 import authService from "../services/authService";
 
 function Register() {
+  const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
@@ -132,9 +133,8 @@ function Register() {
     event.preventDefault();
 
     try {
-      // Role is no longer sent from frontend payload, 
-      // ensuring public users are always forced to standard "USER" on the backend.
       await authService.register({
+        username,
         email,
         password,
       });
@@ -189,6 +189,17 @@ function Register() {
         </p>
 
         <form className="auth-form" onSubmit={handleSubmit}>
+          <label htmlFor="register-username">Username</label>
+
+          <input
+            id="register-username"
+            type="text"
+            placeholder="Enter username"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            required
+          />
+
           <label htmlFor="register-email">Email</label>
 
           <input
