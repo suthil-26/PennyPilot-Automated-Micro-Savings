@@ -90,113 +90,49 @@ const SavingGoalForm = ({
       ref={wrapperRef}
       data-testid="saving-goal-modal"
       className="form-container"
-      style={{
-        background: "#ffffff",
-        borderRadius: "0.75rem",
-        border: "1px solid #e2e8f0",
-        padding: "1.75rem",
-        boxShadow: "0 1px 3px rgba(0, 0, 0, 0.05)",
-        marginBottom: "2rem",
-        display: "grid",
-        gridTemplateColumns: "1fr 320px",
-        gap: "2rem",
-        alignItems: "start"
-      }}
     >
-      <div>
-        <h2 style={{ fontSize: "1.25rem", fontWeight: "700", color: "#0f172a", margin: "0 0 1rem 0" }}>
-          {effectiveEditId ? "Edit Saving Goal" : "Create Saving Goal"}
-        </h2>
+      <h2>{effectiveEditId ? "Edit Saving Goal" : "Create Saving Goal"}</h2>
 
-        {/* Hidden or subtle test-id title preview requirement kept intact */}
-        <div data-testid="title-preview" style={{ display: "none" }}>{title}</div>
+      <div data-testid="title-preview">{title}</div>
 
-        <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-          <div>
-            <label htmlFor="goal-title" style={{ display: "block", fontSize: "0.875rem", fontWeight: "600", color: "#1e293b", marginBottom: "0.35rem" }}>
-              Goal Title
-            </label>
-            <input
-              id="goal-title"
-              ref={titleInputRef}
-              type="text"
-              className="form-control"
-              placeholder="Enter goal title (e.g. Travel, Car, House)"
-              required
-              autoFocus={!!effectiveEditId}
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              style={{ width: "100%", padding: "0.625rem 0.875rem", borderRadius: "0.5rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box" }}
-            />
-          </div>
+      <form onSubmit={handleSubmit}>
+        <label htmlFor="goal-title">Goal Title</label>
+        <input
+          id="goal-title"
+          ref={titleInputRef}
+          type="text"
+          placeholder="SavingGoal Title"
+          required
+          autoFocus={!!effectiveEditId}
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+        />
 
-          <div>
-            <label htmlFor="target-amount" style={{ display: "block", fontSize: "0.875rem", fontWeight: "600", color: "#1e293b", marginBottom: "0.35rem" }}>
-              Target Amount
-            </label>
-            <input
-              id="target-amount"
-              type="number"
-              className="form-control"
-              step="0.01"
-              min="0"
-              placeholder="Enter Target Amount"
-              required
-              value={targetAmount}
-              onChange={(e) => setTargetAmount(e.target.value)}
-              style={{ width: "100%", padding: "0.625rem 0.875rem", borderRadius: "0.5rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box" }}
-            />
-          </div>
+        <label htmlFor="target-amount">Target Amount</label>
+        <input
+          id="target-amount"
+          type="number"
+          step="0.01"
+          min="0"
+          placeholder="Enter Target Amount"
+          required
+          value={targetAmount}
+          onChange={(e) => setTargetAmount(e.target.value)}
+        />
 
-          <div>
-            <label htmlFor="current-amount" style={{ display: "block", fontSize: "0.875rem", fontWeight: "600", color: "#1e293b", marginBottom: "0.35rem" }}>
-              Current Amount
-            </label>
-            <input
-              id="current-amount"
-              type="number"
-              className="form-control"
-              step="0.01"
-              min="0"
-              placeholder="Enter Current Amount"
-              value={currentAmount}
-              onChange={handleCurrentAmountChange}
-              style={{ width: "100%", padding: "0.625rem 0.875rem", borderRadius: "0.5rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box" }}
-            />
-          </div>
+        <label htmlFor="current-amount">Current Amount</label>
+        <input
+          id="current-amount"
+          type="number"
+          step="0.01"
+          min="0"
+          placeholder="Enter Current Amount"
+          value={currentAmount}
+          onChange={handleCurrentAmountChange}
+        />
 
-          <button
-            type="submit"
-            className="btn btn-primary"
-            style={{
-              padding: "0.625rem 1.25rem",
-              borderRadius: "0.5rem",
-              backgroundColor: "#2563eb",
-              color: "#ffffff",
-              fontWeight: "600",
-              border: "none",
-              cursor: "pointer",
-              alignSelf: "flex-start",
-              boxShadow: "0 1px 2px rgba(37, 99, 235, 0.2)",
-              marginTop: "0.5rem"
-            }}
-          >
-            Save SavingGoal
-          </button>
-        </form>
-      </div>
-
-      {/* Side Banner Card Matching Reference Image */}
-      <div style={{ background: "#f8fafc", borderRadius: "0.5rem", border: "1px solid #e2e8f0", padding: "1.25rem", textAlign: "center" }}>
-        <div style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>🎯</div>
-        <h4 style={{ fontSize: "1rem", fontWeight: "700", color: "#0f172a", margin: "0 0 0.25rem 0" }}>Small steps. Big dreams.</h4>
-        <p style={{ fontSize: "0.8rem", color: "#64748b", margin: "0 0 1rem 0" }}>Let's make it happen!</p>
-        <div style={{ textAlign: "left", fontSize: "0.8125rem", color: "#475569", display: "flex", flexDirection: "column", gap: "0.35rem" }}>
-          <span>✅ Track your progress</span>
-          <span>✅ Stay consistent</span>
-          <span>✅ Achieve your goals</span>
-        </div>
-      </div>
+        <button type="submit">Save SavingGoal</button>
+      </form>
     </div>
   );
 };
