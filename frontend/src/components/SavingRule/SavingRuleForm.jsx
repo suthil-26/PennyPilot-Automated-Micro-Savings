@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState, useEffect } from "react";
 import savingRuleService from "../../services/savingRuleService";
 
 const SavingRuleForm = ({ rule, onSaved, onSave }) => {
@@ -21,6 +21,11 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
           ? Boolean(rule.active)
           : true
       );
+    } else {
+      setRuleName("");
+      setRuleType("ROUND_UP");
+      setMatchPercentage("");
+      setActive(true);
     }
   }, [rule]);
 
@@ -59,10 +64,10 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
       className="form-container"
       style={{
         background: "#ffffff",
-        borderRadius: "0.75rem",
+        borderRadius: "1rem",
         border: "1px solid #e2e8f0",
         padding: "1.75rem",
-        boxShadow: "0 1px 3px rgba(0, 0, 0, 0.05)",
+        boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -2px rgba(0, 0, 0, 0.02)",
         marginBottom: "2rem",
       }}
     >
@@ -70,9 +75,10 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
         <h2
           style={{
             fontSize: "1.35rem",
-            fontWeight: "700",
+            fontWeight: "800",
             color: "#0f172a",
             margin: 0,
+            letterSpacing: "-0.025em",
           }}
         >
           Saving Rule
@@ -104,8 +110,8 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
             htmlFor="rule-name"
             style={{
               fontSize: "0.8125rem",
-              fontWeight: "600",
-              color: "#475569",
+              fontWeight: "700",
+              color: "#334155",
             }}
           >
             Rule Name
@@ -120,9 +126,9 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
             onChange={(e) => setRuleName(e.target.value)}
             style={{
               width: "100%",
-              height: "40px",
+              height: "42px",
               padding: "0 0.875rem",
-              borderRadius: "0.5rem",
+              borderRadius: "0.625rem",
               border: "1px solid #cbd5e1",
               fontSize: "0.875rem",
               outline: "none",
@@ -138,8 +144,8 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
             htmlFor="rule-type"
             style={{
               fontSize: "0.8125rem",
-              fontWeight: "600",
-              color: "#475569",
+              fontWeight: "700",
+              color: "#334155",
             }}
           >
             Rule Type
@@ -152,14 +158,16 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
             onChange={(e) => setRuleType(e.target.value)}
             style={{
               width: "100%",
-              height: "40px",
+              height: "42px",
               padding: "0 0.875rem",
-              borderRadius: "0.5rem",
+              borderRadius: "0.625rem",
               border: "1px solid #cbd5e1",
               fontSize: "0.875rem",
               outline: "none",
               backgroundColor: "#ffffff",
               boxSizing: "border-box",
+              fontWeight: "600",
+              color: "#334155",
             }}
           >
             <option value="ROUND_UP">ROUND_UP</option>
@@ -169,11 +177,11 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
             data-testid="type-preview"
             style={{
               position: "absolute",
-              bottom: "-16px",
+              bottom: "-18px",
               left: 0,
               fontSize: "0.7rem",
               color: "#2563eb",
-              fontWeight: "600",
+              fontWeight: "700",
             }}
           >
             {ruleType}
@@ -186,8 +194,8 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
             htmlFor="match-percentage"
             style={{
               fontSize: "0.8125rem",
-              fontWeight: "600",
-              color: "#475569",
+              fontWeight: "700",
+              color: "#334155",
             }}
           >
             Match Percentage
@@ -201,9 +209,9 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
             onChange={(e) => setMatchPercentage(e.target.value)}
             style={{
               width: "100%",
-              height: "40px",
+              height: "42px",
               padding: "0 0.875rem",
-              borderRadius: "0.5rem",
+              borderRadius: "0.625rem",
               border: "1px solid #cbd5e1",
               fontSize: "0.875rem",
               outline: "none",
@@ -219,7 +227,7 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
             display: "flex",
             alignItems: "center",
             gap: "0.5rem",
-            height: "40px",
+            height: "42px",
             paddingBottom: "2px",
           }}
         >
@@ -240,8 +248,8 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
             htmlFor="rule-active"
             style={{
               fontSize: "0.875rem",
-              fontWeight: "600",
-              color: "#475569",
+              fontWeight: "700",
+              color: "#334155",
               cursor: "pointer",
               margin: 0,
               userSelect: "none",
@@ -257,16 +265,16 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
             type="submit"
             className="btn btn-primary"
             style={{
-              height: "40px",
-              padding: "0 1.25rem",
-              borderRadius: "0.5rem",
+              height: "42px",
+              padding: "0 1.5rem",
+              borderRadius: "0.625rem",
               backgroundColor: "#2563eb",
               color: "#ffffff",
-              fontWeight: "600",
+              fontWeight: "700",
               fontSize: "0.875rem",
               border: "none",
               cursor: "pointer",
-              boxShadow: "0 1px 2px rgba(37, 99, 235, 0.2)",
+              boxShadow: "0 4px 6px -1px rgba(37, 99, 235, 0.2)",
               whiteSpace: "nowrap",
             }}
           >
