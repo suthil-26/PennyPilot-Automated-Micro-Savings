@@ -95,14 +95,14 @@ function GoalsPage() {
   return (
     <main>
       <SavingGoalForm
-  key={editingGoal?.id || "new"}
-  goal={editingGoal}
-  editId={editingGoal?.id}
-  onSaved={refresh}
-  onClose={refresh}
-  onCancel={refresh}
-/>
-<SavingGoalList onEdit={setEditingGoal} refreshKey={refreshKey} />
+        key={editingGoal?.id || "new"}
+        goal={editingGoal}
+        editId={editingGoal?.id}
+        onSaved={refresh}
+        onClose={refresh}
+        onCancel={refresh}
+      />
+      <SavingGoalList onEdit={setEditingGoal} refreshKey={refreshKey} />
     </main>
   );
 }
@@ -154,10 +154,10 @@ function TransfersPage() {
 
   return (
     <main className="p-6">
-      {/* Only show the manual transfer form if the user is an ADMIN */}
-      {isAdmin && <TransferForm onSaved={refresh} />}
+      {/* Only regular users/savers see the manual transfer form to transfer their amounts */}
+      {!isAdmin && <TransferForm onSaved={refresh} />}
 
-      {/* Both admins and users can view the transfer history list */}
+      {/* Both admins and users can view transfer history, but admin manages records */}
       <TransferList role={role} isAdmin={isAdmin} refreshKey={refreshKey} />
     </main>
   );
