@@ -97,8 +97,26 @@ public class BankAccountController {
 
     @GetMapping
     public ResponseEntity<List<BankAccount>> getAll(Authentication authentication) {
-        List<BankAccount> accounts = bankAccountService.getAllBankAccounts();
-        return ResponseEntity.ok(accounts);
+        // Resolve the active user from the token/session
+        User currentUser = resolveUser(authentication, null);
+        List<BankAccount> allAccounts = bankAccountService.getAllBankAccounts();
+
+        // If the logged-in user is an ADMIN, let them see all bank accounts across all users
+        if (currentUser != null && "ADMIN".equalsIgnoreCase(currentUser.getRole())) {
+            return ResponseEntity.ok(allAccounts);
+        }
+        
+        // Otherwise, strictly filter bank accounts so standard users only see their own items
+        if (currentUser != null && currentUser.getEmail() != null) {
+            List<BankAccount> userAccounts = allAccounts.stream()
+                .filter(acc -> acc.getUser() != null 
+                    && acc.getUser().getEmail() != null 
+                    && acc.getUser().getEmail().equalsIgnoreCase(currentUser.getEmail()))
+                .toList();
+            return ResponseEntity.ok(userAccounts);
+        }
+        
+        return ResponseEntity.ok(List.of());
     }
 
     @DeleteMapping("/{id}")
