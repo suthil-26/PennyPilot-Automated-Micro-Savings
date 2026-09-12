@@ -481,65 +481,43 @@
 // };
 
 // export default BankAccountForm;
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
 import bankAccountService from "../../services/bankAccountService";
 
-const BankAccountForm = ({ account, onSaved, onClose }) => {
-  const [accountNumber, setAccountNumber] = useState("");
-  const [bankName, setBankName] = useState("");
-  const [accountHolder, setAccountHolder] = useState("");
-  const [accountType, setAccountType] = useState("");
-  const [balance, setBalance] = useState("");
-  const [createdAccountId, setCreatedAccountId] = useState(null);
+const BankAccountList = ({ onEdit, refreshKey }) => {
+  const [accounts, setAccounts] = useState([]);
+  const auth = useSelector((state) => state.auth) || {};
+  const isAdmin = auth.role === "ADMIN" || localStorage.getItem("role") === "ADMIN";
 
   useEffect(() => {
-    if (account) {
-      setAccountNumber(account.accountNumber || "");
-      setBankName(account.bankName || "");
-      setAccountHolder(account.accountHolder || account.accountHolderName || "");
-      setAccountType(account.accountType || "");
-      setBalance(account.balance !== undefined && account.balance !== null ? String(account.balance) : "");
-      setCreatedAccountId(account.id || null);
-    } else {
-      setAccountNumber("");
-      setBankName("");
-      setAccountHolder("");
-      setAccountType("");
-      setBalance("");
-      setCreatedAccountId(null);
-    }
-  }, [account]);
+    let mounted = true;
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    const payload = {
-      accountNumber,
-      bankName,
-      accountHolder: accountHolder,
-      accountHolderName: accountHolder,
-      accountType,
-      balance: parseFloat(balance) || 0,
+    const fetchAccounts = async () => {
+      try {
+        const res = await bankAccountService.getAll();
+        const data = res?.data !== undefined ? res.data : res;
+        if (mounted) setAccounts(Array.isArray(data) ? data : []);
+      } catch (err) {
+        console.error("Failed to fetch bank accounts:", err);
+      }
     };
 
-    try {
-      let res;
-      if (account?.id) {
-        res = await bankAccountService.update(account.id, payload);
-        setCreatedAccountId(account.id);
-      } else {
-        res = await bankAccountService.create(payload);
-        // Capture the generated ID from the backend response
-        const newAccount = res?.data || res;
-        if (newAccount && newAccount.id) {
-          setCreatedAccountId(newAccount.id);
-        }
-      }
+    fetchAccounts();
 
-      if (typeof onSaved === "function") onSaved();
-      if (typeof onClose === "function") onClose();
+    return () => {
+      mounted = false;
+    };
+  }, [refreshKey]);
+
+  const handleDelete = async (id) => {
+    try {
+      await bankAccountService.delete(id);
+      const res = await bankAccountService.getAll();
+      const data = res?.data !== undefined ? res.data : res;
+      setAccounts(Array.isArray(data) ? data : []);
     } catch (err) {
-      console.error("Failed to save bank account:", err);
+      console.error("Delete failed:", err);
     }
   };
 
@@ -551,160 +529,121 @@ const BankAccountForm = ({ account, onSaved, onClose }) => {
         border: "1px solid #e2e8f0",
         padding: "1.75rem",
         boxShadow: "0 1px 3px rgba(0, 0, 0, 0.05)",
-        marginBottom: "2rem",
-        display: "grid",
-        gridTemplateColumns: "1fr 320px",
-        gap: "2rem",
-        alignItems: "start",
+        marginTop: "1.5rem",
       }}
     >
-      <div>
-        <h2 style={{ fontSize: "1.25rem", fontWeight: "700", color: "#0f172a", margin: "0 0 0.35rem 0" }}>
-          {account?.id ? "Edit Bank Account" : "Bank Account"}
+      <div style={{ marginBottom: "1.25rem" }}>
+        <h2 style={{ fontSize: "1.35rem", fontWeight: "700", color: "#0f172a", margin: 0 }}>
+          Bank Accounts
         </h2>
-        <p style={{ color: "#64748b", fontSize: "0.875rem", margin: "0 0 1.25rem 0" }}>
-          Add and manage your bank accounts securely.
+        <p style={{ color: "#64748b", fontSize: "0.875rem", marginTop: "0.25rem" }}>
+          Overview of registered bank accounts and available balances. Use the Account ID for transfers.
         </p>
-
-        {/* Success Banner displaying the ID for Transfers */}
-        {createdAccountId && !account?.id && (
-          <div
-            style={{
-              backgroundColor: "#f0fdf4",
-              border: "1px solid #bbf7d0",
-              color: "#166534",
-              padding: "0.875rem 1rem",
-              borderRadius: "0.5rem",
-              marginBottom: "1.25rem",
-              fontSize: "0.875rem",
-              fontWeight: "600",
-            }}
-          >
-            ✅ Bank Account Created Successfully! Your Account ID is:{" "}
-            <span style={{ backgroundColor: "#dcfce7", padding: "2px 6px", borderRadius: "4px", fontWeight: "700" }}>
-              {createdAccountId}
-            </span>{" "}
-            (Use this ID in the Transfers page).
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} style={{ display: "grid", gap: "1rem" }}>
-          <div>
-            <label htmlFor="account-number" style={{ display: "block", fontSize: "0.875rem", fontWeight: "600", color: "#1e293b", marginBottom: "0.35rem" }}>
-              Account Number
-            </label>
-            <input
-              id="account-number"
-              type="text"
-              className="form-control"
-              placeholder="Enter Account Number"
-              required
-              value={accountNumber}
-              onChange={(e) => setAccountNumber(e.target.value)}
-              style={{ width: "100%", padding: "0.625rem 0.875rem", borderRadius: "0.5rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box" }}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="bank-name" style={{ display: "block", fontSize: "0.875rem", fontWeight: "600", color: "#1e293b", marginBottom: "0.35rem" }}>
-              Bank Name
-            </label>
-            <input
-              id="bank-name"
-              type="text"
-              className="form-control"
-              placeholder="Enter Bank Name"
-              required
-              value={bankName}
-              onChange={(e) => setBankName(e.target.value)}
-              style={{ width: "100%", padding: "0.625rem 0.875rem", borderRadius: "0.5rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box" }}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="account-holder" style={{ display: "block", fontSize: "0.875rem", fontWeight: "600", color: "#1e293b", marginBottom: "0.35rem" }}>
-              Account Holder Name
-            </label>
-            <input
-              id="account-holder"
-              type="text"
-              className="form-control"
-              placeholder="Enter Account Holder Name"
-              required
-              value={accountHolder}
-              onChange={(e) => setAccountHolder(e.target.value)}
-              style={{ width: "100%", padding: "0.625rem 0.875rem", borderRadius: "0.5rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box" }}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="account-type" style={{ display: "block", fontSize: "0.875rem", fontWeight: "600", color: "#1e293b", marginBottom: "0.35rem" }}>
-              Account Type
-            </label>
-            <input
-              id="account-type"
-              type="text"
-              className="form-control"
-              placeholder="Enter Account Type (e.g., SAVINGS)"
-              required
-              value={accountType}
-              onChange={(e) => setAccountType(e.target.value)}
-              style={{ width: "100%", padding: "0.625rem 0.875rem", borderRadius: "0.5rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box" }}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="balance" style={{ display: "block", fontSize: "0.875rem", fontWeight: "600", color: "#1e293b", marginBottom: "0.35rem" }}>
-              Balance
-            </label>
-            <input
-              id="balance"
-              type="number"
-              step="0.01"
-              min="0"
-              className="form-control"
-              placeholder="Enter Balance"
-              required
-              value={balance}
-              onChange={(e) => setBalance(e.target.value)}
-              style={{ width: "100%", padding: "0.625rem 0.875rem", borderRadius: "0.5rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box" }}
-            />
-          </div>
-
-          <button
-            type="submit"
-            className="btn btn-primary"
-            style={{
-              backgroundColor: "#2563eb",
-              color: "#fff",
-              padding: "0.625rem 1.25rem",
-              border: "none",
-              borderRadius: "0.5rem",
-              fontWeight: "600",
-              cursor: "pointer",
-              boxShadow: "0 1px 2px rgba(37, 99, 235, 0.2)",
-              marginTop: "0.5rem",
-              width: "fit-content",
-            }}
-          >
-            Save Bank Account
-          </button>
-        </form>
       </div>
 
-      {/* Side Banner Card */}
-      <div style={{ background: "#f8fafc", borderRadius: "0.5rem", border: "1px solid #e2e8f0", padding: "1.25rem", textAlign: "center" }}>
-        <div style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>🏦</div>
-        <h4 style={{ fontSize: "1rem", fontWeight: "700", color: "#0f172a", margin: "0 0 0.25rem 0" }}>Your accounts, under control.</h4>
-        <p style={{ fontSize: "0.8rem", color: "#64748b", margin: "0 0 1rem 0" }}>Connect your liquidity safely.</p>
-        <div style={{ textAlign: "left", fontSize: "0.8125rem", color: "#475569", display: "flex", flexDirection: "column", gap: "0.35rem" }}>
-          <span>✅ Track balances</span>
-          <span>✅ Manage multiple banks</span>
-          <span>✅ Keep your data secure</span>
-        </div>
+      <div style={{ display: "grid", gap: "1rem" }}>
+        {accounts.length === 0 ? (
+          <p style={{ color: "#64748b", fontStyle: "italic", textAlign: "center", padding: "1.5rem" }}>
+            No bank accounts found.
+          </p>
+        ) : (
+          accounts.map((acc, index) => {
+            // Defensively check all possible ID field variations returned by the backend
+            const accountId = acc.id !== undefined && acc.id !== null 
+              ? acc.id 
+              : (acc.accountId !== undefined && acc.accountId !== null 
+                  ? acc.accountId 
+                  : index + 1);
+
+            return (
+              <div
+                key={accountId}
+                style={{
+                  background: "#f8fafc",
+                  border: "1px solid #e2e8f0",
+                  borderRadius: "0.5rem",
+                  padding: "1.25rem",
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: "1rem"
+                }}
+              >
+                <div>
+                  <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.35rem" }}>
+                    <h4 style={{ fontSize: "1.1rem", fontWeight: "700", color: "#0f172a", margin: 0 }}>
+                      {acc.bankName || acc.name || "Bank Account"}
+                    </h4>
+                    {/* Explicit Account ID Badge */}
+                    <span
+                      style={{
+                        backgroundColor: "#dbeafe",
+                        color: "#1d4ed8",
+                        border: "1px solid #bfdbfe",
+                        padding: "2px 8px",
+                        borderRadius: "9999px",
+                        fontSize: "0.75rem",
+                        fontWeight: "700",
+                      }}
+                    >
+                      ID: {accountId}
+                    </span>
+                  </div>
+                  <p style={{ margin: "0.2rem 0", fontSize: "0.875rem", color: "#475569" }}>
+                    Account Holder: {acc.accountHolder || acc.accountHolderName || "N/A"}
+                  </p>
+                  <p style={{ margin: "0.2rem 0", fontSize: "0.875rem", color: "#475569" }}>
+                    Account Number: {acc.accountNumber || "N/A"}
+                  </p>
+                  <p style={{ margin: "0.2rem 0", fontSize: "0.875rem", fontWeight: "600", color: "#16a34a" }}>
+                    Balance: ${acc.balance !== undefined ? acc.balance : "0.00"}
+                  </p>
+                </div>
+
+                {onEdit && (
+                  <div style={{ display: "flex", gap: "0.5rem" }}>
+                    <button
+                      type="button"
+                      onClick={() => onEdit(acc)}
+                      style={{
+                        padding: "0.375rem 0.875rem",
+                        borderRadius: "0.375rem",
+                        backgroundColor: "#2563eb",
+                        color: "#ffffff",
+                        border: "none",
+                        fontSize: "0.8125rem",
+                        fontWeight: "600",
+                        cursor: "pointer",
+                      }}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(accountId)}
+                      style={{
+                        padding: "0.375rem 0.875rem",
+                        borderRadius: "0.375rem",
+                        backgroundColor: "#dc2626",
+                        color: "#ffffff",
+                        border: "none",
+                        fontSize: "0.8125rem",
+                        fontWeight: "600",
+                        cursor: "pointer",
+                      }}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                )}
+              </div>
+            );
+          })
+        )}
       </div>
     </div>
   );
 };
 
-export default BankAccountForm;
+export default BankAccountList;
