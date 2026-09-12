@@ -34,7 +34,7 @@ const TransferList = ({
 
   const handleDelete = async (id) => {
     try {
-      await transferService.remove(id);
+      await transferService.delete(id);
       setTransfers(transfers.filter((t) => t.id !== id));
     } catch (err) {
       setError('Failed to delete transfer.');
@@ -87,8 +87,8 @@ const TransferList = ({
                   <td style={{ padding: "1rem", fontSize: "0.875rem", color: "#0f172a", fontWeight: "600" }}>{t.id}</td>
                   <td style={{ padding: "1rem", fontSize: "0.875rem", color: "#16a34a", fontWeight: "700" }}>${t.amount}</td>
                   <td style={{ padding: "1rem", fontSize: "0.875rem", color: "#475569", fontFamily: "monospace", letterSpacing: "0.05em" }}>
-  {t.referenceNo || Math.floor(100000000000 + Math.random() * 900000000000)}
-</td>
+                    {t.referenceNo || Math.floor(100000000000 + Math.random() * 900000000000)}
+                  </td>
                   <td style={{ padding: "1rem", fontSize: "0.875rem" }}>
                     <span style={{
                       backgroundColor: t.status === 'COMPLETED' ? "#dcfce7" : t.status === 'FAILED' ? "#fee2e2" : "#dbeafe",
