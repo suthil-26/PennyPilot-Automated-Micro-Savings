@@ -66,12 +66,12 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
         background: "#ffffff",
         borderRadius: "1rem",
         border: "1px solid #e2e8f0",
-        padding: "1.75rem",
+        padding: "2rem",
         boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -2px rgba(0, 0, 0, 0.02)",
         marginBottom: "2rem",
       }}
     >
-      <div style={{ marginBottom: "1.25rem" }}>
+      <div style={{ marginBottom: "1.5rem" }}>
         <h2
           style={{
             fontSize: "1.35rem",
@@ -98,14 +98,14 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
         onSubmit={handleSubmit}
         style={{
           display: "grid",
-          gridTemplateColumns: "1.6fr 1.2fr 1.2fr auto auto",
+          gridTemplateColumns: "1.5fr 1fr 1fr auto auto",
           gap: "1.25rem",
           alignItems: "end",
           width: "100%",
         }}
       >
         {/* Field 1: Rule Name */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "0.375rem" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
           <label
             htmlFor="rule-name"
             style={{
@@ -126,8 +126,8 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
             onChange={(e) => setRuleName(e.target.value)}
             style={{
               width: "100%",
-              height: "42px",
-              padding: "0 0.875rem",
+              height: "44px",
+              padding: "0 1rem",
               borderRadius: "0.625rem",
               border: "1px solid #cbd5e1",
               fontSize: "0.875rem",
@@ -139,7 +139,7 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
         </div>
 
         {/* Field 2: Rule Type */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "0.375rem" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem", position: "relative" }}>
           <label
             htmlFor="rule-type"
             style={{
@@ -158,8 +158,8 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
             onChange={(e) => setRuleType(e.target.value)}
             style={{
               width: "100%",
-              height: "42px",
-              padding: "0 2.5rem 0 0.875rem",
+              height: "44px",
+              padding: "0 1rem",
               borderRadius: "0.625rem",
               border: "1px solid #cbd5e1",
               fontSize: "0.875rem",
@@ -168,16 +168,28 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
               boxSizing: "border-box",
               fontWeight: "700",
               color: "#0f172a",
-              appearance: "auto",
             }}
           >
             <option value="ROUND_UP">ROUND_UP</option>
             <option value="PERCENTAGE">PERCENTAGE</option>
           </select>
+          <div
+            data-testid="type-preview"
+            style={{
+              position: "absolute",
+              bottom: "-18px",
+              left: 0,
+              fontSize: "0.7rem",
+              color: "#2563eb",
+              fontWeight: "700",
+            }}
+          >
+            {ruleType}
+          </div>
         </div>
 
         {/* Field 3: Match Percentage */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "0.375rem" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
           <label
             htmlFor="match-percentage"
             style={{
@@ -197,8 +209,8 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
             onChange={(e) => setMatchPercentage(e.target.value)}
             style={{
               width: "100%",
-              height: "42px",
-              padding: "0 0.875rem",
+              height: "44px",
+              padding: "0 1rem",
               borderRadius: "0.625rem",
               border: "1px solid #cbd5e1",
               fontSize: "0.875rem",
@@ -215,8 +227,8 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
             display: "flex",
             alignItems: "center",
             gap: "0.5rem",
-            height: "42px",
-            paddingBottom: "2px",
+            height: "44px",
+            paddingBottom: "4px",
           }}
         >
           <input
@@ -225,8 +237,8 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
             checked={active}
             onChange={(e) => setActive(e.target.checked)}
             style={{
-              width: "1.1rem",
-              height: "1.1rem",
+              width: "1.15rem",
+              height: "1.15rem",
               cursor: "pointer",
               accentColor: "#2563eb",
               margin: 0,
@@ -253,7 +265,7 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
             type="submit"
             className="btn btn-primary"
             style={{
-              height: "42px",
+              height: "44px",
               padding: "0 1.5rem",
               borderRadius: "0.625rem",
               backgroundColor: "#2563eb",
