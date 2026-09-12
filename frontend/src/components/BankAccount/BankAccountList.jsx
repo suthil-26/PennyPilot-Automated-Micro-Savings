@@ -16,11 +16,18 @@ const BankAccountList = ({ onEdit, refreshKey }) => {
           ? await bankAccountService.getAllBankAccounts()
           : typeof bankAccountService.getAll === "function"
           ? await bankAccountService.getAll()
-          : { data: [] };
+          : [];
 
-      const data = res?.data !== undefined ? res.data : res;
-      
-      // Ensure data is always an array
+      // Robustly unwrap data regardless of whether it's wrapped in an axios object or nested
+      let data = res;
+      if (res && typeof res === "object" && "data" in res) {
+        data = res.data;
+      }
+      if (data && typeof data === "object" && "content" in data && Array.isArray(data.content)) {
+        data = data.content;
+      }
+
+      // Ensure data is strictly an array before setting state
       const accountList = Array.isArray(data) ? data : [];
       setAccounts(accountList);
     } catch (err) {
@@ -107,5 +114,4 @@ const BankAccountList = ({ onEdit, refreshKey }) => {
   );
 };
 
-//export DateBankAccountList = BankAccountList;
 export default BankAccountList;
