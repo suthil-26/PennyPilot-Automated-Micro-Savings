@@ -268,7 +268,7 @@ const SavingGoalForm = ({
               autoFocus={!!effectiveEditId}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              style={{ width: "100%", padding: "0.625rem 0.875rem", borderRadius: "0.5rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box" }}
+              style={{ width: "100%", padding: "0.625rem 0.875rem", borderRadius: "0.5rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box", fontSize: "0.9rem" }}
             />
           </div>
 
@@ -286,7 +286,7 @@ const SavingGoalForm = ({
               required
               value={targetAmount}
               onChange={(e) => setTargetAmount(e.target.value)}
-              style={{ width: "100%", padding: "0.625rem 0.875rem", borderRadius: "0.5rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box" }}
+              style={{ width: "100%", padding: "0.625rem 0.875rem", borderRadius: "0.5rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box", fontSize: "0.9rem" }}
             />
           </div>
 
@@ -303,20 +303,20 @@ const SavingGoalForm = ({
               placeholder="Enter Current Amount"
               value={currentAmount}
               onChange={handleCurrentAmountChange}
-              style={{ width: "100%", padding: "0.625rem 0.875rem", borderRadius: "0.5rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box" }}
+              style={{ width: "100%", padding: "0.625rem 0.875rem", borderRadius: "0.5rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box", fontSize: "0.9rem" }}
             />
           </div>
 
-          <button 
-            type="submit" 
+          <button
+            type="submit"
             className="btn btn-primary"
-            style={{ 
-              backgroundColor: "#2563eb", 
-              color: "#fff", 
-              padding: "0.625rem 1.25rem", 
-              border: "none", 
-              borderRadius: "0.5rem", 
-              fontWeight: "600", 
+            style={{
+              backgroundColor: "#2563eb",
+              color: "#fff",
+              padding: "0.625rem 1.25rem",
+              border: "none",
+              borderRadius: "0.5rem",
+              fontWeight: "600",
               cursor: "pointer",
               boxShadow: "0 1px 2px rgba(37, 99, 235, 0.2)",
               marginTop: "0.5rem",
@@ -329,7 +329,7 @@ const SavingGoalForm = ({
       </div>
 
       {/* Side Banner Card Matching Reference Image */}
-      <div style={{ background: "#f8fafc", borderRadius: "0.5rem", border: "1px solid #e2e8f0", padding: "1.25rem", textAlign: "center" }}>
+      <div style={{ background: "linear-gradient(180deg, #eff6ff 0%, #f8fafc 100%)", borderRadius: "0.75rem", border: "1px solid #e2e8f0", padding: "1.5rem 1.25rem", textAlign: "center" }}>
         <div style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>🎯</div>
         <h4 style={{ fontSize: "1rem", fontWeight: "700", color: "#0f172a", margin: "0 0 0.25rem 0" }}>Small steps. Big dreams.</h4>
         <p style={{ fontSize: "0.8rem", color: "#64748b", margin: "0 0 1rem 0" }}>Let's make it happen!</p>
