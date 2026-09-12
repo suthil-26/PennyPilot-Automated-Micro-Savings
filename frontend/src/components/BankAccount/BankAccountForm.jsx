@@ -190,94 +190,127 @@
 
 // export default BankAccountForm;
 
-import React, { useState, useEffect } from 'react';
-import { useSelector } from 'react-redux';
-import bankAccountService from '../../services/bankAccountService';
+import React, { useEffect, useState } from "react";
+import bankAccountService from "../../services/bankAccountService";
 
-const BankAccountForm = ({ account, onSaved, onClose, onCancel }) => {
-  const [bankName, setBankName] = useState('');
-  const [accountHolder, setAccountHolder] = useState('');
-  const [accountNumber, setAccountNumber] = useState('');
-  const [accountType, setAccountType] = useState('');
-  const [balance, setBalance] = useState('');
-
-  const auth = useSelector((state) => state.auth) || {};
-  const isAdmin = auth.role === 'ADMIN' || localStorage.getItem('role') === 'ADMIN';
+const BankAccountForm = ({ account, onSaved }) => {
+  const [bankName, setBankName] = useState("");
+  const [accountHolder, setAccountHolder] = useState("");
+  const [accountNumber, setAccountNumber] = useState("");
+  const [accountType, setAccountType] = useState("");
+  const [balance, setBalance] = useState("");
 
   useEffect(() => {
     if (account) {
-      setBankName(account.bankName || '');
-      setAccountHolder(account.accountHolder || '');
-      setAccountNumber(account.accountNumber || '');
-      setAccountType(account.accountType || '');
-      setBalance(account.balance !== undefined ? account.balance : '');
+      setBankName(account.bankName || "");
+      setAccountHolder(account.accountHolder || "");
+      setAccountNumber(account.accountNumber || "");
+      setAccountType(account.accountType || "");
+      setBalance(
+        account.balance !== undefined && account.balance !== null
+          ? String(account.balance)
+          : ""
+      );
     }
   }, [account]);
 
-  // Restrict Admin from creating/saving new bank accounts directly if required
-  if (isAdmin && !account) {
-    return (
-      <div style={{ padding: "1rem", background: "#f8fafc", borderRadius: "0.5rem", border: "1px solid #e2e8f0", marginBottom: "1.5rem" }}>
-        <p style={{ margin: 0, color: "#64748b", fontSize: "0.875rem" }}>
-          <em>Note: Bank account creation is restricted to standard user accounts. Admins can manage existing records below.</em>
-        </p>
-      </div>
-    );
-  }
-
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     const payload = {
       bankName,
       accountHolder,
       accountNumber,
       accountType,
-      balance: Number(balance) || 0.0
+      balance: Number(balance) || 0,
+      userId: Number(localStorage.getItem("userId")) || null,
     };
 
     try {
       if (account && account.id) {
-        await bankAccountService.updateBankAccount(account.id, payload);
+        try {
+          await bankAccountService.update(account.id, payload);
+        } catch (putErr) {
+          if (bankAccountService.save) {
+            await bankAccountService.save({ ...payload, id: account.id });
+          } else {
+            throw putErr;
+          }
+        }
       } else {
         await bankAccountService.create(payload);
       }
+
       if (onSaved) onSaved();
-      if (onClose) onClose();
+
+      setBankName("");
+      setAccountHolder("");
+      setAccountNumber("");
+      setAccountType("");
+      setBalance("");
     } catch (err) {
-      console.error("Failed to save bank account", err);
-      alert("Failed to save bank account.");
+      console.error(err);
     }
   };
 
   return (
-    <div style={{ background: "#ffffff", borderRadius: "0.75rem", border: "1px solid #e2e8f0", padding: "1.75rem", marginBottom: "2rem" }}>
-      <h2>{account ? 'Edit Bank Account' : 'Create Bank Account'}</h2>
-      <form onSubmit={handleSubmit} style={{ display: "grid", gap: "1rem", marginTop: "1rem" }}>
-        <div>
-          <label>Bank Name</label>
-          <input type="text" className="form-control" value={bankName} onChange={(e) => setBankName(e.target.value)} required />
-        </div>
-        <div>
-          <label>Account Holder Name</label>
-          <input type="text" className="form-control" value={accountHolder} onChange={(e) => setAccountHolder(e.target.value)} required />
-        </div>
-        <div>
-          <label>Account Number</label>
-          <input type="text" className="form-control" value={accountNumber} onChange={(e) => setAccountNumber(e.target.value)} required />
-        </div>
-        <div>
-          <label>Account Type</label>
-          <input type="text" className="form-control" value={accountType} onChange={(e) => setAccountType(e.target.value)} />
-        </div>
-        <div>
-          <label>Balance</label>
-          <input type="number" className="form-control" value={balance} onChange={(e) => setBalance(e.target.value)} required />
-        </div>
-        <button type="submit" className="btn btn-primary" style={{ backgroundColor: "#2563eb", color: "#fff", padding: "0.625rem", border: "none", borderRadius: "0.5rem", fontWeight: "600", cursor: "pointer" }}>
+    <section className="form-container">
+      <h2>{account && account.id ? "Edit Bank Account" : "Bank Account"}</h2>
+
+      <form onSubmit={handleSubmit}>
+        <label htmlFor="bank-number">Account Number</label>
+        <input
+          id="bank-number"
+          type="text"
+          placeholder="Enter Account Number"
+          value={accountNumber}
+          onChange={(e) => setAccountNumber(e.target.value)}
+          required
+        />
+
+        <label htmlFor="bank-name">Bank Name</label>
+        <input
+          id="bank-name"
+          type="text"
+          placeholder="Enter Bank Name"
+          value={bankName}
+          onChange={(e) => setBankName(e.target.value)}
+          required
+        />
+
+        <label htmlFor="account-holder">Account Holder Name</label>
+        <input
+          id="account-holder"
+          type="text"
+          placeholder="Enter Account Holder Name"
+          value={accountHolder}
+          onChange={(e) => setAccountHolder(e.target.value)}
+          required
+        />
+
+        <label htmlFor="account-type">Account Type</label>
+        <input
+          id="account-type"
+          type="text"
+          placeholder="Enter Account Type"
+          value={accountType}
+          onChange={(e) => setAccountType(e.target.value)}
+        />
+
+        <label htmlFor="balance">Balance</label>
+        <input
+          id="balance"
+          type="number"
+          placeholder="Enter Balance"
+          value={balance}
+          onChange={(e) => setBalance(e.target.value)}
+        />
+
+        <button type="submit" className="btn btn-primary">
           Save Bank Account
         </button>
       </form>
-    </div>
+    </section>
   );
 };
 
