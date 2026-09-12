@@ -125,12 +125,19 @@ function Register() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [message, setMessage] = useState("");
 
   const navigate = useNavigate();
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+
+    // Validate that password and confirm password match
+    if (password !== confirmPassword) {
+      setMessage("Passwords do not match!");
+      return;
+    }
 
     try {
       await authService.register({
@@ -153,10 +160,7 @@ function Register() {
 
   return (
     <main className="auth-shell auth-shell--register">
-      {/* Left Side */}
       <section className="auth-card auth-card--form">
-
-        {/* Logo */}
         <div
           className="auth-brand"
           style={{
@@ -169,7 +173,6 @@ function Register() {
           }}
         >
           <div className="auth-brand-mark">PP</div>
-
           <span
             style={{
               fontSize: "2.6rem",
@@ -183,47 +186,53 @@ function Register() {
         </div>
 
         <h3 className="auth-title">Create Account</h3>
-
         <p className="auth-subtitle">
           Sign up to begin your automated savings journey.
         </p>
 
         <form className="auth-form" onSubmit={handleSubmit}>
           <label htmlFor="register-username">Username</label>
-
           <input
             id="register-username"
             type="text"
-            placeholder="Enter username"
+            placeholder="Username"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             required
           />
 
-          <label htmlFor="register-email">Email</label>
-
+          <label htmlFor="register-email">E-Mail</label>
           <input
             id="register-email"
             type="email"
-            placeholder="Enter email"
+            placeholder="E-Mail"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
           />
 
           <label htmlFor="register-password">Password</label>
-
           <input
             id="register-password"
             type="password"
-            placeholder="Enter password"
+            placeholder="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
           />
 
+          <label htmlFor="register-confirm-password">Confirm Password</label>
+          <input
+            id="register-confirm-password"
+            type="password"
+            placeholder="Confirm Password"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            required
+          />
+
           <button type="submit" className="auth-primary-btn">
-            Register
+            Create Account
           </button>
 
           {message && (
@@ -232,27 +241,16 @@ function Register() {
             </p>
           )}
 
-          <p
-            style={{
-              marginTop: "16px",
-              textAlign: "center",
-            }}
-          >
-            Already have an account?{" "}
-            <Link to="/login">Login</Link>
+          <p style={{ marginTop: "16px", textAlign: "center" }}>
+            Already have an account? <Link to="/login">Login</Link>
           </p>
         </form>
       </section>
 
-      {/* Right Side */}
       <aside className="auth-card auth-card--side auth-card--register-side">
         <div className="auth-side-inner">
           <h2>Already have an account?</h2>
-
-          <p>
-            Login to continue tracking your savings goals and accounts.
-          </p>
-
+          <p>Login to continue tracking your savings goals and accounts.</p>
           <Link to="/login" className="auth-secondary-btn">
             Sign In
           </Link>
