@@ -581,13 +581,13 @@ const SimulationTool = () => {
     <main
       data-testid="simulation-tool"
       style={{
-        maxWidth: "580px",
-        margin: "2.5rem auto",
+        maxWidth: "1200px",
+        margin: "0 auto",
         background: "#ffffff",
         borderRadius: "0.75rem",
         border: "1px solid #e2e8f0",
-        padding: "2rem",
-        boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -2px rgba(0, 0, 0, 0.03)"
+        padding: "1.75rem",
+        boxShadow: "0 1px 3px rgba(0, 0, 0, 0.05)"
       }}
     >
       <div style={{ marginBottom: "1.75rem", textAlign: "left" }}>
@@ -613,7 +613,7 @@ const SimulationTool = () => {
         </p>
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem", maxWidth: "580px" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: "0.375rem" }}>
           <label
             htmlFor="purchase-amount"
@@ -684,17 +684,16 @@ const SimulationTool = () => {
           className="btn btn-primary"
           onClick={handleSimulate}
           style={{
-            width: "100%",
-            padding: "0.75rem 1.5rem",
+            width: "fit-content",
+            padding: "0.625rem 1.25rem",
             borderRadius: "0.5rem",
             backgroundColor: "#2563eb",
             color: "#ffffff",
             fontWeight: "600",
-            fontSize: "0.9375rem",
+            fontSize: "0.875rem",
             border: "none",
             cursor: "pointer",
-            boxShadow: "0 2px 4px rgba(37, 99, 235, 0.25)",
-            transition: "background-color 0.15s ease",
+            boxShadow: "0 1px 2px rgba(37, 99, 235, 0.2)",
             marginTop: "0.5rem"
           }}
         >
@@ -711,7 +710,7 @@ const SimulationTool = () => {
             background: "#f0fdf4",
             border: "1px solid #bbf7d0",
             borderRadius: "0.75rem",
-            textAlign: "center",
+            maxWidth: "580px",
             boxShadow: "0 1px 3px rgba(0, 0, 0, 0.03)"
           }}
         >
