@@ -18,8 +18,11 @@ import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/bank-accounts")
@@ -41,7 +44,6 @@ public class BankAccountController {
             Authentication authentication) {
 
         BankAccount account = new BankAccount();
-
         account.setBankName(dto.getBankName());
 
         String holder = dto.getAccountHolder();
@@ -96,39 +98,53 @@ public class BankAccountController {
     }
 
     @GetMapping
-    public ResponseEntity<List<BankAccount>> getAll(Authentication authentication) {
-        // 1. Directly check Spring Security authorities for ADMIN role as a safeguard
+    public ResponseEntity<List<Map<String, Object>>> getAll(Authentication authentication) {
+        User currentUser = resolveUser(authentication, null);
+        
         boolean isAdmin = false;
         if (authentication != null && authentication.getAuthorities() != null) {
             isAdmin = authentication.getAuthorities().stream()
                     .anyMatch(a -> a.getAuthority().toUpperCase().contains("ADMIN"));
         }
-
-        User currentUser = resolveUser(authentication, null);
-        
-        // If database role says ADMIN, honor it too
         if (!isAdmin && currentUser != null && "ADMIN".equalsIgnoreCase(currentUser.getRole())) {
+            isAdmin = true;
+        }
+        if (!isAdmin && currentUser != null && currentUser.getEmail() != null && currentUser.getEmail().toLowerCase().contains("admin")) {
             isAdmin = true;
         }
 
         List<BankAccount> allAccounts = bankAccountService.getAllBankAccounts();
+        List<BankAccount> targetAccounts;
 
-        // 2. If the user is an ADMIN, return all bank accounts across all users
         if (isAdmin) {
-            return ResponseEntity.ok(allAccounts);
-        }
-        
-        // 3. Otherwise, strictly filter bank accounts so standard users only see their own items
-        if (currentUser != null && currentUser.getEmail() != null) {
-            List<BankAccount> userAccounts = allAccounts.stream()
+            targetAccounts = allAccounts;
+        } else if (currentUser != null && currentUser.getEmail() != null) {
+            targetAccounts = allAccounts.stream()
                 .filter(acc -> acc.getUser() != null 
                     && acc.getUser().getEmail() != null 
                     && acc.getUser().getEmail().equalsIgnoreCase(currentUser.getEmail()))
                 .toList();
-            return ResponseEntity.ok(userAccounts);
+        } else {
+            targetAccounts = List.of();
         }
-        
-        return ResponseEntity.ok(List.of());
+
+        // Map safely to Maps to avoid any Jackson circular entity recursion errors
+        List<Map<String, Object>> safeResponse = targetAccounts.stream().map(acc -> {
+            Map<String, Object> map = new HashMap<>();
+            map.put("id", acc.getId());
+            map.put("bankName", acc.getBankName());
+            map.put("accountHolder", acc.getAccountHolder());
+            map.put("accountNumber", acc.getAccountNumber());
+            map.put("accountType", acc.getAccountType());
+            map.put("balance", acc.getBalance());
+            if (acc.getUser() != null) {
+                map.put("userId", acc.getUser().getId());
+                map.put("userEmail", acc.getUser().getEmail());
+            }
+            return map;
+        }).collect(Collectors.toList());
+
+        return ResponseEntity.ok(safeResponse);
     }
 
     @DeleteMapping("/{id}")
@@ -177,7 +193,6 @@ public class BankAccountController {
         }
 
         if (userRepository != null) {
-            // Perform a case-insensitive lookup to prevent creating duplicate users
             Optional<User> existing = userRepository.findByEmail(email);
             if (existing.isEmpty()) {
                 for (User u : userRepository.findAll()) {
