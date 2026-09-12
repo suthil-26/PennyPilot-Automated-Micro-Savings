@@ -166,7 +166,14 @@ function DashboardSidebarLayout({ children }) {
   const currentRole = String(auth.role || localStorage.getItem("role") || "USER").toUpperCase();
   
   const user = auth.user || JSON.parse(localStorage.getItem("user") || "{}");
-  const username = user.email ? user.email.split("@")[0] : (localStorage.getItem("username") || "praveen");
+  
+  // Dynamically derive username without hardcoding "praveen"
+  const username = 
+    user.username || 
+    user.name || 
+    (user.email ? user.email.split("@")[0] : null) || 
+    localStorage.getItem("username") || 
+    (user.email ? user.email : "User");
 
   const navItems = [
     { name: "Home", path: "/dashboard", icon: "🏠" },
