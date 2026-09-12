@@ -193,7 +193,7 @@
 import React, { useEffect, useState } from "react";
 import bankAccountService from "../../services/bankAccountService";
 
-const BankAccountForm = ({ account, onSaved }) => {
+const BankAccountForm = ({ account, onSaved, onClose }) => {
   const [bankName, setBankName] = useState("");
   const [accountHolder, setAccountHolder] = useState("");
   const [accountNumber, setAccountNumber] = useState("");
@@ -241,7 +241,9 @@ const BankAccountForm = ({ account, onSaved }) => {
         await bankAccountService.create(payload);
       }
 
+      // Trigger parent refresh
       if (onSaved) onSaved();
+      if (onClose) onClose();
 
       setBankName("");
       setAccountHolder("");
@@ -249,64 +251,79 @@ const BankAccountForm = ({ account, onSaved }) => {
       setAccountType("");
       setBalance("");
     } catch (err) {
-      console.error(err);
+      console.error("Failed to save bank account:", err);
     }
   };
 
   return (
-    <section className="form-container">
+    <section className="form-container" style={{ background: "#ffffff", borderRadius: "0.75rem", border: "1px solid #e2e8f0", padding: "1.75rem", marginBottom: "2rem" }}>
       <h2>{account && account.id ? "Edit Bank Account" : "Bank Account"}</h2>
 
-      <form onSubmit={handleSubmit}>
-        <label htmlFor="bank-number">Account Number</label>
-        <input
-          id="bank-number"
-          type="text"
-          placeholder="Enter Account Number"
-          value={accountNumber}
-          onChange={(e) => setAccountNumber(e.target.value)}
-          required
-        />
+      <form onSubmit={handleSubmit} style={{ display: "grid", gap: "1rem", marginTop: "1rem" }}>
+        <div>
+          <label htmlFor="bank-number">Account Number</label>
+          <input
+            id="bank-number"
+            className="form-control"
+            type="text"
+            placeholder="Enter Account Number"
+            value={accountNumber}
+            onChange={(e) => setAccountNumber(e.target.value)}
+            required
+          />
+        </div>
 
-        <label htmlFor="bank-name">Bank Name</label>
-        <input
-          id="bank-name"
-          type="text"
-          placeholder="Enter Bank Name"
-          value={bankName}
-          onChange={(e) => setBankName(e.target.value)}
-          required
-        />
+        <div>
+          <label htmlFor="bank-name">Bank Name</label>
+          <input
+            id="bank-name"
+            className="form-control"
+            type="text"
+            placeholder="Enter Bank Name"
+            value={bankName}
+            onChange={(e) => setBankName(e.target.value)}
+            required
+          />
+        </div>
 
-        <label htmlFor="account-holder">Account Holder Name</label>
-        <input
-          id="account-holder"
-          type="text"
-          placeholder="Enter Account Holder Name"
-          value={accountHolder}
-          onChange={(e) => setAccountHolder(e.target.value)}
-          required
-        />
+        <div>
+          <label htmlFor="account-holder">Account Holder Name</label>
+          <input
+            id="account-holder"
+            className="form-control"
+            type="text"
+            placeholder="Enter Account Holder Name"
+            value={accountHolder}
+            onChange={(e) => setAccountHolder(e.target.value)}
+            required
+          />
+        </div>
 
-        <label htmlFor="account-type">Account Type</label>
-        <input
-          id="account-type"
-          type="text"
-          placeholder="Enter Account Type"
-          value={accountType}
-          onChange={(e) => setAccountType(e.target.value)}
-        />
+        <div>
+          <label htmlFor="account-type">Account Type</label>
+          <input
+            id="account-type"
+            className="form-control"
+            type="text"
+            placeholder="Enter Account Type"
+            value={accountType}
+            onChange={(e) => setAccountType(e.target.value)}
+          />
+        </div>
 
-        <label htmlFor="balance">Balance</label>
-        <input
-          id="balance"
-          type="number"
-          placeholder="Enter Balance"
-          value={balance}
-          onChange={(e) => setBalance(e.target.value)}
-        />
+        <div>
+          <label htmlFor="balance">Balance</label>
+          <input
+            id="balance"
+            className="form-control"
+            type="number"
+            placeholder="Enter Balance"
+            value={balance}
+            onChange={(e) => setBalance(e.target.value)}
+          />
+        </div>
 
-        <button type="submit" className="btn btn-primary">
+        <button type="submit" className="btn btn-primary" style={{ backgroundColor: "#2563eb", color: "#fff", padding: "0.625rem", border: "none", borderRadius: "0.5rem", fontWeight: "600", cursor: "pointer" }}>
           Save Bank Account
         </button>
       </form>

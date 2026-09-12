@@ -134,8 +134,8 @@ function AccountsPage() {
   };
 
   return (
-    <main>
-      <BankAccountForm account={editingAccount} onSaved={refresh} />
+    <main className="p-6">
+      <BankAccountForm account={editingAccount} onSaved={refresh} onClose={refresh} />
       <BankAccountList onEdit={setEditingAccount} refreshKey={refreshKey} />
     </main>
   );
