@@ -97,16 +97,28 @@ public class BankAccountController {
 
     @GetMapping
     public ResponseEntity<List<BankAccount>> getAll(Authentication authentication) {
-        // Resolve the active user from the token/session
+        // 1. Directly check Spring Security authorities for ADMIN role as a safeguard
+        boolean isAdmin = false;
+        if (authentication != null && authentication.getAuthorities() != null) {
+            isAdmin = authentication.getAuthorities().stream()
+                    .anyMatch(a -> a.getAuthority().toUpperCase().contains("ADMIN"));
+        }
+
         User currentUser = resolveUser(authentication, null);
+        
+        // If database role says ADMIN, honor it too
+        if (!isAdmin && currentUser != null && "ADMIN".equalsIgnoreCase(currentUser.getRole())) {
+            isAdmin = true;
+        }
+
         List<BankAccount> allAccounts = bankAccountService.getAllBankAccounts();
 
-        // If the logged-in user is an ADMIN, let them see all bank accounts across all users
-        if (currentUser != null && "ADMIN".equalsIgnoreCase(currentUser.getRole())) {
+        // 2. If the user is an ADMIN, return all bank accounts across all users
+        if (isAdmin) {
             return ResponseEntity.ok(allAccounts);
         }
         
-        // Otherwise, strictly filter bank accounts so standard users only see their own items
+        // 3. Otherwise, strictly filter bank accounts so standard users only see their own items
         if (currentUser != null && currentUser.getEmail() != null) {
             List<BankAccount> userAccounts = allAccounts.stream()
                 .filter(acc -> acc.getUser() != null 
@@ -165,7 +177,17 @@ public class BankAccountController {
         }
 
         if (userRepository != null) {
+            // Perform a case-insensitive lookup to prevent creating duplicate users
             Optional<User> existing = userRepository.findByEmail(email);
+            if (existing.isEmpty()) {
+                for (User u : userRepository.findAll()) {
+                    if (u.getEmail() != null && u.getEmail().equalsIgnoreCase(email)) {
+                        existing = Optional.of(u);
+                        break;
+                    }
+                }
+            }
+
             if (existing.isPresent()) {
                 return existing.get();
             }
