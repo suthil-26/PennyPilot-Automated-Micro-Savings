@@ -1,6 +1,8 @@
 package com.example.demo.model;
 
 import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "tbl_bank_accounts")
@@ -27,10 +29,14 @@ public class BankAccount {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
+    // Added to allow cascading deletes when a bank account with associated transfers is removed
+    @OneToMany(mappedBy = "bankAccount", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Transfer> transfers = new ArrayList<>();
+
     public BankAccount() {}
 
     public BankAccount(String bankName, String accountHolder, String accountNumber,
-                       String accountType, Double balance, User user) {
+                        String accountType, Double balance, User user) {
         this.bankName = bankName;
         this.accountHolder = accountHolder;
         this.accountNumber = accountNumber;
@@ -59,4 +65,7 @@ public class BankAccount {
 
     public User getUser() { return user; }
     public void setUser(User user) { this.user = user; }
+
+    public List<Transfer> getTransfers() { return transfers; }
+    public void setTransfers(List<Transfer> transfers) { this.transfers = transfers; }
 }
