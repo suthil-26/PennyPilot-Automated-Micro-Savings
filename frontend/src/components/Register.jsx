@@ -124,7 +124,6 @@ import authService from "../services/authService";
 function Register() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState("USER");
   const [message, setMessage] = useState("");
 
   const navigate = useNavigate();
@@ -133,10 +132,11 @@ function Register() {
     event.preventDefault();
 
     try {
+      // Role is no longer sent from frontend payload, 
+      // ensuring public users are always forced to standard "USER" on the backend.
       await authService.register({
         email,
         password,
-        role,
       });
 
       setMessage("Registration successful");
@@ -210,17 +210,6 @@ function Register() {
             onChange={(e) => setPassword(e.target.value)}
             required
           />
-
-          <label htmlFor="register-role">Role</label>
-
-          <select
-            id="register-role"
-            value={role}
-            onChange={(e) => setRole(e.target.value)}
-          >
-            <option value="USER">USER</option>
-            <option value="ADMIN">ADMIN</option>
-          </select>
 
           <button type="submit" className="auth-primary-btn">
             Register
