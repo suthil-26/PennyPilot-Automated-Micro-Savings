@@ -331,7 +331,7 @@ function GoalsPage() {
   };
 
   return (
-    <main>
+    <main style={{ maxWidth: "1200px", margin: "0 auto" }}>
       <SavingGoalForm
         key={editingGoal?.id || "new"}
         goal={editingGoal}
@@ -355,7 +355,7 @@ function RulesPage() {
   };
 
   return (
-    <main>
+    <main style={{ maxWidth: "1200px", margin: "0 auto" }}>
       <SavingRuleForm rule={editingRule} onSaved={refresh} />
       <SavingRuleList onEdit={setEditingRule} refreshKey={refreshKey} />
     </main>
@@ -372,7 +372,7 @@ function AccountsPage() {
   };
 
   return (
-    <main className="p-6">
+    <main style={{ maxWidth: "1200px", margin: "0 auto" }}>
       <BankAccountForm account={editingAccount} onSaved={refresh} onClose={refresh} />
       <BankAccountList onEdit={setEditingAccount} refreshKey={refreshKey} />
     </main>
@@ -389,13 +389,12 @@ function TransfersPage() {
   };
 
   return (
-    <main className="p-6">
+    <main style={{ maxWidth: "1200px", margin: "0 auto" }}>
       {!isAdmin && <TransferForm onSaved={refresh} />}
       <TransferList role={role} isAdmin={isAdmin} refreshKey={refreshKey} />
     </main>
   );
 }
-
 // Professional Sidebar Shell Component matching your reference design
 function DashboardSidebarLayout({ children, role, isAdmin }) {
   const location = useLocation();
