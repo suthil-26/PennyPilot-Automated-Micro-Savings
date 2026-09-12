@@ -40,23 +40,7 @@ function Navbar() {
   });
 
   return (
-    <nav
-      className="navbar"
-      style={{
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        backgroundColor: "#0f172a",
-        padding: "0.875rem 2rem",
-        boxShadow: "0 2px 10px rgba(0, 0, 0, 0.15)",
-        borderBottom: "1px solid #1e293b",
-        position: "sticky",
-        top: 0,
-        zIndex: 100,
-        flexWrap: "wrap",
-        gap: "1rem",
-      }}
-    >
+    <nav className="navbar">
       <NavLink
         to="/dashboard"
         className="logo"
