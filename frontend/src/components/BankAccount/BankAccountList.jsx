@@ -61,13 +61,17 @@ const BankAccountList = ({ onEdit, refreshKey }) => {
           <p>No bank accounts found.</p>
         ) : (
           accounts.map((account, index) => (
-            <div key={account.id || index} className="insight-card">
+            <div 
+              key={account.id || index} 
+              className="insight-card"
+              data-testid="bank-account-card"
+            >
               <h4>{account.bankName}</h4>
               <hr />
               <p>Account Holder: {account.accountHolder}</p>
               <p>Account Number: {account.accountNumber}</p>
               <p>
-                <b>Balance:</b> {account.balance}
+                <b>Balance:</b> ${account.balance}
               </p>
 
               {isAdmin && (
