@@ -65,7 +65,6 @@ public class BankAccountController {
             @RequestBody BankAccountDTO dto,
             Authentication authentication) {
 
-        // Fetch existing account or handle via service/repository if available
         List<BankAccount> allAccounts = bankAccountService.getAllBankAccounts();
         BankAccount existingAccount = allAccounts.stream()
                 .filter(acc -> acc.getId().equals(id))
@@ -98,8 +97,8 @@ public class BankAccountController {
 
     @GetMapping
     public ResponseEntity<List<BankAccount>> getAll(Authentication authentication) {
-        // If an admin requests, or if your service returns all accounts, serve them cleanly
-        return ResponseEntity.ok(bankAccountService.getAllBankAccounts());
+        List<BankAccount> accounts = bankAccountService.getAllBankAccounts();
+        return ResponseEntity.ok(accounts);
     }
 
     @DeleteMapping("/{id}")
