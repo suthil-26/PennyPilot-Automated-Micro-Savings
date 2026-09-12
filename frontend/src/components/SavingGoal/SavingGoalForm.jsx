@@ -225,27 +225,6 @@ const SavingGoalForm = ({
     }
   };
 
-  // Small colored icon-badge used before each field label
-  const FieldIcon = ({ bg, color, children }) => (
-    <span
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        justifyContent: "center",
-        width: "1.75rem",
-        height: "1.75rem",
-        borderRadius: "0.5rem",
-        background: bg,
-        color: color,
-        fontSize: "0.9rem",
-        marginRight: "0.5rem",
-        flexShrink: 0,
-      }}
-    >
-      {children}
-    </span>
-  );
-
   return (
     <div
       ref={wrapperRef}
@@ -276,11 +255,7 @@ const SavingGoalForm = ({
 
         <form onSubmit={handleSubmit} style={{ display: "grid", gap: "1rem" }}>
           <div>
-            <label
-              htmlFor="goal-title"
-              style={{ display: "flex", alignItems: "center", fontSize: "0.875rem", fontWeight: "600", color: "#1e293b", marginBottom: "0.5rem" }}
-            >
-              <FieldIcon bg="#dbeafe" color="#2563eb">🏠</FieldIcon>
+            <label htmlFor="goal-title" style={{ display: "block", fontSize: "0.875rem", fontWeight: "600", color: "#1e293b", marginBottom: "0.35rem" }}>
               Goal Title
             </label>
             <input
@@ -288,38 +263,17 @@ const SavingGoalForm = ({
               ref={titleInputRef}
               type="text"
               className="form-control"
-              placeholder="Enter goal title (e.g. Travel, Car, House)"
+              placeholder="SavingGoal Title"
               required
               autoFocus={!!effectiveEditId}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              style={{
-                width: "100%",
-                padding: "0.625rem 0.875rem",
-                borderRadius: "0.5rem",
-                border: "1px solid #cbd5e1",
-                outline: "none",
-                boxSizing: "border-box",
-                fontSize: "0.9rem",
-                transition: "border-color 0.15s ease, box-shadow 0.15s ease",
-              }}
-              onFocus={(e) => {
-                e.target.style.borderColor = "#2563eb";
-                e.target.style.boxShadow = "0 0 0 3px rgba(37,99,235,0.12)";
-              }}
-              onBlur={(e) => {
-                e.target.style.borderColor = "#cbd5e1";
-                e.target.style.boxShadow = "none";
-              }}
+              style={{ width: "100%", padding: "0.625rem 0.875rem", borderRadius: "0.5rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box" }}
             />
           </div>
 
           <div>
-            <label
-              htmlFor="target-amount"
-              style={{ display: "flex", alignItems: "center", fontSize: "0.875rem", fontWeight: "600", color: "#1e293b", marginBottom: "0.5rem" }}
-            >
-              <FieldIcon bg="#dcfce7" color="#16a34a">📊</FieldIcon>
+            <label htmlFor="target-amount" style={{ display: "block", fontSize: "0.875rem", fontWeight: "600", color: "#1e293b", marginBottom: "0.35rem" }}>
               Target Amount
             </label>
             <input
@@ -328,37 +282,16 @@ const SavingGoalForm = ({
               className="form-control"
               step="0.01"
               min="0"
-              placeholder="Enter target amount"
+              placeholder="Enter Target Amount"
               required
               value={targetAmount}
               onChange={(e) => setTargetAmount(e.target.value)}
-              style={{
-                width: "100%",
-                padding: "0.625rem 0.875rem",
-                borderRadius: "0.5rem",
-                border: "1px solid #cbd5e1",
-                outline: "none",
-                boxSizing: "border-box",
-                fontSize: "0.9rem",
-                transition: "border-color 0.15s ease, box-shadow 0.15s ease",
-              }}
-              onFocus={(e) => {
-                e.target.style.borderColor = "#2563eb";
-                e.target.style.boxShadow = "0 0 0 3px rgba(37,99,235,0.12)";
-              }}
-              onBlur={(e) => {
-                e.target.style.borderColor = "#cbd5e1";
-                e.target.style.boxShadow = "none";
-              }}
+              style={{ width: "100%", padding: "0.625rem 0.875rem", borderRadius: "0.5rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box" }}
             />
           </div>
 
           <div>
-            <label
-              htmlFor="current-amount"
-              style={{ display: "flex", alignItems: "center", fontSize: "0.875rem", fontWeight: "600", color: "#1e293b", marginBottom: "0.5rem" }}
-            >
-              <FieldIcon bg="#ede9fe" color="#7c3aed">🛡️</FieldIcon>
+            <label htmlFor="current-amount" style={{ display: "block", fontSize: "0.875rem", fontWeight: "600", color: "#1e293b", marginBottom: "0.35rem" }}>
               Current Amount
             </label>
             <input
@@ -367,49 +300,28 @@ const SavingGoalForm = ({
               className="form-control"
               step="0.01"
               min="0"
-              placeholder="Enter current amount (optional)"
+              placeholder="Enter Current Amount"
               value={currentAmount}
               onChange={handleCurrentAmountChange}
-              style={{
-                width: "100%",
-                padding: "0.625rem 0.875rem",
-                borderRadius: "0.5rem",
-                border: "1px solid #cbd5e1",
-                outline: "none",
-                boxSizing: "border-box",
-                fontSize: "0.9rem",
-                transition: "border-color 0.15s ease, box-shadow 0.15s ease",
-              }}
-              onFocus={(e) => {
-                e.target.style.borderColor = "#2563eb";
-                e.target.style.boxShadow = "0 0 0 3px rgba(37,99,235,0.12)";
-              }}
-              onBlur={(e) => {
-                e.target.style.borderColor = "#cbd5e1";
-                e.target.style.boxShadow = "none";
-              }}
+              style={{ width: "100%", padding: "0.625rem 0.875rem", borderRadius: "0.5rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box" }}
             />
           </div>
 
-          <button
-            type="submit"
+          <button 
+            type="submit" 
             className="btn btn-primary"
-            style={{
-              backgroundColor: "#2563eb",
-              color: "#fff",
-              padding: "0.7rem 1.25rem",
-              border: "none",
-              borderRadius: "0.5rem",
-              fontWeight: "600",
-              fontSize: "0.9rem",
+            style={{ 
+              backgroundColor: "#2563eb", 
+              color: "#fff", 
+              padding: "0.625rem 1.25rem", 
+              border: "none", 
+              borderRadius: "0.5rem", 
+              fontWeight: "600", 
               cursor: "pointer",
               boxShadow: "0 1px 2px rgba(37, 99, 235, 0.2)",
               marginTop: "0.5rem",
-              width: "fit-content",
-              transition: "background-color 0.15s ease",
+              width: "fit-content"
             }}
-            onMouseEnter={(e) => (e.target.style.backgroundColor = "#1d4ed8")}
-            onMouseLeave={(e) => (e.target.style.backgroundColor = "#2563eb")}
           >
             Save SavingGoal
           </button>
@@ -417,36 +329,11 @@ const SavingGoalForm = ({
       </div>
 
       {/* Side Banner Card Matching Reference Image */}
-      <div
-        style={{
-          background: "linear-gradient(180deg, #eff6ff 0%, #f8fafc 100%)",
-          borderRadius: "0.75rem",
-          border: "1px solid #e2e8f0",
-          padding: "1.5rem 1.25rem",
-          textAlign: "center",
-        }}
-      >
-        <div
-          style={{
-            width: "3.5rem",
-            height: "3.5rem",
-            margin: "0 auto 0.75rem",
-            borderRadius: "50%",
-            background: "#2563eb",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontSize: "1.5rem",
-            boxShadow: "0 4px 10px rgba(37,99,235,0.25)",
-          }}
-        >
-          🎯
-        </div>
-        <h4 style={{ fontSize: "1rem", fontWeight: "700", color: "#0f172a", margin: "0 0 0.25rem 0" }}>
-          Small steps. Big dreams.
-        </h4>
+      <div style={{ background: "#f8fafc", borderRadius: "0.5rem", border: "1px solid #e2e8f0", padding: "1.25rem", textAlign: "center" }}>
+        <div style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>🎯</div>
+        <h4 style={{ fontSize: "1rem", fontWeight: "700", color: "#0f172a", margin: "0 0 0.25rem 0" }}>Small steps. Big dreams.</h4>
         <p style={{ fontSize: "0.8rem", color: "#64748b", margin: "0 0 1rem 0" }}>Let's make it happen!</p>
-        <div style={{ textAlign: "left", fontSize: "0.8125rem", color: "#334155", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+        <div style={{ textAlign: "left", fontSize: "0.8125rem", color: "#475569", display: "flex", flexDirection: "column", gap: "0.35rem" }}>
           <span>✅ Track your progress</span>
           <span>✅ Stay consistent</span>
           <span>✅ Achieve your goals</span>
