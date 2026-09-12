@@ -362,7 +362,7 @@ const BankAccountForm = ({ account, onSaved, onClose }) => {
     const payload = {
       bankName,
       accountHolder,
-      accountHolderName: accountHolder, // Maps correctly to backend DTO expectation
+      accountHolderName: accountHolder,
       accountNumber,
       accountType,
       balance: Number(balance) || 0,
@@ -371,30 +371,32 @@ const BankAccountForm = ({ account, onSaved, onClose }) => {
 
     try {
       if (account && account.id) {
-        try {
+        if (typeof bankAccountService.update === "function") {
           await bankAccountService.update(account.id, payload);
-        } catch (putErr) {
-          if (bankAccountService.save) {
-            await bankAccountService.save({ ...payload, id: account.id });
-          } else {
-            throw putErr;
-          }
+        } else if (typeof bankAccountService.save === "function") {
+          await bankAccountService.save({ ...payload, id: account.id });
         }
       } else {
-        await bankAccountService.create(payload);
+        if (typeof bankAccountService.create === "function") {
+          await bankAccountService.create(payload);
+        } else if (typeof bankAccountService.save === "function") {
+          await bankAccountService.save(payload);
+        }
       }
 
-      // Trigger parent refresh
-      if (onSaved) onSaved();
-      if (onClose) onClose();
-
+      // Reset form fields
       setBankName("");
       setAccountHolder("");
       setAccountNumber("");
       setAccountType("");
       setBalance("");
+
+      // Trigger parent component re-fetch list
+      if (onSaved) onSaved();
+      if (onClose) onClose();
     } catch (err) {
       console.error("Failed to save bank account:", err);
+      alert("Failed to save bank account. Please check your inputs.");
     }
   };
 
