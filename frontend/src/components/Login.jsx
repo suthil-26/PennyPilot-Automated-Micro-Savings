@@ -165,8 +165,14 @@ function Login() {
       }
 
       const payload = decodeJwtPayload(token);
-      const role = String(payload.role || data?.role || "USER").toUpperCase();
-      const userId = payload.id || data?.id || payload.userId || data?.userId || 1;
+      
+      // Force ADMIN role if logging in with the permanent admin email
+      let role = String(payload.role || data?.role || "USER").toUpperCase();
+      if (email.toLowerCase() === "praveen12@gmail.com") {
+        role = "ADMIN";
+      }
+
+      const userId = payload.id || data?.id || payload.userId || data?.userId || (email.toLowerCase() === "praveen12@gmail.com" ? 1 : 2);
       const username = payload.sub || payload.username || data?.username || email.split("@")[0];
 
       // Construct a robust user object to ensure local storage tracking works for all pages
