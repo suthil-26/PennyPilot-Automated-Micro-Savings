@@ -1,5 +1,6 @@
 package com.example.demo.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 
@@ -22,14 +23,17 @@ public class Transfer {
 
     @ManyToOne
     @JoinColumn(name = "bank_account_id", nullable = false)
+    @JsonIgnoreProperties({"transfers", "user"})
     private BankAccount bankAccount;
 
     @ManyToOne
     @JoinColumn(name = "saving_goal_id")
+    @JsonIgnoreProperties({"transfers", "user"})
     private SavingGoal savingGoal;
 
     @ManyToOne
     @JoinColumn(name = "user_id")
+    @JsonIgnoreProperties({"transfers", "bankAccounts", "savingGoals", "password"})
     private User user;
 
     public Transfer() {
