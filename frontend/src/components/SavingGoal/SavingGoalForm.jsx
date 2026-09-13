@@ -232,118 +232,122 @@ const SavingGoalForm = ({
       className="form-container"
       style={{
         background: "#ffffff",
-        borderRadius: "0.75rem",
+        borderRadius: "1rem",
         border: "1px solid #e2e8f0",
-        padding: "1.75rem",
-        boxShadow: "0 1px 3px rgba(0, 0, 0, 0.05)",
+        padding: "2.5rem 2rem",
+        boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -2px rgba(0, 0, 0, 0.02)",
         marginBottom: "2rem",
         display: "grid",
-        gridTemplateColumns: "1fr 320px",
-        gap: "2rem",
-        alignItems: "start"
+        gridTemplateColumns: "1fr 340px",
+        gap: "3rem",
+        alignItems: "stretch"
       }}
     >
-      <div>
-        <h2 style={{ fontSize: "1.25rem", fontWeight: "700", color: "#0f172a", margin: "0 0 0.35rem 0" }}>
-          {effectiveEditId ? "Edit Saving Goal" : "Create Saving Goal"}
-        </h2>
-        <p style={{ color: "#64748b", fontSize: "0.875rem", margin: "0 0 1.25rem 0" }}>
-          Set your financial target and start building wealth.
-        </p>
+      <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+        <div>
+          <h2 style={{ fontSize: "1.35rem", fontWeight: "800", color: "#0f172a", margin: "0 0 0.25rem 0", letterSpacing: "-0.025em" }}>
+            {effectiveEditId ? "Edit Saving Goal" : "Create Saving Goal"}
+          </h2>
+          <p style={{ color: "#64748b", fontSize: "0.875rem", margin: "0 0 1.75rem 0" }}>
+            Set your financial target and start building wealth.
+          </p>
 
-        <div data-testid="title-preview" style={{ display: "none" }}>{title}</div>
+          <div data-testid="title-preview" style={{ display: "none" }}>{title}</div>
 
-        <form onSubmit={handleSubmit} style={{ display: "grid", gap: "1rem" }}>
-          <div>
-            <label htmlFor="goal-title" style={{ display: "block", fontSize: "0.875rem", fontWeight: "600", color: "#1e293b", marginBottom: "0.35rem" }}>
-              Goal Title
-            </label>
-            <input
-              id="goal-title"
-              ref={titleInputRef}
-              type="text"
-              className="form-control"
-              placeholder="SavingGoal Title"
-              required
-              autoFocus={!!effectiveEditId}
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              style={{ width: "100%", padding: "0.625rem 0.875rem", borderRadius: "0.5rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box", fontSize: "0.9rem" }}
-            />
-          </div>
+          <form onSubmit={handleSubmit} style={{ display: "grid", gap: "1.25rem" }}>
+            <div>
+              <label htmlFor="goal-title" style={{ display: "block", fontSize: "0.8125rem", fontWeight: "700", color: "#1e293b", marginBottom: "0.4rem" }}>
+                Goal Title
+              </label>
+              <input
+                id="goal-title"
+                ref={titleInputRef}
+                type="text"
+                className="form-control"
+                placeholder="SavingGoal Title"
+                required
+                autoFocus={!!effectiveEditId}
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                style={{ width: "100%", padding: "0.75rem 1rem", borderRadius: "0.625rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box", fontSize: "0.875rem", background: "#ffffff" }}
+              />
+            </div>
 
-          <div>
-            <label htmlFor="target-amount" style={{ display: "block", fontSize: "0.875rem", fontWeight: "600", color: "#1e293b", marginBottom: "0.35rem" }}>
-              Target Amount
-            </label>
-            <input
-              id="target-amount"
-              type="number"
-              className="form-control"
-              step="0.01"
-              min="0"
-              placeholder="Enter Target Amount"
-              required
-              value={targetAmount}
-              onChange={(e) => setTargetAmount(e.target.value)}
-              style={{ width: "100%", padding: "0.625rem 0.875rem", borderRadius: "0.5rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box", fontSize: "0.9rem" }}
-            />
-          </div>
+            <div>
+              <label htmlFor="target-amount" style={{ display: "block", fontSize: "0.8125rem", fontWeight: "700", color: "#1e293b", marginBottom: "0.4rem" }}>
+                Target Amount
+              </label>
+              <input
+                id="target-amount"
+                type="number"
+                className="form-control"
+                step="0.01"
+                min="0"
+                placeholder="Enter Target Amount"
+                required
+                value={targetAmount}
+                onChange={(e) => setTargetAmount(e.target.value)}
+                style={{ width: "100%", padding: "0.75rem 1rem", borderRadius: "0.625rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box", fontSize: "0.875rem", background: "#ffffff" }}
+              />
+            </div>
 
-          <div>
-            <label htmlFor="current-amount" style={{ display: "block", fontSize: "0.875rem", fontWeight: "600", color: "#1e293b", marginBottom: "0.35rem" }}>
-              Current Amount
-            </label>
-            <input
-              id="current-amount"
-              type="number"
-              className="form-control"
-              step="0.01"
-              min="0"
-              placeholder="Enter Current Amount"
-              value={currentAmount}
-              onChange={handleCurrentAmountChange}
-              style={{ width: "100%", padding: "0.625rem 0.875rem", borderRadius: "0.5rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box", fontSize: "0.9rem" }}
-            />
-          </div>
+            <div>
+              <label htmlFor="current-amount" style={{ display: "block", fontSize: "0.8125rem", fontWeight: "700", color: "#1e293b", marginBottom: "0.4rem" }}>
+                Current Amount
+              </label>
+              <input
+                id="current-amount"
+                type="number"
+                className="form-control"
+                step="0.01"
+                min="0"
+                placeholder="Enter Current Amount"
+                value={currentAmount}
+                onChange={handleCurrentAmountChange}
+                style={{ width: "100%", padding: "0.75rem 1rem", borderRadius: "0.625rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box", fontSize: "0.875rem", background: "#ffffff" }}
+              />
+            </div>
 
-          <button
-            type="submit"
-            className="btn btn-primary"
-            style={{
-              backgroundColor: "#2563eb",
-              color: "#fff",
-              padding: "0.625rem 1.25rem",
-              border: "none",
-              borderRadius: "0.5rem",
-              fontWeight: "600",
-              cursor: "pointer",
-              boxShadow: "0 1px 2px rgba(37, 99, 235, 0.2)",
-              marginTop: "0.5rem",
-              width: "fit-content"
-            }}
-          >
-            Save SavingGoal
-          </button>
-        </form>
+            <div style={{ paddingTop: "0.5rem" }}>
+              <button
+                type="submit"
+                className="btn btn-primary"
+                style={{
+                  backgroundColor: "#2563eb",
+                  color: "#ffffff",
+                  padding: "0.75rem 1.75rem",
+                  border: "none",
+                  borderRadius: "0.625rem",
+                  fontWeight: "700",
+                  cursor: "pointer",
+                  boxShadow: "0 4px 6px -1px rgba(37, 99, 235, 0.2)",
+                  fontSize: "0.875rem",
+                  width: "fit-content"
+                }}
+              >
+                Save SavingGoal
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
 
       {/* Side Banner Card Matching Reference Image */}
-      <div style={{ background: "linear-gradient(180deg, #eff6ff 0%, #f8fafc 100%)", borderRadius: "0.75rem", border: "1px solid #e2e8f0", padding: "1.75rem 1.25rem", textAlign: "center" }}>
-        <div style={{ fontSize: "2.25rem", marginBottom: "0.5rem" }}>🎯</div>
-        <h4 style={{ fontSize: "1.05rem", fontWeight: "700", color: "#0f172a", margin: "0 0 0.25rem 0" }}>Small steps. Big dreams.</h4>
-        <p style={{ fontSize: "0.8rem", color: "#64748b", margin: "0 0 1.25rem 0" }}>Let's make it happen!</p>
-        <div style={{ textAlign: "left", fontSize: "0.8125rem", color: "#334155", display: "flex", flexDirection: "column", gap: "0.6rem", paddingLeft: "1rem", fontWeight: "500" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-            <span style={{ background: "#22c55e", color: "#fff", width: "16px", height: "16px", display: "inline-flex", alignItems: "center", justifyContent: "center", borderRadius: "4px", fontSize: "10px", fontWeight: "bold" }}>✓</span>
+      <div style={{ background: "linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%)", borderRadius: "1rem", border: "1px solid #e2e8f0", padding: "2.5rem 1.25rem", textAlign: "center", display: "flex", flexDirection: "column", justifyContent: "center" }}>
+        <div style={{ fontSize: "2.75rem", marginBottom: "0.75rem" }}>🎯</div>
+        <h4 style={{ fontSize: "1.15rem", fontWeight: "800", color: "#0f172a", margin: "0 0 0.35rem 0" }}>Small steps. Big dreams.</h4>
+        <p style={{ fontSize: "0.8125rem", color: "#64748b", margin: "0 0 1.75rem 0" }}>Let's make it happen!</p>
+        <div style={{ textAlign: "left", fontSize: "0.8125rem", color: "#334155", display: "flex", flexDirection: "column", gap: "0.85rem", paddingLeft: "1.25rem", fontWeight: "500" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
+            <span style={{ background: "#22c55e", color: "#fff", width: "18px", height: "18px", display: "inline-flex", alignItems: "center", justifyContent: "center", borderRadius: "4px", fontSize: "10px", fontWeight: "bold" }}>✓</span>
             <span>Track your progress</span>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-            <span style={{ background: "#22c55e", color: "#fff", width: "16px", height: "16px", display: "inline-flex", alignItems: "center", justifyContent: "center", borderRadius: "4px", fontSize: "10px", fontWeight: "bold" }}>✓</span>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
+            <span style={{ background: "#22c55e", color: "#fff", width: "18px", height: "18px", display: "inline-flex", alignItems: "center", justifyContent: "center", borderRadius: "4px", fontSize: "10px", fontWeight: "bold" }}>✓</span>
             <span>Stay consistent</span>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-            <span style={{ background: "#22c55e", color: "#fff", width: "16px", height: "16px", display: "inline-flex", alignItems: "center", justifyContent: "center", borderRadius: "4px", fontSize: "10px", fontWeight: "bold" }}>✓</span>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
+            <span style={{ background: "#22c55e", color: "#fff", width: "18px", height: "18px", display: "inline-flex", alignItems: "center", justifyContent: "center", borderRadius: "4px", fontSize: "10px", fontWeight: "bold" }}>✓</span>
             <span>Achieve your goals</span>
           </div>
         </div>
