@@ -31,17 +31,27 @@ public class SavingRuleServiceImpl implements SavingRuleService {
     }
 
    @Override
-public SavingRule update(Long id, SavingRule savingRule) {
+public SavingRule update(Long id, SavingRule updatedRule) {
+    // 1. Fetch the existing saving rule from the database
+    SavingRule existingRule = savingRuleRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("SavingRule not found with id: " + id));
 
-    SavingRule existing = savingRuleRepository.findById(id).orElseThrow();
+    // 2. Update only the mutable fields
+    existingRule.setRuleName(updatedRule.getRuleName());
+    existingRule.setRuleType(updatedRule.getRuleType());
+    existingRule.setMatchPercentage(updatedRule.getMatchPercentage());
+    if (updatedRule.getActive() != null) {
+        existingRule.setActive(updatedRule.getActive());
+    }
 
-    existing.setRuleName(savingRule.getRuleName());
-    existing.setRuleType(savingRule.getRuleType());
-    existing.setMatchPercentage(savingRule.getMatchPercentage());
-    existing.setActive(savingRule.getActive());
-    existing.setUser(savingRule.getUser());
+    // 3. CRITICAL: Preserve the original user if the updated object didn't supply one, 
+    // preventing user_id from turning null and throwing a database error.
+    if (updatedRule.getUser() != null) {
+        existingRule.setUser(updatedRule.getUser());
+    }
 
-    return savingRuleRepository.save(existing);
+    // 4. Save and return the updated entity
+    return savingRuleRepository.save(existingRule);
 }
 
     @Override
