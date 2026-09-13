@@ -4,11 +4,12 @@ import com.example.demo.dto.TransferDTO;
 import com.example.demo.model.BankAccount;
 import com.example.demo.model.SavingGoal;
 import com.example.demo.model.Transfer;
+import com.example.demo.model.User;
 import com.example.demo.repository.BankAccountRepository;
 import com.example.demo.repository.SavingGoalRepository;
 import com.example.demo.repository.TransferRepository;
+import com.example.demo.repository.UserRepository;
 import com.example.demo.service.TransferService;
-
 
 import jakarta.transaction.Transactional;
 
@@ -31,9 +32,14 @@ public class TransferServiceImpl implements TransferService {
     @Autowired(required = false)
     private SavingGoalRepository savingGoalRepository;
 
+    // NEW
+    @Autowired
+    private UserRepository userRepository;
+
     @Override
     @Transactional
     public Transfer create(TransferDTO dto) {
+
         if (dto.getBankAccountId() == null) {
             throw new RuntimeException("Bank Account ID is required for transfer");
         }
@@ -41,45 +47,71 @@ public class TransferServiceImpl implements TransferService {
         BankAccount bankAccount = bankAccountRepository.findById(dto.getBankAccountId())
                 .orElseThrow(() -> new RuntimeException("Bank account not found"));
 
-        Double currentBalance = bankAccount.getBalance() != null ? bankAccount.getBalance() : 0.0;
+        Double currentBalance = bankAccount.getBalance() != null
+                ? bankAccount.getBalance()
+                : 0.0;
 
         if (dto.getAmount() == null || dto.getAmount() <= 0) {
             throw new RuntimeException("Transfer amount must be greater than zero");
         }
-        
+
         String status = "COMPLETED";
+
         if (currentBalance < dto.getAmount()) {
             status = "FAILED";
             throw new RuntimeException("Insufficient balance for this transfer");
         }
 
-        // 1. Deduct from bank account balance
+        // Deduct money from bank account
         bankAccount.setBalance(currentBalance - dto.getAmount());
         bankAccountRepository.save(bankAccount);
 
-        // 2. Fetch, update, and persist the Target Saving Goal balance
+        // Update Saving Goal
         SavingGoal savingGoal = null;
-        Long goalId = dto.getSavingGoalId();
 
-        if (goalId != null && savingGoalRepository != null) {
-            savingGoal = savingGoalRepository.findById(goalId)
+        if (dto.getSavingGoalId() != null && savingGoalRepository != null) {
+
+            savingGoal = savingGoalRepository.findById(dto.getSavingGoalId())
                     .orElseThrow(() -> new RuntimeException("Saving goal not found"));
 
-            Double currentGoalAmount = savingGoal.getCurrentAmount() != null ? savingGoal.getCurrentAmount() : 0.0;
+            Double currentGoalAmount = savingGoal.getCurrentAmount() != null
+                    ? savingGoal.getCurrentAmount()
+                    : 0.0;
+
             savingGoal.setCurrentAmount(currentGoalAmount + dto.getAmount());
+
             savingGoalRepository.save(savingGoal);
         }
 
-        // 3. Construct and save the transfer record for history display
+        // Create Transfer
         Transfer transfer = new Transfer();
+
         transfer.setAmount(dto.getAmount());
-        transfer.setStatus(dto.getStatus() != null && !dto.getStatus().isBlank() ? dto.getStatus() : status);
-        transfer.setReferenceNo(dto.getReferenceNo() != null ? dto.getReferenceNo() : String.valueOf(System.currentTimeMillis()));
+
+        transfer.setStatus(
+                dto.getStatus() != null && !dto.getStatus().isBlank()
+                        ? dto.getStatus()
+                        : status);
+
+        transfer.setReferenceNo(
+                dto.getReferenceNo() != null
+                        ? dto.getReferenceNo()
+                        : String.valueOf(System.currentTimeMillis()));
+
         transfer.setTransferDate(LocalDate.now());
+
         transfer.setBankAccount(bankAccount);
-        
+
         if (savingGoal != null) {
             transfer.setSavingGoal(savingGoal);
+        }
+
+        // NEW (only addition)
+        if (dto.getUserId() != null) {
+            User user = userRepository.findById(dto.getUserId())
+                    .orElseThrow(() -> new RuntimeException("User not found"));
+
+            transfer.setUser(user);
         }
 
         return repository.save(transfer);
