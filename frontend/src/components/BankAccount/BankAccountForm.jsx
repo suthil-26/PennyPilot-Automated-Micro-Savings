@@ -554,149 +554,173 @@ const BankAccountForm = ({ account, onSaved, onClose }) => {
         display: "grid",
         gridTemplateColumns: "1fr 340px",
         gap: "2.5rem",
-        alignItems: "start",
+        alignItems: "stretch",
       }}
     >
-      <div>
-        <h2 style={{ fontSize: "1.35rem", fontWeight: "800", color: "#0f172a", margin: "0 0 0.25rem 0", letterSpacing: "-0.025em" }}>
-          {account?.id ? "Edit Bank Account" : "Bank Account"}
-        </h2>
-        <p style={{ color: "#64748b", fontSize: "0.875rem", margin: "0 0 1.5rem 0" }}>
-          Add and manage your bank accounts securely.
-        </p>
+      <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+        <div>
+          <h2 style={{ fontSize: "1.35rem", fontWeight: "800", color: "#0f172a", margin: "0 0 0.25rem 0", letterSpacing: "-0.025em" }}>
+            {account?.id ? "Edit Bank Account" : "Bank Account"}
+          </h2>
+          <p style={{ color: "#64748b", fontSize: "0.875rem", margin: "0 0 1.5rem 0" }}>
+            Add and manage your bank accounts securely.
+          </p>
 
-        {/* Success Banner displaying the ID for Transfers */}
-        {createdAccountId && !account?.id && (
-          <div
-            style={{
-              backgroundColor: "#f0fdf4",
-              border: "1px solid #bbf7d0",
-              color: "#166534",
-              padding: "0.875rem 1rem",
-              borderRadius: "0.625rem",
-              marginBottom: "1.5rem",
-              fontSize: "0.875rem",
-              fontWeight: "600",
-            }}
-          >
-            ✅ Bank Account Created Successfully! Your Account ID is:{" "}
-            <span style={{ backgroundColor: "#dcfce7", padding: "2px 6px", borderRadius: "4px", fontWeight: "700" }}>
-              {createdAccountId}
-            </span>{" "}
-            (Use this ID in the Transfers page).
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} style={{ display: "grid", gap: "1.25rem" }}>
-          <div>
-            <label htmlFor="account-number" style={{ display: "block", fontSize: "0.8125rem", fontWeight: "700", color: "#1e293b", marginBottom: "0.4rem" }}>
-              Account Number
-            </label>
-            <input
-              id="account-number"
-              type="text"
-              className="form-control"
-              placeholder="Enter Account Number"
-              required
-              value={accountNumber}
-              onChange={(e) => setAccountNumber(e.target.value)}
-              style={{ width: "100%", height: "44px", padding: "0 1rem", borderRadius: "0.625rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box", fontSize: "0.875rem", backgroundColor: "#ffffff" }}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="bank-name" style={{ display: "block", fontSize: "0.8125rem", fontWeight: "700", color: "#1e293b", marginBottom: "0.4rem" }}>
-              Bank Name
-            </label>
-            <input
-              id="bank-name"
-              type="text"
-              className="form-control"
-              placeholder="Enter Bank Name"
-              required
-              value={bankName}
-              onChange={(e) => setBankName(e.target.value)}
-              style={{ width: "100%", height: "44px", padding: "0 1rem", borderRadius: "0.625rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box", fontSize: "0.875rem", backgroundColor: "#ffffff" }}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="account-holder" style={{ display: "block", fontSize: "0.8125rem", fontWeight: "700", color: "#1e293b", marginBottom: "0.4rem" }}>
-              Account Holder Name
-            </label>
-            <input
-              id="account-holder"
-              type="text"
-              className="form-control"
-              placeholder="Enter Account Holder Name"
-              required
-              value={accountHolder}
-              onChange={(e) => setAccountHolder(e.target.value)}
-              style={{ width: "100%", height: "44px", padding: "0 1rem", borderRadius: "0.625rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box", fontSize: "0.875rem", backgroundColor: "#ffffff" }}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="account-type" style={{ display: "block", fontSize: "0.8125rem", fontWeight: "700", color: "#1e293b", marginBottom: "0.4rem" }}>
-              Account Type
-            </label>
-            <input
-              id="account-type"
-              type="text"
-              className="form-control"
-              placeholder="Enter Account Type (e.g., SAVINGS)"
-              required
-              value={accountType}
-              onChange={(e) => setAccountType(e.target.value)}
-              style={{ width: "100%", height: "44px", padding: "0 1rem", borderRadius: "0.625rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box", fontSize: "0.875rem", backgroundColor: "#ffffff" }}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="balance" style={{ display: "block", fontSize: "0.8125rem", fontWeight: "700", color: "#1e293b", marginBottom: "0.4rem" }}>
-              Balance
-            </label>
-            <input
-              id="balance"
-              type="number"
-              step="0.01"
-              min="0"
-              className="form-control"
-              placeholder="Enter Balance"
-              required
-              value={balance}
-              onChange={(e) => setBalance(e.target.value)}
-              style={{ width: "100%", height: "44px", padding: "0 1rem", borderRadius: "0.625rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box", fontSize: "0.875rem", backgroundColor: "#ffffff" }}
-            />
-          </div>
-
-          <div>
-            <button
-              type="submit"
-              className="btn btn-primary"
+          {/* Success Banner displaying the ID for Transfers */}
+          {createdAccountId && !account?.id && (
+            <div
               style={{
-                backgroundColor: "#2563eb",
-                color: "#ffffff",
-                height: "44px",
-                padding: "0 1.75rem",
-                border: "none",
+                backgroundColor: "#f0fdf4",
+                border: "1px solid #bbf7d0",
+                color: "#166534",
+                padding: "0.875rem 1rem",
                 borderRadius: "0.625rem",
-                fontWeight: "700",
-                cursor: "pointer",
-                boxShadow: "0 4px 6px -1px rgba(37, 99, 235, 0.2)",
+                marginBottom: "1.5rem",
                 fontSize: "0.875rem",
-                width: "fit-content",
-                marginTop: "0.5rem",
+                fontWeight: "600",
               }}
             >
-              Save Bank Account
-            </button>
-          </div>
-        </form>
+              ✅ Bank Account Created Successfully! Your Account ID is:{" "}
+              <span style={{ backgroundColor: "#dcfce7", padding: "2px 6px", borderRadius: "4px", fontWeight: "700" }}>
+                {createdAccountId}
+              </span>{" "}
+              (Use this ID in the Transfers page).
+            </div>
+          )}
+
+          {/* Two-Column Grid matching reference image layout */}
+          <form onSubmit={handleSubmit} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.25rem" }}>
+            
+            {/* Account Number */}
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                <span style={{ width: "26px", height: "26px", borderRadius: "6px", backgroundColor: "#eff6ff", color: "#2563eb", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: "0.85rem" }}>🏛️</span>
+                <label htmlFor="account-number" style={{ fontSize: "0.8125rem", fontWeight: "700", color: "#1e293b" }}>
+                  Account Number
+                </label>
+              </div>
+              <input
+                id="account-number"
+                type="text"
+                className="form-control"
+                placeholder="Enter Account Number"
+                required
+                value={accountNumber}
+                onChange={(e) => setAccountNumber(e.target.value)}
+                style={{ width: "100%", height: "44px", padding: "0 1rem", borderRadius: "0.625rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box", fontSize: "0.875rem", backgroundColor: "#ffffff" }}
+              />
+            </div>
+
+            {/* Bank Name */}
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                <span style={{ width: "26px", height: "26px", borderRadius: "6px", backgroundColor: "#eff6ff", color: "#2563eb", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: "0.85rem" }}>🏦</span>
+                <label htmlFor="bank-name" style={{ fontSize: "0.8125rem", fontWeight: "700", color: "#1e293b" }}>
+                  Bank Name
+                </label>
+              </div>
+              <input
+                id="bank-name"
+                type="text"
+                className="form-control"
+                placeholder="Enter Bank Name"
+                required
+                value={bankName}
+                onChange={(e) => setBankName(e.target.value)}
+                style={{ width: "100%", height: "44px", padding: "0 1rem", borderRadius: "0.625rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box", fontSize: "0.875rem", backgroundColor: "#ffffff" }}
+              />
+            </div>
+
+            {/* Account Holder Name */}
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                <span style={{ width: "26px", height: "26px", borderRadius: "6px", backgroundColor: "#eff6ff", color: "#2563eb", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: "0.85rem" }}>👤</span>
+                <label htmlFor="account-holder" style={{ fontSize: "0.8125rem", fontWeight: "700", color: "#1e293b" }}>
+                  Account Holder Name
+                </label>
+              </div>
+              <input
+                id="account-holder"
+                type="text"
+                className="form-control"
+                placeholder="Enter Account Holder Name"
+                required
+                value={accountHolder}
+                onChange={(e) => setAccountHolder(e.target.value)}
+                style={{ width: "100%", height: "44px", padding: "0 1rem", borderRadius: "0.625rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box", fontSize: "0.875rem", backgroundColor: "#ffffff" }}
+              />
+            </div>
+
+            {/* Account Type */}
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                <span style={{ width: "26px", height: "26px", borderRadius: "6px", backgroundColor: "#eff6ff", color: "#2563eb", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: "0.85rem" }}>💳</span>
+                <label htmlFor="account-type" style={{ fontSize: "0.8125rem", fontWeight: "700", color: "#1e293b" }}>
+                  Account Type
+                </label>
+              </div>
+              <input
+                id="account-type"
+                type="text"
+                className="form-control"
+                placeholder="Enter Account Type (e.g., SAVINGS)"
+                required
+                value={accountType}
+                onChange={(e) => setAccountType(e.target.value)}
+                style={{ width: "100%", height: "44px", padding: "0 1rem", borderRadius: "0.625rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box", fontSize: "0.875rem", backgroundColor: "#ffffff" }}
+              />
+            </div>
+
+            {/* Balance (Spans full width across both columns) */}
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem", gridColumn: "1 / -1" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                <span style={{ width: "26px", height: "26px", borderRadius: "6px", backgroundColor: "#eff6ff", color: "#2563eb", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: "0.85rem" }}>💰</span>
+                <label htmlFor="balance" style={{ fontSize: "0.8125rem", fontWeight: "700", color: "#1e293b" }}>
+                  Balance
+                </label>
+              </div>
+              <input
+                id="balance"
+                type="number"
+                step="0.01"
+                min="0"
+                className="form-control"
+                placeholder="Enter Balance"
+                required
+                value={balance}
+                onChange={(e) => setBalance(e.target.value)}
+                style={{ width: "100%", height: "44px", padding: "0 1rem", borderRadius: "0.625rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box", fontSize: "0.875rem", backgroundColor: "#ffffff" }}
+              />
+            </div>
+
+            {/* Submit Button */}
+            <div style={{ gridColumn: "1 / -1", marginTop: "0.5rem" }}>
+              <button
+                type="submit"
+                className="btn btn-primary"
+                style={{
+                  backgroundColor: "#2563eb",
+                  color: "#ffffff",
+                  height: "44px",
+                  padding: "0 1.75rem",
+                  border: "none",
+                  borderRadius: "0.625rem",
+                  fontWeight: "700",
+                  cursor: "pointer",
+                  boxShadow: "0 4px 6px -1px rgba(37, 99, 235, 0.2)",
+                  fontSize: "0.875rem",
+                  width: "fit-content",
+                }}
+              >
+                Save Bank Account
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
 
       {/* Side Banner Card */}
-      <div style={{ background: "linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%)", borderRadius: "1rem", border: "1px solid #e2e8f0", padding: "2.5rem 1.25rem", textAlign: "center", display: "flex", flexDirection: "column", justifyContent: "center" }}>
+      <div style={{ background: "linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%)", borderRadius: "1rem", border: "1px solid #e2e8f0", padding: "2.5rem 1.25rem", textAlign: "center", display: "flex", flexDirection: "column", justifyContent: "center", height: "100%", boxSizing: "border-box" }}>
         <div style={{ fontSize: "2.75rem", marginBottom: "0.75rem" }}>🏛️</div>
         <h4 style={{ fontSize: "1.15rem", fontWeight: "800", color: "#0f172a", margin: "0 0 0.35rem 0" }}>Your accounts, under control.</h4>
         <p style={{ fontSize: "0.8125rem", color: "#64748b", margin: "0 0 1.75rem 0" }}>Connect your liquidity safely.</p>
