@@ -49,19 +49,13 @@ function TransferForm({
 
     // Safely structure payload maintaining exact ids and user context for visibility
     const data = {
-      amount: Number(amount),
-      transferDate,
-      status,
-      bankAccountId: bankAccountId ? Number(bankAccountId) : null,
-      savingGoalId: savingGoalId ? Number(savingGoalId) : null,
-      bankAccount: bankAccountId
-        ? { id: Number(bankAccountId) }
-        : null,
-      savingGoal: savingGoalId
-        ? { id: Number(savingGoalId) }
-        : null,
-      user: { id: Number(resolvedUserId) }
-    };
+    amount: Number(amount),
+    transferDate,
+    status,
+    bankAccountId: Number(bankAccountId),
+    savingGoalId: Number(savingGoalId),
+    userId: Number(resolvedUserId)
+};
 
     try {
       if (transfer?.id) {
