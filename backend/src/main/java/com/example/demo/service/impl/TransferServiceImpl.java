@@ -32,7 +32,6 @@ public class TransferServiceImpl implements TransferService {
     @Autowired(required = false)
     private SavingGoalRepository savingGoalRepository;
 
-    // NEW
     @Autowired
     private UserRepository userRepository;
 
@@ -55,10 +54,11 @@ public class TransferServiceImpl implements TransferService {
             throw new RuntimeException("Transfer amount must be greater than zero");
         }
 
-        String status = "COMPLETED";
+        // Automated status logic
+        String calculatedStatus = "COMPLETED";
 
         if (currentBalance < dto.getAmount()) {
-            status = "FAILED";
+            calculatedStatus = "FAILED";
             throw new RuntimeException("Insufficient balance for this transfer");
         }
 
@@ -83,30 +83,19 @@ public class TransferServiceImpl implements TransferService {
             savingGoalRepository.save(savingGoal);
         }
 
-        // Create Transfer
+        // Create Transfer with fully automated properties
         Transfer transfer = new Transfer();
 
         transfer.setAmount(dto.getAmount());
-
-        transfer.setStatus(
-                dto.getStatus() != null && !dto.getStatus().isBlank()
-                        ? dto.getStatus()
-                        : status);
-
-        transfer.setReferenceNo(
-                dto.getReferenceNo() != null
-                        ? dto.getReferenceNo()
-                        : String.valueOf(System.currentTimeMillis()));
-
-        transfer.setTransferDate(LocalDate.now());
-
+        transfer.setStatus(calculatedStatus); // Automated status assignment
+        transfer.setReferenceNo(String.valueOf(System.currentTimeMillis()));
+        transfer.setTransferDate(dto.getTransferDate() != null ? dto.getTransferDate() : LocalDate.now());
         transfer.setBankAccount(bankAccount);
 
         if (savingGoal != null) {
             transfer.setSavingGoal(savingGoal);
         }
 
-        // NEW (only addition)
         if (dto.getUserId() != null) {
             User user = userRepository.findById(dto.getUserId())
                     .orElseThrow(() -> new RuntimeException("User not found"));
