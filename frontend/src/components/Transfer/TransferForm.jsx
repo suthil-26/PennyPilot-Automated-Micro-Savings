@@ -39,13 +39,16 @@ function TransferForm({
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    // Retrieve active user info from localStorage to map the user association
-    let currentUser = {};
+    // Safely retrieve the active user ID from localStorage
+    let userId = 1;
     try {
-      currentUser = JSON.parse(localStorage.getItem("user") || "{}");
+      const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
+      if (storedUser?.id) {
+        userId = storedUser.id;
+      }
     } catch (e) {}
 
-    // Safely structure payload maintaining exact ids and user context for visibility
+    // Safely structure payload including the user association for proper visibility
     const data = {
       amount: Number(amount),
       transferDate,
@@ -58,7 +61,7 @@ function TransferForm({
       savingGoal: savingGoalId
         ? { id: Number(savingGoalId) }
         : null,
-      user: currentUser?.id ? { id: currentUser.id } : null
+      user: { id: Number(userId) }
     };
 
     try {
