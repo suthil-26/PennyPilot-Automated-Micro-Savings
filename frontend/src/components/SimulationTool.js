@@ -556,11 +556,12 @@ const SimulationTool = () => {
   const handleSimulate = async () => {
     const purchase = parseFloat(amount) || 0;
     let savings = 0;
+
     if (ruleType === 'ROUND_UP') {
-      savings = Math.ceil(purchase) - purchase;
+      savings = Number((Math.ceil(purchase) - purchase).toFixed(2));
       if (savings === 0) savings = 1.0;
     } else {
-      savings = purchase * 0.1;
+      savings = Number((purchase * 0.1).toFixed(2));
     }
 
     try {
@@ -630,6 +631,7 @@ const SimulationTool = () => {
             data-testid="purchase-amount-input"
             className="form-control"
             type="number"
+            step="0.01"
             placeholder="Enter purchase amount"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
