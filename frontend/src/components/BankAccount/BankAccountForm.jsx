@@ -488,7 +488,7 @@ const BankAccountForm = ({ account, onSaved, onClose }) => {
   const [accountNumber, setAccountNumber] = useState("");
   const [bankName, setBankName] = useState("");
   const [accountHolder, setAccountHolder] = useState("");
-  const [accountType, setAccountType] = useState("Savings");
+  const [accountType, setAccountType] = useState("");
   const [balance, setBalance] = useState("");
   const [createdAccountId, setCreatedAccountId] = useState(null);
 
@@ -497,14 +497,14 @@ const BankAccountForm = ({ account, onSaved, onClose }) => {
       setAccountNumber(account.accountNumber || "");
       setBankName(account.bankName || "");
       setAccountHolder(account.accountHolder || account.accountHolderName || "");
-      setAccountType(account.accountType || "Savings");
+      setAccountType(account.accountType || "");
       setBalance(account.balance !== undefined && account.balance !== null ? String(account.balance) : "");
       setCreatedAccountId(account.id || null);
     } else {
       setAccountNumber("");
       setBankName("");
       setAccountHolder("");
-      setAccountType("Savings");
+      setAccountType("");
       setBalance("");
       setCreatedAccountId(null);
     }
@@ -566,6 +566,7 @@ const BankAccountForm = ({ account, onSaved, onClose }) => {
             Add and manage your bank accounts securely.
           </p>
 
+          {/* Success Banner displaying the ID for Transfers */}
           {createdAccountId && !account?.id && (
             <div
               style={{
@@ -574,21 +575,23 @@ const BankAccountForm = ({ account, onSaved, onClose }) => {
                 color: "#166534",
                 padding: "0.875rem 1rem",
                 borderRadius: "0.625rem",
-                marginBottom: "1.25rem",
+                marginBottom: "1.5rem",
                 fontSize: "0.875rem",
                 fontWeight: "600",
               }}
             >
-              ✅ Bank Account Created Successfully! ID:{" "}
+              ✅ Bank Account Created Successfully! Your Account ID is:{" "}
               <span style={{ backgroundColor: "#dcfce7", padding: "2px 6px", borderRadius: "4px", fontWeight: "700" }}>
                 {createdAccountId}
-              </span>
+              </span>{" "}
+              (Use this ID in the Transfers page).
             </div>
           )}
 
+          {/* Two-Column Grid matching reference image layout */}
           <form onSubmit={handleSubmit} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.25rem" }}>
             
-            {/* Field 1: Account Number (Required with exact placeholder) */}
+            {/* Account Number */}
             <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
                 <span style={{ width: "26px", height: "26px", borderRadius: "6px", backgroundColor: "#eff6ff", color: "#2563eb", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: "0.85rem" }}>🏛️</span>
@@ -600,7 +603,7 @@ const BankAccountForm = ({ account, onSaved, onClose }) => {
                 id="account-number"
                 type="text"
                 className="form-control"
-                placeholder="Enter account number"
+                placeholder="Enter Account Number"
                 required
                 value={accountNumber}
                 onChange={(e) => setAccountNumber(e.target.value)}
@@ -608,7 +611,7 @@ const BankAccountForm = ({ account, onSaved, onClose }) => {
               />
             </div>
 
-            {/* Field 2: Bank Name (Required with exact placeholder) */}
+            {/* Bank Name */}
             <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
                 <span style={{ width: "26px", height: "26px", borderRadius: "6px", backgroundColor: "#eff6ff", color: "#2563eb", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: "0.85rem" }}>🏦</span>
@@ -620,7 +623,7 @@ const BankAccountForm = ({ account, onSaved, onClose }) => {
                 id="bank-name"
                 type="text"
                 className="form-control"
-                placeholder="Enter bank name"
+                placeholder="Enter Bank Name"
                 required
                 value={bankName}
                 onChange={(e) => setBankName(e.target.value)}
@@ -628,7 +631,7 @@ const BankAccountForm = ({ account, onSaved, onClose }) => {
               />
             </div>
 
-            {/* Field 3: Account Holder Name (Required with exact placeholder) */}
+            {/* Account Holder Name */}
             <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
                 <span style={{ width: "26px", height: "26px", borderRadius: "6px", backgroundColor: "#eff6ff", color: "#2563eb", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: "0.85rem" }}>👤</span>
@@ -640,7 +643,7 @@ const BankAccountForm = ({ account, onSaved, onClose }) => {
                 id="account-holder"
                 type="text"
                 className="form-control"
-                placeholder="Enter account holder name"
+                placeholder="Enter Account Holder Name"
                 required
                 value={accountHolder}
                 onChange={(e) => setAccountHolder(e.target.value)}
@@ -648,7 +651,7 @@ const BankAccountForm = ({ account, onSaved, onClose }) => {
               />
             </div>
 
-            {/* Field 4: Account Type (Required selection) */}
+            {/* Account Type */}
             <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
                 <span style={{ width: "26px", height: "26px", borderRadius: "6px", backgroundColor: "#eff6ff", color: "#2563eb", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: "0.85rem" }}>💳</span>
@@ -656,22 +659,19 @@ const BankAccountForm = ({ account, onSaved, onClose }) => {
                   Account Type
                 </label>
               </div>
-              <select
+              <input
                 id="account-type"
+                type="text"
                 className="form-control"
+                placeholder="Enter Account Type (e.g., SAVINGS)"
                 required
                 value={accountType}
                 onChange={(e) => setAccountType(e.target.value)}
-                style={{ width: "100%", height: "44px", padding: "0 1rem", borderRadius: "0.625rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box", fontSize: "0.875rem", backgroundColor: "#ffffff", fontWeight: "600", color: "#0f172a" }}
-              >
-                <option value="" disabled>Select account type</option>
-                <option value="Savings">Savings</option>
-                <option value="Current">Current</option>
-                <option value="Salary">Salary</option>
-              </select>
+                style={{ width: "100%", height: "44px", padding: "0 1rem", borderRadius: "0.625rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box", fontSize: "0.875rem", backgroundColor: "#ffffff" }}
+              />
             </div>
 
-            {/* Field 5: Balance (Required with exact placeholder) */}
+            {/* Balance (Spans full width across both columns) */}
             <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem", gridColumn: "1 / -1" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
                 <span style={{ width: "26px", height: "26px", borderRadius: "6px", backgroundColor: "#eff6ff", color: "#2563eb", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: "0.85rem" }}>💰</span>
@@ -685,7 +685,7 @@ const BankAccountForm = ({ account, onSaved, onClose }) => {
                 step="0.01"
                 min="0"
                 className="form-control"
-                placeholder="Enter balance"
+                placeholder="Enter Balance"
                 required
                 value={balance}
                 onChange={(e) => setBalance(e.target.value)}
@@ -694,7 +694,7 @@ const BankAccountForm = ({ account, onSaved, onClose }) => {
             </div>
 
             {/* Submit Button */}
-            <div style={{ gridColumn: "1 / -1", marginTop: "0.25rem" }}>
+            <div style={{ gridColumn: "1 / -1", marginTop: "0.5rem" }}>
               <button
                 type="submit"
                 className="btn btn-primary"
@@ -709,6 +709,7 @@ const BankAccountForm = ({ account, onSaved, onClose }) => {
                   cursor: "pointer",
                   boxShadow: "0 4px 6px -1px rgba(37, 99, 235, 0.2)",
                   fontSize: "0.875rem",
+                  width: "fit-content",
                 }}
               >
                 Save Bank Account
