@@ -37,57 +37,65 @@ function TransferForm({
     );
 
   const handleSubmit = async (event) => {
-    event.preventDefault();
+  event.preventDefault();
 
-    // Retrieve active user info from localStorage, falling back to id: 1 to ensure record visibility
-    let currentUser = {};
-    try {
-      currentUser = JSON.parse(localStorage.getItem("user") || "{}");
-    } catch (e) {}
+  // Get logged-in user
+  let currentUser = {};
+  try {
+    currentUser = JSON.parse(localStorage.getItem("user") || "{}");
+  } catch (e) {}
 
-    const resolvedUserId = currentUser?.id || currentUser?.userId || Number(localStorage.getItem("userId")) || 1;
+  const resolvedUserId =
+    currentUser.id ||
+    currentUser.userId ||
+    Number(localStorage.getItem("userId")) ||
+    null;
 
-    // Safely structure payload maintaining exact ids and user context for visibility
-    const data = {
+  const data = {
     amount: Number(amount),
     transferDate,
     status,
-    bankAccountId: Number(bankAccountId),
-    savingGoalId: Number(savingGoalId),
-    userId: Number(resolvedUserId)
-};
+    bankAccountId: bankAccountId ? Number(bankAccountId) : null,
+    savingGoalId: savingGoalId ? Number(savingGoalId) : null,
+    userId: resolvedUserId
+  };
 
-    try {
-      if (transfer?.id) {
-        await transferService.update(
-          transfer.id,
-          data
-        );
+  try {
+    if (transfer?.id) {
+      await transferService.update(transfer.id, data);
 
-        triggerNotification(
-          "Transfer updated successfully",
-          "success"
-        );
-      } else {
-        await transferService.create(
-          data
-        );
-
-        triggerNotification(
-          "Transfer created successfully",
-          "success"
-        );
-      }
-
-      onSaved?.();
-    } catch (error) {
       triggerNotification(
-        error.response?.data?.message ||
-          "Transfer operation failed",
-        "warning"
+        "Transfer updated successfully",
+        "success"
+      );
+    } else {
+      await transferService.create(data);
+
+      triggerNotification(
+        "Transfer created successfully",
+        "success"
       );
     }
-  };
+
+    if (onSaved) {
+      onSaved();
+    }
+
+    // Reset form after save
+    setAmount("");
+    setTransferDate("");
+    setStatus("PENDING");
+    setBankAccountId("");
+    setSavingGoalId("");
+
+  } catch (error) {
+    triggerNotification(
+      error.response?.data?.message ||
+      "Transfer operation failed",
+      "warning"
+    );
+  }
+};
 
   return (
     <section
