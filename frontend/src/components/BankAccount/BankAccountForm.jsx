@@ -719,28 +719,137 @@ const BankAccountForm = ({ account, onSaved, onClose }) => {
         </div>
       </div>
 
-      {/* Side Banner Card */}
-      <div style={{ background: "linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%)", borderRadius: "1rem", border: "1px solid #e2e8f0", padding: "2.5rem 1.25rem", textAlign: "center", display: "flex", flexDirection: "column", justifyContent: "center", height: "100%", boxSizing: "border-box" }}>
-        <div style={{ fontSize: "2.75rem", marginBottom: "0.75rem" }}>🏛️</div>
-        <h4 style={{ fontSize: "1.15rem", fontWeight: "800", color: "#0f172a", margin: "0 0 0.35rem 0" }}>Your accounts, under control.</h4>
-        <p style={{ fontSize: "0.8125rem", color: "#64748b", margin: "0 0 1.75rem 0" }}>Connect your liquidity safely.</p>
-        <div style={{ textAlign: "left", fontSize: "0.8125rem", color: "#334155", display: "flex", flexDirection: "column", gap: "0.85rem", paddingLeft: "1.25rem", fontWeight: "500" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
-            <span style={{ background: "#22c55e", color: "#fff", width: "18px", height: "18px", display: "inline-flex", alignItems: "center", justifyContent: "center", borderRadius: "4px", fontSize: "10px", fontWeight: "bold" }}>✓</span>
-            <span>Track balances</span>
+      {/* Side Banner Card Matched Exactly to Target Image */}
+      <div
+        style={{
+          background: "linear-gradient(180deg, #f0f7ff 0%, #f8fafc 100%)",
+          borderRadius: "1rem",
+          border: "1px solid #e2e8f0",
+          padding: "2rem 1.5rem",
+          textAlign: "center",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          alignItems: "center",
+          height: "100%",
+          boxSizing: "border-box",
+        }}
+      >
+        {/* Rounded Cloud Background Bank Illustration Badge */}
+        <div
+          style={{
+            width: "110px",
+            height: "110px",
+            borderRadius: "50%",
+            backgroundColor: "rgba(224, 242, 254, 0.6)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            marginBottom: "1.25rem",
+            boxShadow: "inset 0 2px 4px rgba(255, 255, 255, 0.8)",
+          }}
+        >
+          <span style={{ fontSize: "3.25rem", filter: "drop-shadow(0 4px 6px rgba(37, 99, 235, 0.15))" }}>🏛️</span>
+        </div>
+
+        {/* Exact Title Style */}
+        <h3
+          style={{
+            fontSize: "1.25rem",
+            fontWeight: "800",
+            color: "#0f172a",
+            margin: "0 0 1.25rem 0",
+            lineHeight: "1.3",
+            letterSpacing: "-0.02em",
+          }}
+        >
+          Your accounts,<br />under control.
+        </h3>
+
+        {/* Bullet List with Exact Green Check Badges */}
+        <div
+          style={{
+            width: "100%",
+            display: "flex",
+            flexDirection: "column",
+            gap: "0.85rem",
+            paddingLeft: "0.5rem",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+            <span
+              style={{
+                width: "22px",
+                height: "22px",
+                borderRadius: "50%",
+                backgroundColor: "#10b981",
+                color: "#ffffff",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: "11px",
+                fontWeight: "900",
+                flexShrink: 0,
+                boxShadow: "0 2px 4px rgba(16, 185, 129, 0.2)",
+              }}
+            >
+              ✓
+            </span>
+            <span style={{ fontSize: "0.875rem", fontWeight: "600", color: "#334155" }}>
+              Track balances
+            </span>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
-            <span style={{ background: "#22c55e", color: "#fff", width: "18px", height: "18px", display: "inline-flex", alignItems: "center", justifyContent: "center", borderRadius: "4px", fontSize: "10px", fontWeight: "bold" }}>✓</span>
-            <span>Manage multiple banks</span>
+
+          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+            <span
+              style={{
+                width: "22px",
+                height: "22px",
+                borderRadius: "50%",
+                backgroundColor: "#10b981",
+                color: "#ffffff",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: "11px",
+                fontWeight: "900",
+                flexShrink: 0,
+                boxShadow: "0 2px 4px rgba(16, 185, 129, 0.2)",
+              }}
+            >
+              ✓
+            </span>
+            <span style={{ fontSize: "0.875rem", fontWeight: "600", color: "#334155" }}>
+              Manage multiple banks
+            </span>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
-            <span style={{ background: "#22c55e", color: "#fff", width: "18px", height: "18px", display: "inline-flex", alignItems: "center", justifyContent: "center", borderRadius: "4px", fontSize: "10px", fontWeight: "bold" }}>✓</span>
-            <span>Keep your data secure</span>
+
+          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+            <span
+              style={{
+                width: "22px",
+                height: "22px",
+                borderRadius: "50%",
+                backgroundColor: "#10b981",
+                color: "#ffffff",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: "11px",
+                fontWeight: "900",
+                flexShrink: 0,
+                boxShadow: "0 2px 4px rgba(16, 185, 129, 0.2)",
+              }}
+            >
+              ✓
+            </span>
+            <span style={{ fontSize: "0.875rem", fontWeight: "600", color: "#334155" }}>
+              Keep your data secure
+            </span>
           </div>
         </div>
       </div>
     </div>
   );
 };
-
 export default BankAccountForm;
