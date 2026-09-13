@@ -21,11 +21,6 @@ function TransferForm({
       transfer?.transferDate || ""
     );
 
-  const [status, setStatus] =
-    useState(
-      transfer?.status || "PENDING"
-    );
-
   const [bankAccountId, setBankAccountId] =
     useState(
       transfer?.bankAccount?.id || transfer?.bankAccountId || ""
@@ -37,65 +32,63 @@ function TransferForm({
     );
 
   const handleSubmit = async (event) => {
-  event.preventDefault();
+    event.preventDefault();
 
-  // Get logged-in user
-  let currentUser = {};
-  try {
-    currentUser = JSON.parse(localStorage.getItem("user") || "{}");
-  } catch (e) {}
+    let currentUser = {};
+    try {
+      currentUser = JSON.parse(localStorage.getItem("user") || "{}");
+    } catch (e) {}
 
-  const resolvedUserId =
-    currentUser.id ||
-    currentUser.userId ||
-    Number(localStorage.getItem("userId")) ||
-    null;
+    const resolvedUserId =
+      currentUser.id ||
+      currentUser.userId ||
+      Number(localStorage.getItem("userId")) ||
+      null;
 
-  const data = {
-    amount: Number(amount),
-    transferDate,
-    status,
-    bankAccountId: bankAccountId ? Number(bankAccountId) : null,
-    savingGoalId: savingGoalId ? Number(savingGoalId) : null,
-    userId: resolvedUserId
+    // Status is excluded so the backend handles it automatically
+    const data = {
+      amount: Number(amount),
+      transferDate,
+      bankAccountId: bankAccountId ? Number(bankAccountId) : null,
+      savingGoalId: savingGoalId ? Number(savingGoalId) : null,
+      userId: resolvedUserId
+    };
+
+    try {
+      if (transfer?.id) {
+        await transferService.update(transfer.id, data);
+
+        triggerNotification(
+          "Transfer updated successfully",
+          "success"
+        );
+      } else {
+        await transferService.create(data);
+
+        triggerNotification(
+          "Transfer created successfully",
+          "success"
+        );
+      }
+
+      if (onSaved) {
+        onSaved();
+      }
+
+      // Reset form after save
+      setAmount("");
+      setTransferDate("");
+      setBankAccountId("");
+      setSavingGoalId("");
+
+    } catch (error) {
+      triggerNotification(
+        error.response?.data?.message ||
+        "Transfer operation failed",
+        "warning"
+      );
+    }
   };
-
-  try {
-    if (transfer?.id) {
-      await transferService.update(transfer.id, data);
-
-      triggerNotification(
-        "Transfer updated successfully",
-        "success"
-      );
-    } else {
-      await transferService.create(data);
-
-      triggerNotification(
-        "Transfer created successfully",
-        "success"
-      );
-    }
-
-    if (onSaved) {
-      onSaved();
-    }
-
-    // Reset form after save
-    setAmount("");
-    setTransferDate("");
-    setStatus("PENDING");
-    setBankAccountId("");
-    setSavingGoalId("");
-
-  } catch (error) {
-    triggerNotification(
-      error.response?.data?.message ||
-      "Transfer operation failed",
-      "warning"
-    );
-  }
-};
 
   return (
     <section
@@ -212,52 +205,6 @@ function TransferForm({
               boxSizing: "border-box"
             }}
           />
-        </div>
-
-        <div style={{ display: "flex", flexDirection: "column", gap: "0.375rem" }}>
-          <label
-            htmlFor="transfer-status"
-            style={{
-              fontSize: "0.8125rem",
-              fontWeight: "600",
-              color: "#475569"
-            }}
-          >
-            Status
-          </label>
-
-          <select
-            id="transfer-status"
-            className="form-control"
-            value={status}
-            onChange={(event) =>
-              setStatus(
-                event.target.value
-              )
-            }
-            style={{
-              width: "100%",
-              padding: "0.625rem 0.875rem",
-              borderRadius: "0.5rem",
-              border: "1px solid #cbd5e1",
-              fontSize: "0.875rem",
-              outline: "none",
-              backgroundColor: "#ffffff",
-              boxSizing: "border-box"
-            }}
-          >
-            <option value="PENDING">
-              PENDING
-            </option>
-
-            <option value="COMPLETED">
-              COMPLETED
-            </option>
-
-            <option value="FAILED">
-              FAILED
-            </option>
-          </select>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "0.375rem" }}>
