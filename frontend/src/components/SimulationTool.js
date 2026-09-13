@@ -595,6 +595,7 @@ const SimulationTool = () => {
         bankAccountId: bankAccountId ? Number(bankAccountId) : null,
         savingGoalId: savingGoalId ? Number(savingGoalId) : null
       };
+      // Sends data to your backend service to persist changes in MySQL (updates goal amount & account balance)
       await api.post('/simulation/purchase', payload);
     } catch (err) {
       console.error("Backend simulation sync failed:", err);
