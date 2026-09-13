@@ -39,7 +39,13 @@ function TransferForm({
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    // Safely structure payload to prevent "The given id must not be null" backend errors
+    // Retrieve active user info from localStorage to map the user association
+    let currentUser = {};
+    try {
+      currentUser = JSON.parse(localStorage.getItem("user") || "{}");
+    } catch (e) {}
+
+    // Safely structure payload maintaining exact ids and user context for visibility
     const data = {
       amount: Number(amount),
       transferDate,
@@ -51,7 +57,8 @@ function TransferForm({
         : null,
       savingGoal: savingGoalId
         ? { id: Number(savingGoalId) }
-        : null
+        : null,
+      user: currentUser?.id ? { id: currentUser.id } : null
     };
 
     try {
