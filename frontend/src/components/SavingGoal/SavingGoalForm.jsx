@@ -329,14 +329,23 @@ const SavingGoalForm = ({
       </div>
 
       {/* Side Banner Card Matching Reference Image */}
-      <div style={{ background: "linear-gradient(180deg, #eff6ff 0%, #f8fafc 100%)", borderRadius: "0.75rem", border: "1px solid #e2e8f0", padding: "1.5rem 1.25rem", textAlign: "center" }}>
-        <div style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>🎯</div>
-        <h4 style={{ fontSize: "1rem", fontWeight: "700", color: "#0f172a", margin: "0 0 0.25rem 0" }}>Small steps. Big dreams.</h4>
-        <p style={{ fontSize: "0.8rem", color: "#64748b", margin: "0 0 1rem 0" }}>Let's make it happen!</p>
-        <div style={{ textAlign: "left", fontSize: "0.8125rem", color: "#475569", display: "flex", flexDirection: "column", gap: "0.35rem" }}>
-          <span>✅ Track your progress</span>
-          <span>✅ Stay consistent</span>
-          <span>✅ Achieve your goals</span>
+      <div style={{ background: "linear-gradient(180deg, #eff6ff 0%, #f8fafc 100%)", borderRadius: "0.75rem", border: "1px solid #e2e8f0", padding: "1.75rem 1.25rem", textAlign: "center" }}>
+        <div style={{ fontSize: "2.25rem", marginBottom: "0.5rem" }}>🎯</div>
+        <h4 style={{ fontSize: "1.05rem", fontWeight: "700", color: "#0f172a", margin: "0 0 0.25rem 0" }}>Small steps. Big dreams.</h4>
+        <p style={{ fontSize: "0.8rem", color: "#64748b", margin: "0 0 1.25rem 0" }}>Let's make it happen!</p>
+        <div style={{ textAlign: "left", fontSize: "0.8125rem", color: "#334155", display: "flex", flexDirection: "column", gap: "0.6rem", paddingLeft: "1rem", fontWeight: "500" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+            <span style={{ background: "#22c55e", color: "#fff", width: "16px", height: "16px", display: "inline-flex", alignItems: "center", justifyContent: "center", borderRadius: "4px", fontSize: "10px", fontWeight: "bold" }}>✓</span>
+            <span>Track your progress</span>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+            <span style={{ background: "#22c55e", color: "#fff", width: "16px", height: "16px", display: "inline-flex", alignItems: "center", justifyContent: "center", borderRadius: "4px", fontSize: "10px", fontWeight: "bold" }}>✓</span>
+            <span>Stay consistent</span>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+            <span style={{ background: "#22c55e", color: "#fff", width: "16px", height: "16px", display: "inline-flex", alignItems: "center", justifyContent: "center", borderRadius: "4px", fontSize: "10px", fontWeight: "bold" }}>✓</span>
+            <span>Achieve your goals</span>
+          </div>
         </div>
       </div>
     </div>
