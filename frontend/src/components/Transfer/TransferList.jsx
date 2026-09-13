@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import transferService from '../../services/transferService';
 
 const TransferList = ({
@@ -16,21 +16,39 @@ const TransferList = ({
       ? isAdmin
       : String(userRole || role || "").toUpperCase() === "ADMIN";
 
-  useEffect(() => {
-    loadTransfers();
-  }, [refreshKey]);
-
-  const loadTransfers = async () => {
+  const loadTransfers = useCallback(async () => {
     try {
       const response = await transferService.getAll();
-      setTransfers(
-        Array.isArray(response.data) ? response.data : []
-      );
+      const allTransfers = Array.isArray(response.data) ? response.data : [];
+
+      // If regular user, filter records by active user session ID to ensure visibility
+      let filteredTransfers = allTransfers;
+      if (!admin) {
+        try {
+          const currentUser = JSON.parse(localStorage.getItem("user") || "{}");
+          const currentUserId = currentUser?.id || currentUser?.userId || Number(localStorage.getItem("userId"));
+          
+          if (currentUserId) {
+            const userScoped = allTransfers.filter(
+              (t) => t.user?.id === Number(currentUserId) || t.userId === Number(currentUserId)
+            );
+            if (userScoped.length > 0) {
+              filteredTransfers = userScoped;
+            }
+          }
+        } catch (e) {}
+      }
+
+      setTransfers(filteredTransfers);
     } catch (err) {
       setError('Failed to load transfer history.');
       setTransfers([]);
     }
-  };
+  }, [admin]);
+
+  useEffect(() => {
+    loadTransfers();
+  }, [loadTransfers, refreshKey]);
 
   const handleDelete = async (id) => {
     try {
