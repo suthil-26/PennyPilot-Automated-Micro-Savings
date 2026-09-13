@@ -165,15 +165,29 @@ function Login() {
       }
 
       const payload = decodeJwtPayload(token);
-      const role = String(payload.role || "USER").toUpperCase();
+      const role = String(payload.role || data?.role || "USER").toUpperCase();
+      const userId = payload.id || data?.id || payload.userId || data?.userId || 1;
+      const username = payload.sub || payload.username || data?.username || email.split("@")[0];
 
+      // Construct a robust user object to ensure local storage tracking works for all pages
+      const userData = {
+        id: userId,
+        userId: userId,
+        email: email,
+        username: username,
+        role: role
+      };
+
+      // Save everything cleanly to localStorage for session persistence
       localStorage.setItem("token", token);
       localStorage.setItem("email", email);
       localStorage.setItem("role", role);
+      localStorage.setItem("userId", userId);
+      localStorage.setItem("user", JSON.stringify(userData));
 
       dispatch(
         loginSuccess({
-          user: { email, role },
+          user: userData,
           token,
           role,
         })

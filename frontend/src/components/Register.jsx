@@ -140,11 +140,21 @@ function Register() {
     }
 
     try {
-      await authService.register({
+      const response = await authService.register({
         username,
         email,
         password,
       });
+
+      // Optional: If the backend returns the created user object upon registration,
+      // we can cache it so the user session is pre-populated.
+      const resData = response?.data ?? response;
+      if (resData && typeof resData === "object" && resData.id) {
+        localStorage.setItem("userId", resData.id);
+        localStorage.setItem("user", JSON.stringify(resData));
+        localStorage.setItem("email", resData.email || email);
+        localStorage.setItem("role", resData.role || "USER");
+      }
 
       setMessage("Registration successful");
       navigate("/login", { replace: true });
