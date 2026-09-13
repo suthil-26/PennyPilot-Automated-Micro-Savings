@@ -33,11 +33,13 @@ const SavingRuleForm = ({ rule, onSaved, onSave }) => {
     e.preventDefault();
 
     const payload = {
-      ruleName,
-      ruleType,
+      ruleName: ruleName,
+      name: ruleName,             // Support both backend naming conventions
+      ruleType: ruleType,
+      type: ruleType,             // Support both backend naming conventions
       matchPercentage: Number(matchPercentage) || 0,
-      active,
-      email: localStorage.getItem("email"),
+      active: active,
+      email: localStorage.getItem("email") || (JSON.parse(localStorage.getItem("user") || "{}")).email,
     };
 
     try {
