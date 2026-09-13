@@ -726,21 +726,15 @@ const SimulationTool = () => {
           >
             Simulation Result
           </h3>
-          <p style={{ margin: "0.25rem 0", color: "#15803d", fontSize: "0.95rem", fontWeight: "600" }}>
-            Purchase of ${result.purchase} processed
-          </p>
-          <p style={{ margin: "0.25rem 0", color: "#15803d", fontSize: "0.95rem", fontWeight: "600" }}>
-            Rule Applied: {result.ruleType}
-          </p>
           <p
             style={{
-              margin: "0.25rem 0",
+              margin: 0,
               color: "#15803d",
               fontSize: "1.125rem",
               fontWeight: "700"
             }}
           >
-            Amount Saved: ${result.savings}
+            Calculated Savings: {result.savings}
           </p>
         </div>
       )}
