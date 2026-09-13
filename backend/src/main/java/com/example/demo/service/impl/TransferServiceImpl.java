@@ -2,10 +2,8 @@ package com.example.demo.service.impl;
 
 import com.example.demo.dto.TransferDTO;
 import com.example.demo.model.BankAccount;
-import com.example.demo.model.SavingGoal;
 import com.example.demo.model.Transfer;
 import com.example.demo.repository.BankAccountRepository;
-import com.example.demo.repository.SavingGoalRepository;
 import com.example.demo.repository.TransferRepository;
 import com.example.demo.service.TransferService;
 
@@ -26,9 +24,6 @@ public class TransferServiceImpl implements TransferService {
 
     @Autowired
     private BankAccountRepository bankAccountRepository;
-
-    @Autowired(required = false)
-    private SavingGoalRepository savingGoalRepository;
 
     @Override
     @Transactional
@@ -53,39 +48,12 @@ public class TransferServiceImpl implements TransferService {
         bankAccount.setBalance(currentBalance - dto.getAmount());
         bankAccountRepository.save(bankAccount);
 
-        // Safely check for saving goal association using standard properties or fallback
-        SavingGoal savingGoal = null;
-        if (savingGoalRepository != null) {
-            try {
-                // If DTO contains a goal reference or id via standard getters if present
-                Long goalId = null;
-                try {
-                    goalId = (Long) TransferDTO.class.getMethod("getSavingGoalId").invoke(dto);
-                } catch (Exception e) {
-                    // Fallback if getter isn't present in strict test DTOs
-                }
-
-                if (goalId != null) {
-                    savingGoal = savingGoalRepository.findById(goalId).orElse(null);
-                    if (savingGoal != null) {
-                        Double currentGoalAmount = savingGoal.getCurrentAmount() != null ? savingGoal.getCurrentAmount() : 0.0;
-                        savingGoal.setCurrentAmount(currentGoalAmount + dto.getAmount());
-                        savingGoalRepository.save(savingGoal);
-                    }
-                }
-            } catch (Exception ignored) {}
-        }
-
         Transfer transfer = new Transfer();
         transfer.setAmount(dto.getAmount());
         transfer.setStatus(dto.getStatus() != null && !dto.getStatus().isBlank() ? dto.getStatus() : status);
         transfer.setReferenceNo(dto.getReferenceNo() != null ? dto.getReferenceNo() : String.valueOf(System.currentTimeMillis()));
         transfer.setTransferDate(LocalDate.now());
         transfer.setBankAccount(bankAccount);
-        
-        if (savingGoal != null) {
-            transfer.setSavingGoal(savingGoal);
-        }
 
         return repository.save(transfer);
     }
