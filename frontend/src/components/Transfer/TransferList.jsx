@@ -19,32 +19,14 @@ const TransferList = ({
   const loadTransfers = useCallback(async () => {
     try {
       const response = await transferService.getAll();
-      const allTransfers = Array.isArray(response.data) ? response.data : [];
+      const allTransfers = Array.isArray(response.data) ? response.data : Array.isArray(response) ? response : [];
 
-      // If regular user, filter records by active user session ID to ensure visibility
-      let filteredTransfers = allTransfers;
-      if (!admin) {
-        try {
-          const currentUser = JSON.parse(localStorage.getItem("user") || "{}");
-          const currentUserId = currentUser?.id || currentUser?.userId || Number(localStorage.getItem("userId"));
-          
-          if (currentUserId) {
-            const userScoped = allTransfers.filter(
-              (t) => t.user?.id === Number(currentUserId) || t.userId === Number(currentUserId)
-            );
-            if (userScoped.length > 0) {
-              filteredTransfers = userScoped;
-            }
-          }
-        } catch (e) {}
-      }
-
-      setTransfers(filteredTransfers);
+      setTransfers(allTransfers);
     } catch (err) {
       setError('Failed to load transfer history.');
       setTransfers([]);
     }
-  }, [admin]);
+  }, []);
 
   useEffect(() => {
     loadTransfers();
