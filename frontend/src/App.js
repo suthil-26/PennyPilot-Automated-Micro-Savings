@@ -261,8 +261,15 @@ function AppContent() {
   const location = useLocation();
 
   const token = useSelector((state) => state.auth?.token || "");
-  const role = String(useSelector((state) => state.auth?.role) || "").toUpperCase();
-  const isAdmin = role === "ADMIN";
+  const reduxRole = useSelector((state) => state.auth?.role);
+
+const role = String(
+    reduxRole ||
+    localStorage.getItem("role") ||
+    "USER"
+).toUpperCase();
+
+const isAdmin = role === "ADMIN";
 
   const showSidebar =
     !!token &&
