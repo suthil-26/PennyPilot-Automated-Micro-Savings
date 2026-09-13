@@ -183,24 +183,29 @@ public class SimulationService {
         if (dto == null) {
             throw new IllegalArgumentException("Request cannot be null");
         }
+
         if (dto.getPurchaseAmount() == null || dto.getPurchaseAmount() <= 0) {
             throw new IllegalArgumentException("Purchase amount must be greater than zero");
         }
 
+        if ("PERCENTAGE".equalsIgnoreCase(dto.getRuleType())) {
+            if (dto.getPercentage() == null || dto.getPercentage() <= 0) {
+                throw new IllegalArgumentException("Percentage must be greater than zero");
+            }
+        }
+
         double savedAmount;
+
         if ("ROUND_UP".equalsIgnoreCase(dto.getRuleType())) {
             savedAmount = Math.ceil(dto.getPurchaseAmount()) - dto.getPurchaseAmount();
             if (savedAmount == 0) savedAmount = 1.0;
         } else if ("PERCENTAGE".equalsIgnoreCase(dto.getRuleType())) {
-            if (dto.getPercentage() == null || dto.getPercentage() <= 0) {
-                throw new IllegalArgumentException("Percentage must be greater than zero");
-            }
             savedAmount = dto.getPurchaseAmount() * dto.getPercentage() / 100.0;
         } else {
             throw new IllegalArgumentException("Invalid rule type");
         }
 
-        // Update exact selected Bank Account or fallback to first available
+        // 1. Update the EXACT selected Bank Account or fallback to first available
         BankAccount account = null;
         if (dto.getBankAccountId() != null) {
             account = bankAccountRepository.findById(dto.getBankAccountId()).orElse(null);
@@ -215,7 +220,7 @@ public class SimulationService {
             bankAccountRepository.save(account);
         }
 
-        // Update exact selected Saving Goal or fallback to first available
+        // 2. Update the EXACT selected Saving Goal or fallback to first available
         SavingGoal goal = null;
         if (dto.getSavingGoalId() != null) {
             goal = savingGoalRepository.findById(dto.getSavingGoalId()).orElse(null);
@@ -233,7 +238,7 @@ public class SimulationService {
             savingGoalRepository.save(goal);
         }
 
-        // Log transfer history
+        // 3. Log into Transfer History ledger
         Transfer transfer = new Transfer();
         transfer.setAmount(savedAmount);
         transfer.setStatus("COMPLETED");
@@ -247,7 +252,7 @@ public class SimulationService {
     public SimulationDTO.PurchaseResponse simulatePurchase(
             SimulationDTO.PurchaseRequest request,
             String email) {
-        
+
         SimulationDTO dto = new SimulationDTO();
         dto.setPurchaseAmount(request.getPurchaseAmount());
         dto.setRuleType(request.getRuleType());
