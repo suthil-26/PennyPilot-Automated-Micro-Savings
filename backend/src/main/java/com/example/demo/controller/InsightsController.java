@@ -22,13 +22,15 @@ public class InsightsController {
 
     @GetMapping("/dashboard")
     public ResponseEntity<Map<String, Object>> getDashboard() {
-        String currentUserEmail = "";
+        final String currentUserEmail;
+        String tempEmail = "";
         try {
             if (SecurityContextHolder.getContext().getAuthentication() != null) {
-                currentUserEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+                tempEmail = SecurityContextHolder.getContext().getAuthentication().getName();
             }
         } catch (Exception ignored) {
         }
+        currentUserEmail = tempEmail;
 
         List<BankAccount> allAccounts = bankAccountService.getAllBankAccounts();
 
