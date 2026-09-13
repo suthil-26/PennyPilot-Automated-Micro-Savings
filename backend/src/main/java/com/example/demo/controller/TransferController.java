@@ -24,9 +24,21 @@ public class TransferController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Transfer>> getAll() {
-        return ResponseEntity.ok(transferService.getAll());
+public ResponseEntity<List<Transfer>> getAll() {
+    List<Transfer> transfers = transferService.getAll();
+
+    System.out.println("Transfer Count = " + transfers.size());
+
+    for (Transfer t : transfers) {
+        System.out.println(
+            t.getId() + " " +
+            t.getAmount() + " " +
+            t.getStatus()
+        );
     }
+
+    return ResponseEntity.ok(transfers);
+}
 
     @DeleteMapping("/{id}")
     public ResponseEntity<String> delete(@PathVariable Long id) {
