@@ -19,15 +19,26 @@ const TransferList = ({
   const loadTransfers = useCallback(async () => {
     try {
       const response = await transferService.getAll();
-      const allTransfers = Array.isArray(response.data) ? response.data : Array.isArray(response) ? response : [];
+      
+      // Robustly extract array data whether it's wrapped in axios .data or returned directly
+      let allTransfers = [];
+      if (Array.isArray(response)) {
+        allTransfers = response;
+      } else if (response && Array.isArray(response.data)) {
+        allTransfers = response.data;
+      } else if (response && response.data && Array.isArray(response.data.data)) {
+        allTransfers = response.data.data;
+      }
 
       setTransfers(allTransfers);
+      setError('');
     } catch (err) {
       setError('Failed to load transfer history.');
       setTransfers([]);
     }
   }, []);
 
+  // Include refreshKey in dependency array so table reloads on every new transfer creation
   useEffect(() => {
     loadTransfers();
   }, [loadTransfers, refreshKey]);
