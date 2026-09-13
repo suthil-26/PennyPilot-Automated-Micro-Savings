@@ -17,26 +17,29 @@ const TransferList = ({
       : String(userRole || role || "").toUpperCase() === "ADMIN";
 
   const loadTransfers = useCallback(async () => {
-    try {
-      const response = await transferService.getAll();
-      
-      // Robustly extract array data whether it's wrapped in axios .data or returned directly
-      let allTransfers = [];
-      if (Array.isArray(response)) {
-        allTransfers = response;
-      } else if (response && Array.isArray(response.data)) {
-        allTransfers = response.data;
-      } else if (response && response.data && Array.isArray(response.data.data)) {
-        allTransfers = response.data.data;
-      }
+  try {
+    const response = await transferService.getAll();
 
-      setTransfers(allTransfers);
-      setError('');
-    } catch (err) {
-      setError('Failed to load transfer history.');
-      setTransfers([]);
+    console.log("Transfer API Response:", response);
+
+    let allTransfers = [];
+
+    if (Array.isArray(response)) {
+      allTransfers = response;
+    } else if (Array.isArray(response.data)) {
+      allTransfers = response.data;
+    } else if (response.data && Array.isArray(response.data.data)) {
+      allTransfers = response.data.data;
     }
-  }, []);
+
+    setTransfers([...allTransfers]);
+    setError("");
+  } catch (err) {
+    console.error(err);
+    setTransfers([]);
+    setError("Failed to load transfer history.");
+  }
+}, []);
 
   // Include refreshKey in dependency array so table reloads on every new transfer creation
   useEffect(() => {
