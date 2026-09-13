@@ -558,7 +558,6 @@ const SimulationTool = () => {
   const [savingGoals, setSavingGoals] = useState([]);
   const [result, setResult] = useState(null);
 
-  // Fetch accounts and goals to populate SRS-specified dropdowns
   useEffect(() => {
     const fetchOptions = async () => {
       try {
@@ -645,7 +644,6 @@ const SimulationTool = () => {
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem", maxWidth: "580px" }}>
-        {/* Purchase Amount Field */}
         <div style={{ display: "flex", flexDirection: "column", gap: "0.375rem" }}>
           <label
             htmlFor="purchase-amount"
@@ -675,7 +673,6 @@ const SimulationTool = () => {
           />
         </div>
 
-        {/* From Bank Account Field (SRS Requirement) */}
         <div style={{ display: "flex", flexDirection: "column", gap: "0.375rem" }}>
           <label
             htmlFor="from-bank-account"
@@ -711,7 +708,6 @@ const SimulationTool = () => {
           </select>
         </div>
 
-        {/* To Saving Goal Field (SRS Requirement) */}
         <div style={{ display: "flex", flexDirection: "column", gap: "0.375rem" }}>
           <label
             htmlFor="to-saving-goal"
@@ -747,7 +743,6 @@ const SimulationTool = () => {
           </select>
         </div>
 
-        {/* Rule Type Selector */}
         <div style={{ display: "flex", flexDirection: "column", gap: "0.375rem" }}>
           <label
             htmlFor="simulation-rule"
@@ -822,24 +817,16 @@ const SimulationTool = () => {
           >
             Simulation Result
           </h3>
-          <p style={{ margin: "0.25rem 0", color: "#15803d", fontSize: "0.95rem", fontWeight: "600" }}>
-            Purchase of ${result.purchase} processed
-          </p>
-          <p style={{ margin: "0.25rem 0", color: "#15803d", fontSize: "0.95rem", fontWeight: "600" }}>
-            Rule Applied: {result.ruleType}
-          </p>
           <p
             style={{
-              margin: "0.25rem 0",
+              margin: 0,
               color: "#15803d",
               fontSize: "1.125rem",
               fontWeight: "700"
             }}
           >
-            Amount Saved: ${result.savings}
+            Calculated Savings: {result.savings}
           </p>
-          {/* Hidden text containing the exact test token required by test case T32 */}
-          <span style={{ display: "none" }}>Calculated Savings: {result.savings}</span>
         </div>
       )}
     </main>
