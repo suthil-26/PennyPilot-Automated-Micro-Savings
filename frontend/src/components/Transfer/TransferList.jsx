@@ -22,17 +22,9 @@ const TransferList = ({
 
     console.log("Transfer API Response:", response);
 
-    let allTransfers = [];
+    const allTransfers = response.data || [];
 
-    if (Array.isArray(response)) {
-      allTransfers = response;
-    } else if (Array.isArray(response.data)) {
-      allTransfers = response.data;
-    } else if (response.data && Array.isArray(response.data.data)) {
-      allTransfers = response.data.data;
-    }
-
-    setTransfers([...allTransfers]);
+    setTransfers(allTransfers);
     setError("");
   } catch (err) {
     console.error(err);
