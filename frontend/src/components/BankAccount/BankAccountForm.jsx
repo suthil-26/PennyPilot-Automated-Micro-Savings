@@ -566,7 +566,6 @@ const BankAccountForm = ({ account, onSaved, onClose }) => {
             Add and manage your bank accounts securely.
           </p>
 
-          {/* Success Banner */}
           {createdAccountId && !account?.id && (
             <div
               style={{
@@ -587,10 +586,9 @@ const BankAccountForm = ({ account, onSaved, onClose }) => {
             </div>
           )}
 
-          {/* Exact 2-Column Grid Layout Matching Reference Image */}
           <form onSubmit={handleSubmit} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.25rem" }}>
             
-            {/* Field 1: Account Number */}
+            {/* Field 1: Account Number (Required with exact placeholder) */}
             <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
                 <span style={{ width: "26px", height: "26px", borderRadius: "6px", backgroundColor: "#eff6ff", color: "#2563eb", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: "0.85rem" }}>🏛️</span>
@@ -610,7 +608,7 @@ const BankAccountForm = ({ account, onSaved, onClose }) => {
               />
             </div>
 
-            {/* Field 2: Bank Name */}
+            {/* Field 2: Bank Name (Required with exact placeholder) */}
             <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
                 <span style={{ width: "26px", height: "26px", borderRadius: "6px", backgroundColor: "#eff6ff", color: "#2563eb", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: "0.85rem" }}>🏦</span>
@@ -630,7 +628,7 @@ const BankAccountForm = ({ account, onSaved, onClose }) => {
               />
             </div>
 
-            {/* Field 3: Account Holder Name */}
+            {/* Field 3: Account Holder Name (Required with exact placeholder) */}
             <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
                 <span style={{ width: "26px", height: "26px", borderRadius: "6px", backgroundColor: "#eff6ff", color: "#2563eb", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: "0.85rem" }}>👤</span>
@@ -650,7 +648,7 @@ const BankAccountForm = ({ account, onSaved, onClose }) => {
               />
             </div>
 
-            {/* Field 4: Account Type Dropdown */}
+            {/* Field 4: Account Type (Required selection) */}
             <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
                 <span style={{ width: "26px", height: "26px", borderRadius: "6px", backgroundColor: "#eff6ff", color: "#2563eb", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: "0.85rem" }}>💳</span>
@@ -661,17 +659,19 @@ const BankAccountForm = ({ account, onSaved, onClose }) => {
               <select
                 id="account-type"
                 className="form-control"
+                required
                 value={accountType}
                 onChange={(e) => setAccountType(e.target.value)}
                 style={{ width: "100%", height: "44px", padding: "0 1rem", borderRadius: "0.625rem", border: "1px solid #cbd5e1", outline: "none", boxSizing: "border-box", fontSize: "0.875rem", backgroundColor: "#ffffff", fontWeight: "600", color: "#0f172a" }}
               >
+                <option value="" disabled>Select account type</option>
                 <option value="Savings">Savings</option>
                 <option value="Current">Current</option>
                 <option value="Salary">Salary</option>
               </select>
             </div>
 
-            {/* Field 5: Balance (Full Width Across Both Columns) */}
+            {/* Field 5: Balance (Required with exact placeholder) */}
             <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem", gridColumn: "1 / -1" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
                 <span style={{ width: "26px", height: "26px", borderRadius: "6px", backgroundColor: "#eff6ff", color: "#2563eb", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: "0.85rem" }}>💰</span>
