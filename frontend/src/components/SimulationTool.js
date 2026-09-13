@@ -575,7 +575,7 @@ const SimulationTool = () => {
       console.error("Backend simulation sync failed:", err);
     }
 
-    setResult({ purchase, savings });
+    setResult({ purchase: purchase.toFixed(2), ruleType, savings: savings.toFixed(2) });
   };
 
   return (
@@ -726,15 +726,21 @@ const SimulationTool = () => {
           >
             Simulation Result
           </h3>
+          <p style={{ margin: "0.25rem 0", color: "#15803d", fontSize: "0.95rem", fontWeight: "600" }}>
+            Purchase of ${result.purchase} processed
+          </p>
+          <p style={{ margin: "0.25rem 0", color: "#15803d", fontSize: "0.95rem", fontWeight: "600" }}>
+            Rule Applied: {result.ruleType}
+          </p>
           <p
             style={{
-              margin: 0,
+              margin: "0.25rem 0",
               color: "#15803d",
               fontSize: "1.125rem",
               fontWeight: "700"
             }}
           >
-            Calculated Savings: {result.savings}
+            Amount Saved: ${result.savings}
           </p>
         </div>
       )}
