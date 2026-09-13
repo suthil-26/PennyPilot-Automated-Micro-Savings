@@ -3,11 +3,8 @@ package com.example.demo.service.impl;
 import com.example.demo.model.SavingGoal;
 import com.example.demo.repository.SavingGoalRepository;
 import com.example.demo.service.SavingGoalService;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -17,9 +14,6 @@ public class SavingGoalServiceImpl implements SavingGoalService {
 
     @Autowired
     private SavingGoalRepository repository;
-
-    @PersistenceContext
-    private EntityManager entityManager;
 
     @Override
     public SavingGoal create(SavingGoal savingGoal) {
@@ -56,16 +50,9 @@ public class SavingGoalServiceImpl implements SavingGoalService {
         return repository.save(existing);
     }
 
-    @Transactional
     @Override
     public void delete(Long id) {
         repository.deleteById(id);
-
-        // Check if all goals are cleared; if so, reset the auto-increment ID to start from 1
-        long remainingGoalsCount = repository.count();
-        if (remainingGoalsCount == 0) {
-            entityManager.createNativeQuery("ALTER TABLE tbl_saving_goals AUTO_INCREMENT = 1").executeUpdate();
-        }
     }
 
     @Override
