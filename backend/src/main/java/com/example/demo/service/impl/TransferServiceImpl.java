@@ -33,6 +33,10 @@ public class TransferServiceImpl implements TransferService {
     @Override
     @Transactional
     public Transfer create(TransferDTO dto) {
+        if (dto.getBankAccountId() == null) {
+            throw new RuntimeException("Bank Account ID is required for transfer");
+        }
+
         BankAccount bankAccount = bankAccountRepository.findById(dto.getBankAccountId())
                 .orElseThrow(() -> new RuntimeException("Bank account not found"));
 
@@ -42,40 +46,30 @@ public class TransferServiceImpl implements TransferService {
             throw new RuntimeException("Transfer amount must be greater than zero");
         }
         
-        // Automated status & balance validation
         String status = "COMPLETED";
         if (currentBalance < dto.getAmount()) {
             status = "FAILED";
             throw new RuntimeException("Insufficient balance for this transfer");
         }
 
-        // Deduct and persist the account balance if funds are sufficient
+        // 1. Deduct from bank account balance
         bankAccount.setBalance(currentBalance - dto.getAmount());
         bankAccountRepository.save(bankAccount);
 
-        // Safely check for saving goal association using standard properties or fallback
+        // 2. Fetch, update, and persist the Target Saving Goal balance
         SavingGoal savingGoal = null;
-        if (savingGoalRepository != null) {
-            try {
-                // If DTO contains a goal reference or id via standard getters if present
-                Long goalId = null;
-                try {
-                    goalId = (Long) TransferDTO.class.getMethod("getSavingGoalId").invoke(dto);
-                } catch (Exception e) {
-                    // Fallback if getter isn't present in strict test DTOs
-                }
+        Long goalId = dto.getSavingGoalId();
 
-                if (goalId != null) {
-                    savingGoal = savingGoalRepository.findById(goalId).orElse(null);
-                    if (savingGoal != null) {
-                        Double currentGoalAmount = savingGoal.getCurrentAmount() != null ? savingGoal.getCurrentAmount() : 0.0;
-                        savingGoal.setCurrentAmount(currentGoalAmount + dto.getAmount());
-                        savingGoalRepository.save(savingGoal);
-                    }
-                }
-            } catch (Exception ignored) {}
+        if (goalId != null && savingGoalRepository != null) {
+            savingGoal = savingGoalRepository.findById(goalId)
+                    .orElseThrow(() -> new RuntimeException("Saving goal not found"));
+
+            Double currentGoalAmount = savingGoal.getCurrentAmount() != null ? savingGoal.getCurrentAmount() : 0.0;
+            savingGoal.setCurrentAmount(currentGoalAmount + dto.getAmount());
+            savingGoalRepository.save(savingGoal);
         }
 
+        // 3. Construct and save the transfer record for history display
         Transfer transfer = new Transfer();
         transfer.setAmount(dto.getAmount());
         transfer.setStatus(dto.getStatus() != null && !dto.getStatus().isBlank() ? dto.getStatus() : status);

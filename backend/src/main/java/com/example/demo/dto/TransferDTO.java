@@ -5,16 +5,20 @@ public class TransferDTO {
     private Double amount;
     private String status;
     private String referenceNo;
-    private Long bankAccountId; 
+    private Long bankAccountId;
+    private Long savingGoalId; // Added to map goal ID from frontend
+    private Long userId;       // Added to map user session context
 
     public TransferDTO() {
     }
 
-    public TransferDTO(Double amount, String status, String referenceNo, Long bankAccountId) {
+    public TransferDTO(Double amount, String status, String referenceNo, Long bankAccountId, Long savingGoalId, Long userId) {
         this.amount = amount;
         this.status = status;
         this.referenceNo = referenceNo;
         this.bankAccountId = bankAccountId;
+        this.savingGoalId = savingGoalId;
+        this.userId = userId;
     }
 
     public Double getAmount() { return amount; }
@@ -26,6 +30,12 @@ public class TransferDTO {
     public String getReferenceNo() { return referenceNo; }
     public void setReferenceNo(String referenceNo) { this.referenceNo = referenceNo; }
 
-    public Long getBankAccountId() { return bankAccountId; }         // NEW
-    public void setBankAccountId(Long bankAccountId) { this.bankAccountId = bankAccountId; }  // NEW
+    public Long getBankAccountId() { return bankAccountId; }
+    public void setBankAccountId(Long bankAccountId) { this.bankAccountId = bankAccountId; }
+
+    public Long getSavingGoalId() { return savingGoalId; }
+    public void setSavingGoalId(Long savingGoalId) { this.savingGoalId = savingGoalId; }
+
+    public Long getUserId() { return userId; }
+    public void setUserId(Long userId) { this.userId = userId; }
 }
