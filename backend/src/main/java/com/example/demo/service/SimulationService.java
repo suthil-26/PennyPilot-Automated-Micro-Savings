@@ -178,51 +178,62 @@ public class SimulationService {
         return String.valueOf(number);
     }
 
-    // Existing method used by controller
     @Transactional
     public String simulatePurchase(SimulationDTO dto) {
-
         if (dto == null) {
             throw new IllegalArgumentException("Request cannot be null");
         }
-
         if (dto.getPurchaseAmount() == null || dto.getPurchaseAmount() <= 0) {
             throw new IllegalArgumentException("Purchase amount must be greater than zero");
         }
 
-        if ("PERCENTAGE".equalsIgnoreCase(dto.getRuleType())) {
-            if (dto.getPercentage() == null || dto.getPercentage() <= 0) {
-                throw new IllegalArgumentException("Percentage must be greater than zero");
-            }
-        }
-
         double savedAmount;
-
         if ("ROUND_UP".equalsIgnoreCase(dto.getRuleType())) {
             savedAmount = Math.ceil(dto.getPurchaseAmount()) - dto.getPurchaseAmount();
             if (savedAmount == 0) savedAmount = 1.0;
         } else if ("PERCENTAGE".equalsIgnoreCase(dto.getRuleType())) {
+            if (dto.getPercentage() == null || dto.getPercentage() <= 0) {
+                throw new IllegalArgumentException("Percentage must be greater than zero");
+            }
             savedAmount = dto.getPurchaseAmount() * dto.getPercentage() / 100.0;
         } else {
             throw new IllegalArgumentException("Invalid rule type");
         }
 
-        // Safely update the first available bank account and saving goal
-        List<BankAccount> accounts = bankAccountRepository.findAll();
-        if (!accounts.isEmpty()) {
-            BankAccount account = accounts.get(0);
-            account.setBalance(account.getBalance() - savedAmount);
+        // Update exact selected Bank Account or fallback to first available
+        BankAccount account = null;
+        if (dto.getBankAccountId() != null) {
+            account = bankAccountRepository.findById(dto.getBankAccountId()).orElse(null);
+        }
+        if (account == null) {
+            List<BankAccount> accounts = bankAccountRepository.findAll();
+            if (!accounts.isEmpty()) account = accounts.get(0);
+        }
+        if (account != null) {
+            double currentBal = account.getBalance() != null ? account.getBalance() : 0.0;
+            account.setBalance(Math.max(0.0, currentBal - savedAmount));
             bankAccountRepository.save(account);
         }
 
-        List<SavingGoal> goals = savingGoalRepository.findAll();
-        if (!goals.isEmpty()) {
-            SavingGoal goal = goals.get(0);
-            goal.setCurrentAmount(goal.getCurrentAmount() + savedAmount);
+        // Update exact selected Saving Goal or fallback to first available
+        SavingGoal goal = null;
+        if (dto.getSavingGoalId() != null) {
+            goal = savingGoalRepository.findById(dto.getSavingGoalId()).orElse(null);
+        }
+        if (goal == null) {
+            List<SavingGoal> goals = savingGoalRepository.findAll();
+            if (!goals.isEmpty()) goal = goals.get(0);
+        }
+        if (goal != null) {
+            double currentAmt = goal.getCurrentAmount() != null ? goal.getCurrentAmount() : 0.0;
+            goal.setCurrentAmount(currentAmt + savedAmount);
+            if (goal.getTargetAmount() != null && goal.getCurrentAmount() >= goal.getTargetAmount()) {
+                goal.setStatus("COMPLETED");
+            }
             savingGoalRepository.save(goal);
         }
 
-        // Log into Transfer History ledger
+        // Log transfer history
         Transfer transfer = new Transfer();
         transfer.setAmount(savedAmount);
         transfer.setStatus("COMPLETED");
@@ -232,60 +243,28 @@ public class SimulationService {
         return "Simulation successful. Saved Amount : " + savedAmount;
     }
 
-    // Method expected by validator
     @Transactional
     public SimulationDTO.PurchaseResponse simulatePurchase(
             SimulationDTO.PurchaseRequest request,
             String email) {
+        
+        SimulationDTO dto = new SimulationDTO();
+        dto.setPurchaseAmount(request.getPurchaseAmount());
+        dto.setRuleType(request.getRuleType());
+        dto.setPercentage(request.getPercentage());
+        dto.setBankAccountId(request.getBankAccountId());
+        dto.setSavingGoalId(request.getSavingGoalId());
 
-        if (request == null) {
-            throw new IllegalArgumentException("Request cannot be null");
-        }
+        String message = simulatePurchase(dto);
 
-        if (request.getPurchaseAmount() == null || request.getPurchaseAmount() <= 0) {
-            throw new IllegalArgumentException("Purchase amount must be greater than zero");
-        }
-
-        if ("PERCENTAGE".equalsIgnoreCase(request.getRuleType())) {
-            if (request.getPercentage() == null || request.getPercentage() <= 0) {
-                throw new IllegalArgumentException("Percentage must be greater than zero");
-            }
-        }
-
-        double savedAmount;
-
-        if ("ROUND_UP".equalsIgnoreCase(request.getRuleType())) {
-            savedAmount = Math.ceil(request.getPurchaseAmount()) - request.getPurchaseAmount();
-            if (savedAmount == 0) savedAmount = 1.0;
-        } else if ("PERCENTAGE".equalsIgnoreCase(request.getRuleType())) {
-            savedAmount = request.getPurchaseAmount() * request.getPercentage() / 100.0;
-        } else {
-            throw new IllegalArgumentException("Invalid rule type");
-        }
-
-        List<BankAccount> accounts = bankAccountRepository.findAll();
-        if (!accounts.isEmpty()) {
-            BankAccount account = accounts.get(0);
-            account.setBalance(account.getBalance() - savedAmount);
-            bankAccountRepository.save(account);
-        }
-
-        List<SavingGoal> goals = savingGoalRepository.findAll();
-        if (!goals.isEmpty()) {
-            SavingGoal goal = goals.get(0);
-            goal.setCurrentAmount(goal.getCurrentAmount() + savedAmount);
-            savingGoalRepository.save(goal);
-        }
-
-        Transfer transfer = new Transfer();
-        transfer.setAmount(savedAmount);
-        transfer.setStatus("COMPLETED");
-        transfer.setReferenceNo(generateUpiReferenceNo());
-        transferRepository.save(transfer);
+        double saved = 0.0;
+        try {
+            saved = Double.parseDouble(message.substring(message.lastIndexOf(":") + 1).trim());
+        } catch (Exception ignored) {}
 
         SimulationDTO.PurchaseResponse response = new SimulationDTO.PurchaseResponse();
-        response.setSavedAmount(savedAmount);
-        response.setMessage("Simulation successful");
+        response.setSavedAmount(saved);
+        response.setMessage(message);
 
         return response;
     }

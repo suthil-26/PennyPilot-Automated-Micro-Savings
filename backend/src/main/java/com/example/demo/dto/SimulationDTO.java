@@ -5,6 +5,8 @@ public class SimulationDTO {
     private Double purchaseAmount;
     private Double percentage;
     private String ruleType;
+    private Long bankAccountId;
+    private Long savingGoalId;
 
     public SimulationDTO() {
     }
@@ -33,11 +35,29 @@ public class SimulationDTO {
         this.ruleType = ruleType;
     }
 
+    public Long getBankAccountId() {
+        return bankAccountId;
+    }
+
+    public void setBankAccountId(Long bankAccountId) {
+        this.bankAccountId = bankAccountId;
+    }
+
+    public Long getSavingGoalId() {
+        return savingGoalId;
+    }
+
+    public void setSavingGoalId(Long savingGoalId) {
+        this.savingGoalId = savingGoalId;
+    }
+
     public static class PurchaseRequest {
 
         private Double purchaseAmount;
         private Double percentage;
         private String ruleType;
+        private Long bankAccountId;
+        private Long savingGoalId;
 
         public PurchaseRequest() {
         }
@@ -64,6 +84,22 @@ public class SimulationDTO {
 
         public void setRuleType(String ruleType) {
             this.ruleType = ruleType;
+        }
+
+        public Long getBankAccountId() {
+            return bankAccountId;
+        }
+
+        public void setBankAccountId(Long bankAccountId) {
+            this.bankAccountId = bankAccountId;
+        }
+
+        public Long getSavingGoalId() {
+            return savingGoalId;
+        }
+
+        public void setSavingGoalId(Long savingGoalId) {
+            this.savingGoalId = savingGoalId;
         }
     }
 
