@@ -30,14 +30,12 @@ const BankAccountList = ({ onEdit, refreshKey }) => {
     ""
   ).toLowerCase();
 
-  // Robustly determine if the current user is an ADMIN
   const isAdmin = role === "ADMIN" || email.includes("admin") || email === "praveen@gmail.com";
 
   const fetchAccounts = async () => {
     try {
       const token = localStorage.getItem("token");
       
-      // Fetch directly with Axios including the JWT token header to prevent unauthenticated fallbacks
       const response = await axios.get("http://localhost:8080/api/bank-accounts", {
         headers: {
           Authorization: token ? `Bearer ${token}` : undefined
@@ -114,17 +112,38 @@ const BankAccountList = ({ onEdit, refreshKey }) => {
   };
 
   return (
-    <section className="table-container">
-      <div className="table-header-flex">
+    <section
+      className="table-container"
+      style={{
+        background: "#ffffff",
+        borderRadius: "1rem",
+        border: "1px solid #e2e8f0",
+        padding: "2rem",
+        boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -2px rgba(0, 0, 0, 0.02)",
+      }}
+    >
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
         <div>
-          <h2>Bank Accounts</h2>
-          <p>Overview of registered bank accounts and available balances.</p>
+          <h2 style={{ fontSize: "1.35rem", fontWeight: "800", color: "#0f172a", margin: "0 0 0.25rem 0", letterSpacing: "-0.025em" }}>
+            Bank Accounts
+          </h2>
+          <p style={{ color: "#64748b", fontSize: "0.875rem", margin: 0 }}>
+            Overview of registered bank accounts and available balances.
+          </p>
         </div>
       </div>
 
-      <div className="insights-grid">
+      <div
+        className="insights-grid"
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fill, minmax(360px, 1fr))",
+          gap: "1.25rem",
+          marginTop: "1rem",
+        }}
+      >
         {accounts.length === 0 ? (
-          <p style={{ color: "#64748b", fontStyle: "italic", padding: "1rem" }}>
+          <p style={{ color: "#64748b", fontStyle: "italic", textAlign: "center", padding: "2.5rem", gridColumn: "1 / -1" }}>
             No bank accounts found.
           </p>
         ) : (
@@ -133,29 +152,67 @@ const BankAccountList = ({ onEdit, refreshKey }) => {
               key={account.id || index} 
               className="insight-card"
               data-testid="bank-account-card"
+              style={{
+                background: "#ffffff",
+                border: "1px solid #e2e8f0",
+                borderRadius: "0.875rem",
+                padding: "1.5rem",
+                boxShadow: "0 1px 3px rgba(0, 0, 0, 0.02)",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+              }}
             >
-              <h4>{account.bankName}</h4>
-              <hr />
-              <p>Account Holder: {account.accountHolder || account.accountHolderName}</p>
-              <p>Account Number: {account.accountNumber}</p>
-              <p>
-                <b>Balance:</b> ${account.balance}
-              </p>
+              <div>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
+                  <h4 style={{ fontSize: "1.1rem", fontWeight: "800", color: "#0f172a", margin: 0 }}>
+                    {account.bankName}
+                  </h4>
+                  <span style={{ fontSize: "0.75rem", backgroundColor: "#eff6ff", color: "#2563eb", padding: "0.25rem 0.625rem", borderRadius: "9999px", fontWeight: "700" }}>
+                    ID: {account.id || index + 1}
+                  </span>
+                </div>
+                <hr style={{ border: "none", borderTop: "1px solid #f1f5f9", margin: "0 0 1rem 0" }} />
+                <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", fontSize: "0.875rem", color: "#475569", marginBottom: "1.25rem" }}>
+                  <div><strong style={{ color: "#1e293b" }}>Account Holder:</strong> {account.accountHolder || account.accountHolderName}</div>
+                  <div><strong style={{ color: "#1e293b" }}>Account Number:</strong> {account.accountNumber}</div>
+                  <div><strong style={{ color: "#1e293b" }}>Account Type:</strong> {account.accountType}</div>
+                  <div><strong style={{ color: "#1e293b" }}>Balance:</strong> <span style={{ color: "#0f172a", fontWeight: "700" }}>${account.balance}</span></div>
+                </div>
+              </div>
 
               {isAdmin && (
-                <div className="action-group" style={{ display: "flex", gap: "0.5rem", marginTop: "1rem" }}>
+                <div className="action-group" style={{ display: "flex", gap: "0.5rem", justifyContent: "flex-end", borderTop: "1px solid #f1f5f9", paddingTop: "1rem" }}>
                   <button
                     type="button"
-                    className="btn btn-primary"
                     onClick={() => onEdit && onEdit(account)}
+                    style={{
+                      padding: "0.375rem 0.875rem",
+                      borderRadius: "0.375rem",
+                      backgroundColor: "#eff6ff",
+                      color: "#2563eb",
+                      border: "1px solid #bfdbfe",
+                      fontSize: "0.8125rem",
+                      fontWeight: "700",
+                      cursor: "pointer",
+                    }}
                   >
                     Edit
                   </button>
 
                   <button
                     type="button"
-                    className="btn btn-danger"
                     onClick={() => handleDelete(account.id)}
+                    style={{
+                      padding: "0.375rem 0.875rem",
+                      borderRadius: "0.375rem",
+                      backgroundColor: "#ef4444",
+                      color: "#ffffff",
+                      border: "none",
+                      fontSize: "0.8125rem",
+                      fontWeight: "700",
+                      cursor: "pointer",
+                    }}
                   >
                     Delete
                   </button>
