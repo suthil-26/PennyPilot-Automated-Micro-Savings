@@ -18,7 +18,6 @@ public class Transfer {
 
     private String status;
 
-    @Column(unique = true)
     private String referenceNo;
 
     @ManyToOne
@@ -28,6 +27,10 @@ public class Transfer {
     @ManyToOne
     @JoinColumn(name = "saving_goal_id")
     private SavingGoal savingGoal;
+
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    private User user;
 
     public Transfer() {
     }
@@ -86,5 +89,13 @@ public class Transfer {
 
     public void setSavingGoal(SavingGoal savingGoal) {
         this.savingGoal = savingGoal;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
     }
 }
