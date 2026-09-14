@@ -221,6 +221,7 @@ public class SimulationService {
         }
 
         // 2. Update the EXACT selected Saving Goal or fallback to first available
+       // 2. Update the EXACT selected Saving Goal or fallback to first available
         SavingGoal goal = null;
         if (dto.getSavingGoalId() != null) {
             goal = savingGoalRepository.findById(dto.getSavingGoalId()).orElse(null);
@@ -230,12 +231,18 @@ public class SimulationService {
             if (!goals.isEmpty()) goal = goals.get(0);
         }
         if (goal != null) {
-            double currentAmt = goal.getCurrentAmount() != null ? goal.getCurrentAmount() : 0.0;
-            goal.setCurrentAmount(currentAmt + savedAmount);
+            // Handle null currentAmount safely by treating it as 0.0
+            double currentAmt = (goal.getCurrentAmount() != null) ? goal.getCurrentAmount() : 0.0;
+            double updatedAmt = currentAmt + savedAmount;
+            
+            goal.setCurrentAmount(updatedAmt);
+            
             if (goal.getTargetAmount() != null && goal.getCurrentAmount() >= goal.getTargetAmount()) {
                 goal.setStatus("COMPLETED");
             }
-            savingGoalRepository.save(goal);
+            
+            // Save and immediately flush to force MySQL to commit the new amount
+            savingGoalRepository.saveAndFlush(goal);
         }
 
         // 3. Log into Transfer History ledger with proper entity relationships
