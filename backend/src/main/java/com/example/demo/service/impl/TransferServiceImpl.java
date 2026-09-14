@@ -11,9 +11,10 @@ import com.example.demo.repository.TransferRepository;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.service.TransferService;
 
+import jakarta.transaction.Transactional;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -62,21 +63,22 @@ public class TransferServiceImpl implements TransferService {
         }
 
         // Deduct money from bank account
-        bankAccount.setBalance(Math.round((currentBalance - dto.getAmount()) * 100.0) / 100.0);
+        bankAccount.setBalance(currentBalance - dto.getAmount());
         bankAccountRepository.save(bankAccount);
 
         // Update Saving Goal
         SavingGoal savingGoal = null;
+        Long targetGoalId = dto.getSavingGoalId();
 
-        if (dto.getSavingGoalId() != null && savingGoalRepository != null) {
-            savingGoal = savingGoalRepository.findById(dto.getSavingGoalId())
+        if (targetGoalId != null && savingGoalRepository != null) {
+            savingGoal = savingGoalRepository.findById(targetGoalId)
                     .orElseThrow(() -> new RuntimeException("Saving goal not found"));
 
             Double currentGoalAmount = savingGoal.getCurrentAmount() != null
                     ? savingGoal.getCurrentAmount()
                     : 0.0;
 
-            savingGoal.setCurrentAmount(Math.round((currentGoalAmount + dto.getAmount()) * 100.0) / 100.0);
+            savingGoal.setCurrentAmount(currentGoalAmount + dto.getAmount());
             savingGoalRepository.save(savingGoal);
         }
 
@@ -127,17 +129,13 @@ public class TransferServiceImpl implements TransferService {
     @Override
     @Transactional
     public Transfer saveTransfer(Transfer transfer) {
-        // Automatically sync goal amount if savingGoal entity is provided on saveTransfer
-        if (transfer.getSavingGoal() != null && savingGoalRepository != null && transfer.getAmount() != null) {
-            Long goalId = transfer.getSavingGoal().getId();
-            if (goalId != null) {
-                savingGoalRepository.findById(goalId).ifPresent(goal -> {
-                    Double current = goal.getCurrentAmount() != null ? goal.getCurrentAmount() : 0.0;
-                    goal.setCurrentAmount(Math.round((current + transfer.getAmount()) * 100.0) / 100.0);
-                    savingGoalRepository.save(goal);
-                    transfer.setSavingGoal(goal);
-                });
-            }
+        if (transfer.getSavingGoal() != null && transfer.getSavingGoal().getId() != null && savingGoalRepository != null) {
+            savingGoalRepository.findById(transfer.getSavingGoal().getId()).ifPresent(goal -> {
+                Double current = goal.getCurrentAmount() != null ? goal.getCurrentAmount() : 0.0;
+                goal.setCurrentAmount(current + (transfer.getAmount() != null ? transfer.getAmount() : 0.0));
+                savingGoalRepository.save(goal);
+                transfer.setSavingGoal(goal);
+            });
         }
         return repository.save(transfer);
     }

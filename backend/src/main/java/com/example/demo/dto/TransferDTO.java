@@ -42,6 +42,7 @@
 package com.example.demo.dto;
 
 import java.time.LocalDate;
+import java.util.Map;
 
 public class TransferDTO {
 
@@ -53,6 +54,10 @@ public class TransferDTO {
     private Long bankAccountId;
     private Long savingGoalId;
     private Long userId;
+
+    // Flexible fallback getters/setters to support different frontend payload keys
+    private Long goalId;
+    private Map<String, Object> savingGoal;
 
     public TransferDTO() {
     }
@@ -97,12 +102,37 @@ public class TransferDTO {
         this.bankAccountId = bankAccountId;
     }
 
+    // Comprehensive getter that checks savingGoalId, goalId, or nested savingGoal map
     public Long getSavingGoalId() {
-        return savingGoalId;
+        if (savingGoalId != null) return savingGoalId;
+        if (goalId != null) return goalId;
+        if (savingGoal != null && savingGoal.containsKey("id")) {
+            Object idObj = savingGoal.get("id");
+            if (idObj instanceof Number) {
+                return ((Number) idObj).longValue();
+            }
+        }
+        return null;
     }
 
     public void setSavingGoalId(Long savingGoalId) {
         this.savingGoalId = savingGoalId;
+    }
+
+    public Long getGoalId() {
+        return goalId;
+    }
+
+    public void setGoalId(Long goalId) {
+        this.goalId = goalId;
+    }
+
+    public Map<String, Object> getSavingGoal() {
+        return savingGoal;
+    }
+
+    public void setSavingGoal(Map<String, Object> savingGoal) {
+        this.savingGoal = savingGoal;
     }
 
     public Long getUserId() {
