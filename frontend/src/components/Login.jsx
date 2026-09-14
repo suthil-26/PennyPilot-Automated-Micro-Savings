@@ -97,7 +97,7 @@ function Login() {
           </div>
         </div>
 
-        <h1 className="auth-title">Login to Your Account</h1>
+        <h3 className="auth-title">Login to Your Account</h3>
         <p className="auth-subtitle">
           Login using your savings dashboard credentials.
         </p>
