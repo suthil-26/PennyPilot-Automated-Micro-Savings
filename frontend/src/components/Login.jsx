@@ -91,7 +91,7 @@ function Login() {
       <section className="auth-card auth-card--form">
         <div className="auth-brand">
           <div className="auth-brand-mark">PP</div>
-          <span>PennyPilot</span>
+          <span><center>PennyPilot</center></span>
         </div>
 
         <h1 className="auth-title">Login to Your Account</h1>
