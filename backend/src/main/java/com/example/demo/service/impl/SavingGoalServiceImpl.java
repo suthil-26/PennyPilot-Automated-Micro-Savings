@@ -2,6 +2,7 @@ package com.example.demo.service.impl;
 
 import com.example.demo.model.SavingGoal;
 import com.example.demo.repository.SavingGoalRepository;
+import com.example.demo.repository.TransferRepository;
 import com.example.demo.service.SavingGoalService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -15,6 +16,9 @@ public class SavingGoalServiceImpl implements SavingGoalService {
 
     @Autowired
     private SavingGoalRepository repository;
+
+    @Autowired(required = false)
+    private TransferRepository transferRepository;
 
     @Override
     @Transactional
@@ -56,6 +60,24 @@ public class SavingGoalServiceImpl implements SavingGoalService {
     @Override
     @Transactional
     public void delete(Long id) {
+        // Clean up linked transfer references if transferRepository exists
+        if (transferRepository != null) {
+            try {
+                // Find all transfers and delete those matching this saving goal id dynamically
+                transferRepository.findAll().forEach(transfer -> {
+                    try {
+                        var goalField = transfer.getClass().getDeclaredField("savingGoal");
+                        goalField.setAccessible(true);
+                        SavingGoal goal = (SavingGoal) goalField.get(transfer);
+                        if (goal != null && goal.getId() != null && goal.getId().equals(id)) {
+                            transferRepository.delete(transfer);
+                        }
+                    } catch (Exception ignored) {
+                    }
+                });
+            } catch (Exception ignored) {
+            }
+        }
         repository.deleteById(id);
     }
 
