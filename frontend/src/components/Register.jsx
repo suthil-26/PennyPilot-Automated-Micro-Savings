@@ -14,7 +14,6 @@ function Register() {
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    // Validate that password and confirm password match
     if (password !== confirmPassword) {
       setMessage("Passwords do not match!");
       return;
@@ -27,8 +26,6 @@ function Register() {
         password,
       });
 
-      // Optional: If the backend returns the created user object upon registration,
-      // we can cache it so the user session is pre-populated.
       const resData = response?.data ?? response;
       if (resData && typeof resData === "object" && resData.id) {
         localStorage.setItem("userId", resData.id);
@@ -52,7 +49,6 @@ function Register() {
   return (
     <main className="auth-shell auth-shell--register">
       <section className="auth-card auth-card--form">
-        {/* Balanced Brand Header matching the login page styling */}
         <div
           style={{
             display: "flex",
@@ -90,7 +86,6 @@ function Register() {
           </div>
         </div>
 
-        {/* Centered Title & Subtitle for clean symmetry */}
         <div style={{ textAlign: "center", marginBottom: "1.5rem" }}>
           <h3
             style={{
@@ -164,11 +159,28 @@ function Register() {
         </form>
       </section>
 
-      <aside className="auth-card auth-card--side auth-card--register-side">
+      {/* Side Card with professional financial background image and matching overlay */}
+      <aside 
+        className="auth-card auth-card--side auth-card--register-side"
+        style={{
+          backgroundImage: "linear-gradient(rgba(11, 15, 25, 0.88), rgba(30, 41, 59, 0.92)), url('https://images.unsplash.com/photo-1559526324-4b87b5e36e44?q=80&w=1200&auto=format&fit=crop')",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          color: "#ffffff"
+        }}
+      >
         <div className="auth-side-inner">
-          <h2>Already have an account?</h2>
-          <p>Login to continue tracking your savings goals and accounts.</p>
-          <Link to="/login" className="auth-secondary-btn">
+          <h2 style={{ color: "#ffffff" }}>Already have an account?</h2>
+          <p style={{ color: "#94a3b8" }}>Login to continue tracking your savings goals and accounts.</p>
+          <Link 
+            to="/login" 
+            className="auth-secondary-btn"
+            style={{
+              backgroundColor: "#2563eb",
+              color: "#ffffff",
+              border: "none"
+            }}
+          >
             Sign In
           </Link>
         </div>
