@@ -40,6 +40,9 @@ const Dashboard = (props) => {
         let fetchedLiquidity = 0;
         let fetchedVelocity = 0;
 
+        // Calculate local goal savings sum as an immediate reliable baseline
+        const totalGoalSavings = fetchedGoals.reduce((sum, g) => sum + (Number(g.currentAmount) || 0), 0);
+
         if (token) {
           try {
             const insightsRes = await axios.get('http://localhost:8080/api/insights/dashboard', {
@@ -50,20 +53,26 @@ const Dashboard = (props) => {
               fetchedVelocity = insightsRes.data.dailySavingsVelocity || 0;
             }
           } catch (apiErr) {
-            // Fallback if backend insights endpoint is missing: calculate from bank accounts & goals
+            // Robust Fallback: combine bank accounts + current goal savings
+            let totalBankBalance = 0;
             try {
               const accRes = await axios.get('http://localhost:8080/api/bank-accounts', {
                 headers: { Authorization: `Bearer ${token}` }
               });
               const accounts = Array.isArray(accRes.data) ? accRes.data : [];
-              const totalBankBalance = accounts.reduce((sum, acc) => sum + (Number(acc.balance) || 0), 0);
-              const totalGoalSavings = fetchedGoals.reduce((sum, g) => sum + (Number(g.currentAmount) || 0), 0);
-              fetchedLiquidity = totalBankBalance + totalGoalSavings;
-              fetchedVelocity = totalGoalSavings > 0 ? Number((totalGoalSavings * 0.05).toFixed(2)) : 0;
-            } catch (fallbackErr) {
-              console.error('Fallback calculation failed:', fallbackErr);
+              totalBankBalance = accounts.reduce((sum, acc) => sum + (Number(acc.balance) || 0), 0);
+            } catch (accErr) {
+              // Ignore if bank accounts endpoint fails
             }
+
+            fetchedLiquidity = totalBankBalance + totalGoalSavings;
+            fetchedVelocity = totalGoalSavings > 0 ? Number((totalGoalSavings * 0.05).toFixed(2)) : 0;
           }
+        }
+
+        // Safety override: if fetchedLiquidity came back as 0 but we have goal savings, ensure it reflects immediately
+        if (fetchedLiquidity === 0 && totalGoalSavings > 0) {
+          fetchedLiquidity = totalGoalSavings;
         }
 
         if (isMounted) {
