@@ -11,9 +11,7 @@ import com.example.demo.repository.TransferRepository;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.service.TransferService;
 
-// FIXED: Use Spring's Transactional annotation for proper Hibernate session flushing and test compatibility
 import org.springframework.transaction.annotation.Transactional;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -79,10 +77,17 @@ public class TransferServiceImpl implements TransferService {
                     ? savingGoal.getCurrentAmount()
                     : 0.0;
 
-            savingGoal.setCurrentAmount(currentGoalAmount + dto.getAmount());
+            double updatedGoalAmount = currentGoalAmount + dto.getAmount();
+            savingGoal.setCurrentAmount(updatedGoalAmount);
+
+            // Automatically mark goal as COMPLETED if target amount is reached or exceeded
+            if (savingGoal.getTargetAmount() != null && updatedGoalAmount >= savingGoal.getTargetAmount()) {
+                savingGoal.setStatus("COMPLETED");
+            }
+
             savingGoalRepository.save(savingGoal);
             
-            // Force immediate database write synchronization
+            // Force immediate synchronization to prevent entity manager caching gaps during live requests
             try {
                 savingGoalRepository.flush();
             } catch (Exception ignored) {}
@@ -138,7 +143,13 @@ public class TransferServiceImpl implements TransferService {
         if (transfer.getSavingGoal() != null && transfer.getSavingGoal().getId() != null && savingGoalRepository != null) {
             savingGoalRepository.findById(transfer.getSavingGoal().getId()).ifPresent(goal -> {
                 Double current = goal.getCurrentAmount() != null ? goal.getCurrentAmount() : 0.0;
-                goal.setCurrentAmount(current + (transfer.getAmount() != null ? transfer.getAmount() : 0.0));
+                double updatedAmount = current + (transfer.getAmount() != null ? transfer.getAmount() : 0.0);
+                goal.setCurrentAmount(updatedAmount);
+                
+                if (goal.getTargetAmount() != null && updatedAmount >= goal.getTargetAmount()) {
+                    goal.setStatus("COMPLETED");
+                }
+                
                 savingGoalRepository.save(goal);
                 try {
                     savingGoalRepository.flush();
