@@ -89,18 +89,21 @@ function Login() {
   return (
     <main className="auth-shell auth-shell--login">
       <section className="auth-card auth-card--form">
-        {/* Updated Brand Section: Centered, larger text, dashboard-matched colors */}
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", marginBottom: "1.5rem", width: "100%" }}>
+        {/* Centered Brand Header with balanced sizing matching dashboard theme */}
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", marginBottom: "1.25rem", width: "100%" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-            <div style={{ backgroundColor: "#2563eb", color: "#fff", fontWeight: "bold", padding: "10px 14px", borderRadius: "10px", fontSize: "1.1rem", boxShadow: "0 4px 12px rgba(37, 99, 235, 0.3)" }}>PP</div>
-            <span style={{ fontSize: "1.65rem", fontWeight: "700", color: "#0f172a", letterSpacing: "-0.025em" }}>PennyPilot</span>
+            <div style={{ backgroundColor: "#2563eb", color: "#fff", fontWeight: "bold", padding: "10px 14px", borderRadius: "10px", fontSize: "1.2rem", boxShadow: "0 4px 12px rgba(37, 99, 235, 0.3)" }}>PP</div>
+            <span style={{ fontSize: "1.85rem", fontWeight: "700", color: "#0f172a", letterSpacing: "-0.025em" }}>PennyPilot</span>
           </div>
         </div>
 
-        <h3 className="auth-title">Login to Your Account</h3>
-        <p className="auth-subtitle">
-          Login using your savings dashboard credentials.
-        </p>
+        {/* Centered Title & Subtitle for clean symmetry */}
+        <div style={{ textAlign: "center", marginBottom: "2rem" }}>
+          <h1 style={{ fontSize: "1.75rem", fontWeight: "800", color: "#0f172a", margin: "0 0 0.35rem 0" }}>Login to Your Account</h1>
+          <p className="auth-subtitle" style={{ margin: 0 }}>
+            Login using your savings dashboard credentials.
+          </p>
+        </div>
 
         <form className="auth-form" onSubmit={handleSubmit}>
           <label htmlFor="login-email">Email</label>
