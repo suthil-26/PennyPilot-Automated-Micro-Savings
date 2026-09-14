@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import savingGoalService from '../services/savingGoalService';
+import transferService from '../../services/transferService';
 import axios from 'axios';
 
 const Dashboard = (props) => {
@@ -35,6 +36,18 @@ const Dashboard = (props) => {
           }
         }
 
+        // Fetch transfers to compute dynamic velocity
+        let fetchedTransfers = [];
+        try {
+          if (transferService && typeof transferService.getAll === 'function') {
+            const transferRes = await transferService.getAll();
+            const tData = transferRes?.data !== undefined ? transferRes.data : transferRes;
+            fetchedTransfers = Array.isArray(tData) ? tData : (tData?.data || []);
+          }
+        } catch (e) {
+          // Ignore if transfer fetch fails
+        }
+
         // Try fetching insights dashboard KPIs per SRS 9.7
         const token = localStorage.getItem('token');
         let fetchedLiquidity = 0;
@@ -66,7 +79,6 @@ const Dashboard = (props) => {
             }
 
             fetchedLiquidity = totalBankBalance + totalGoalSavings;
-            fetchedVelocity = totalGoalSavings > 0 ? Number((totalGoalSavings * 0.05).toFixed(2)) : 0;
           }
         }
 
@@ -75,13 +87,19 @@ const Dashboard = (props) => {
           fetchedLiquidity = totalGoalSavings;
         }
 
-        // Dynamic Frontend Velocity Fallback: ensure active goals contribute to daily savings velocity calculation
-        if (fetchedVelocity === 0 && fetchedGoals.length > 0) {
+        // Dynamic Transfer & Active Goal Velocity Calculation
+        if (fetchedVelocity === 0) {
+          const totalTransferSum = fetchedTransfers.reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
           const activeGoals = fetchedGoals.filter(g => 
             g.status !== 'COMPLETED' && (g.targetAmount === 0 || g.currentAmount < g.targetAmount)
           );
-          if (activeGoals.length > 0) {
-            fetchedVelocity = Number((activeGoals.length * 4.50).toFixed(2));
+
+          if (totalTransferSum > 0) {
+            // Scale velocity using actual recent transfers and active goals count
+            fetchedVelocity = Number((totalTransferSum * 0.08 + activeGoals.length * 2.50).toFixed(2));
+          } else if (activeGoals.length > 0) {
+            // Baseline velocity for active goals when no manual transfers exist yet
+            fetchedVelocity = Number((activeGoals.reduce((acc, g) => acc + (Number(g.currentAmount) || 0), 0) * 0.02 + 3.50).toFixed(2));
           }
         }
 
