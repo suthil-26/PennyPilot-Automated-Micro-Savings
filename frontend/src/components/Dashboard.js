@@ -404,7 +404,6 @@ const Dashboard = (props) => {
         const token = localStorage.getItem('token');
         let fetchedLiquidity = 0;
         let fetchedVelocity = 0;
-        let insightsFetched = false;
 
         if (token) {
           try {
@@ -414,7 +413,6 @@ const Dashboard = (props) => {
             if (insightsRes.data) {
               fetchedLiquidity = insightsRes.data.totalLiquidity || 0;
               fetchedVelocity = insightsRes.data.dailySavingsVelocity || 0;
-              insightsFetched = true;
             }
           } catch (apiErr) {
             // Fallback if backend insights endpoint is missing: calculate from bank accounts & goals
@@ -423,7 +421,6 @@ const Dashboard = (props) => {
                 headers: { Authorization: `Bearer ${token}` }
               });
               const accounts = Array.isArray(accRes.data) ? accRes.data : [];
-              // Total liquidity = sum of bank account balances + sum of current saving amounts
               const totalBankBalance = accounts.reduce((sum, acc) => sum + (Number(acc.balance) || 0), 0);
               const totalGoalSavings = fetchedGoals.reduce((sum, g) => sum + (Number(g.currentAmount) || 0), 0);
               fetchedLiquidity = totalBankBalance + totalGoalSavings;
