@@ -194,16 +194,19 @@ public class SimulationService {
             }
         }
 
-        double savedAmount;
+        double rawSavings;
 
         if ("ROUND_UP".equalsIgnoreCase(dto.getRuleType())) {
-            savedAmount = Math.ceil(dto.getPurchaseAmount()) - dto.getPurchaseAmount();
-            if (savedAmount == 0) savedAmount = 1.0;
+            rawSavings = Math.ceil(dto.getPurchaseAmount()) - dto.getPurchaseAmount();
+            if (rawSavings == 0) rawSavings = 1.0;
         } else if ("PERCENTAGE".equalsIgnoreCase(dto.getRuleType())) {
-            savedAmount = dto.getPurchaseAmount() * dto.getPercentage() / 100.0;
+            rawSavings = dto.getPurchaseAmount() * dto.getPercentage() / 100.0;
         } else {
             throw new IllegalArgumentException("Invalid rule type");
         }
+
+        // Clean up floating-point precision issues to exactly 2 decimal places (e.g., 0.5999999999999996 -> 0.60)
+        double savedAmount = Math.round(rawSavings * 100.0) / 100.0;
 
         // 1. Update the EXACT selected Bank Account or fallback to first available
         BankAccount account = null;
@@ -216,12 +219,12 @@ public class SimulationService {
         }
         if (account != null) {
             double currentBal = account.getBalance() != null ? account.getBalance() : 0.0;
-            account.setBalance(Math.max(0.0, currentBal - savedAmount));
+            double updatedBal = Math.round(Math.max(0.0, currentBal - savedAmount) * 100.0) / 100.0;
+            account.setBalance(updatedBal);
             bankAccountRepository.save(account);
         }
 
         // 2. Update the EXACT selected Saving Goal or fallback to first available
-       // 2. Update the EXACT selected Saving Goal or fallback to first available
         SavingGoal goal = null;
         if (dto.getSavingGoalId() != null) {
             goal = savingGoalRepository.findById(dto.getSavingGoalId()).orElse(null);
@@ -231,9 +234,8 @@ public class SimulationService {
             if (!goals.isEmpty()) goal = goals.get(0);
         }
         if (goal != null) {
-            // Handle null currentAmount safely by treating it as 0.0
             double currentAmt = (goal.getCurrentAmount() != null) ? goal.getCurrentAmount() : 0.0;
-            double updatedAmt = currentAmt + savedAmount;
+            double updatedAmt = Math.round((currentAmt + savedAmount) * 100.0) / 100.0;
             
             goal.setCurrentAmount(updatedAmt);
             
@@ -241,7 +243,6 @@ public class SimulationService {
                 goal.setStatus("COMPLETED");
             }
             
-            // Save and immediately flush to force MySQL to commit the new amount
             savingGoalRepository.saveAndFlush(goal);
         }
 
@@ -253,6 +254,9 @@ public class SimulationService {
         
         if (account != null) {
             transfer.setBankAccount(account);
+            if (account.getUser() != null) {
+                transfer.setUser(account.getUser());
+            }
         }
         if (goal != null) {
             transfer.setSavingGoal(goal);
