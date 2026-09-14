@@ -80,6 +80,11 @@ public class TransferServiceImpl implements TransferService {
 
             savingGoal.setCurrentAmount(currentGoalAmount + dto.getAmount());
             savingGoalRepository.save(savingGoal);
+            
+            // Force Hibernate flush so the database records the increment immediately
+            try {
+                savingGoalRepository.flush();
+            } catch (Exception ignored) {}
         }
 
         // Create Transfer with fully automated properties
@@ -134,6 +139,9 @@ public class TransferServiceImpl implements TransferService {
                 Double current = goal.getCurrentAmount() != null ? goal.getCurrentAmount() : 0.0;
                 goal.setCurrentAmount(current + (transfer.getAmount() != null ? transfer.getAmount() : 0.0));
                 savingGoalRepository.save(goal);
+                try {
+                    savingGoalRepository.flush();
+                } catch (Exception ignored) {}
                 transfer.setSavingGoal(goal);
             });
         }
