@@ -238,11 +238,19 @@ public class SimulationService {
             savingGoalRepository.save(goal);
         }
 
-        // 3. Log into Transfer History ledger
+        // 3. Log into Transfer History ledger with proper entity relationships
         Transfer transfer = new Transfer();
         transfer.setAmount(savedAmount);
         transfer.setStatus("COMPLETED");
         transfer.setReferenceNo(generateUpiReferenceNo());
+        
+        if (account != null) {
+            transfer.setBankAccount(account);
+        }
+        if (goal != null) {
+            transfer.setSavingGoal(goal);
+        }
+        
         transferRepository.save(transfer);
 
         return "Simulation successful. Saved Amount : " + savedAmount;
