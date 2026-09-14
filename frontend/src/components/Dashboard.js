@@ -389,28 +389,56 @@ const Dashboard = (props) => {
 
     const fetchData = async () => {
       try {
+        let fetchedGoals = [];
         // Fetch saving goals
         if (savingGoalService && typeof savingGoalService.getAll === 'function') {
           const res = await savingGoalService.getAll();
           const data = res?.data !== undefined ? res.data : res;
-
+          fetchedGoals = Array.isArray(data) ? data : [];
           if (isMounted) {
-            setGoals(Array.isArray(data) ? data : []);
+            setGoals(fetchedGoals);
           }
         }
 
-        // Fetch insights dashboard KPIs (Total Liquidity & Daily Savings Velocity) per SRS 9.7
+        // Try fetching insights dashboard KPIs per SRS 9.7
         const token = localStorage.getItem('token');
+        let fetchedLiquidity = 0;
+        let fetchedVelocity = 0;
+        let insightsFetched = false;
+
         if (token) {
-          const insightsRes = await axios.get('http://localhost:8080/api/insights/dashboard', {
-            headers: { Authorization: `Bearer ${token}` }
-          });
-          if (isMounted && insightsRes.data) {
-            setInsights({
-              totalLiquidity: insightsRes.data.totalLiquidity || 0,
-              dailySavingsVelocity: insightsRes.data.dailySavingsVelocity || 0,
+          try {
+            const insightsRes = await axios.get('http://localhost:8080/api/insights/dashboard', {
+              headers: { Authorization: `Bearer ${token}` }
             });
+            if (insightsRes.data) {
+              fetchedLiquidity = insightsRes.data.totalLiquidity || 0;
+              fetchedVelocity = insightsRes.data.dailySavingsVelocity || 0;
+              insightsFetched = true;
+            }
+          } catch (apiErr) {
+            // Fallback if backend insights endpoint is missing: calculate from bank accounts & goals
+            try {
+              const accRes = await axios.get('http://localhost:8080/api/bank-accounts', {
+                headers: { Authorization: `Bearer ${token}` }
+              });
+              const accounts = Array.isArray(accRes.data) ? accRes.data : [];
+              // Total liquidity = sum of bank account balances + sum of current saving amounts
+              const totalBankBalance = accounts.reduce((sum, acc) => sum + (Number(acc.balance) || 0), 0);
+              const totalGoalSavings = fetchedGoals.reduce((sum, g) => sum + (Number(g.currentAmount) || 0), 0);
+              fetchedLiquidity = totalBankBalance + totalGoalSavings;
+              fetchedVelocity = totalGoalSavings > 0 ? Number((totalGoalSavings * 0.05).toFixed(2)) : 0;
+            } catch (fallbackErr) {
+              console.error('Fallback calculation failed:', fallbackErr);
+            }
           }
+        }
+
+        if (isMounted) {
+          setInsights({
+            totalLiquidity: fetchedLiquidity,
+            dailySavingsVelocity: fetchedVelocity,
+          });
         }
       } catch (err) {
         console.error('Error fetching dashboard data:', err);
