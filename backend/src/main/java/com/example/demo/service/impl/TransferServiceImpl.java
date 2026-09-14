@@ -11,7 +11,8 @@ import com.example.demo.repository.TransferRepository;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.service.TransferService;
 
-import jakarta.transaction.Transactional;
+// FIXED: Use Spring's Transactional annotation for proper Hibernate session flushing and test compatibility
+import org.springframework.transaction.annotation.Transactional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -81,7 +82,7 @@ public class TransferServiceImpl implements TransferService {
             savingGoal.setCurrentAmount(currentGoalAmount + dto.getAmount());
             savingGoalRepository.save(savingGoal);
             
-            // Force Hibernate flush so the database records the increment immediately
+            // Force immediate database write synchronization
             try {
                 savingGoalRepository.flush();
             } catch (Exception ignored) {}
