@@ -42,7 +42,6 @@ function Login() {
 
       const payload = decodeJwtPayload(token);
       
-      // Force ADMIN role if logging in with the permanent admin email
       let role = String(payload.role || data?.role || "USER").toUpperCase();
       if (email.toLowerCase() === "praveen12@gmail.com") {
         role = "ADMIN";
@@ -51,7 +50,6 @@ function Login() {
       const userId = payload.id || data?.id || payload.userId || data?.userId || (email.toLowerCase() === "praveen12@gmail.com" ? 1 : 2);
       const username = payload.sub || payload.username || data?.username || email.split("@")[0];
 
-      // Construct a robust user object to ensure local storage tracking works for all pages
       const userData = {
         id: userId,
         userId: userId,
@@ -60,7 +58,6 @@ function Login() {
         role: role
       };
 
-      // Save everything cleanly to localStorage for session persistence
       localStorage.setItem("token", token);
       localStorage.setItem("email", email);
       localStorage.setItem("role", role);
@@ -89,7 +86,6 @@ function Login() {
   return (
     <main className="auth-shell auth-shell--login">
       <section className="auth-card auth-card--form">
-        {/* Centered Brand Header with balanced sizing matching dashboard theme */}
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", marginBottom: "1.25rem", width: "100%" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
             <div style={{ backgroundColor: "#2563eb", color: "#fff", fontWeight: "bold", padding: "10px 14px", borderRadius: "10px", fontSize: "1.2rem", boxShadow: "0 4px 12px rgba(37, 99, 235, 0.3)" }}>PP</div>
@@ -97,7 +93,6 @@ function Login() {
           </div>
         </div>
 
-        {/* Centered Title & Subtitle for clean symmetry */}
         <div style={{ textAlign: "center", marginBottom: "2rem" }}>
           <h1 style={{ fontSize: "1.75rem", fontWeight: "800", color: "#0f172a", margin: "0 0 0.35rem 0" }}>Login to Your Account</h1>
           <p className="auth-subtitle" style={{ margin: 0 }}>
@@ -136,14 +131,31 @@ function Login() {
         </form>
       </section>
 
-      <aside className="auth-card auth-card--side auth-card--login-side">
+      {/* Side Card with professional financial background image and matching overlay */}
+      <aside 
+        className="auth-card auth-card--side auth-card--login-side"
+        style={{
+          backgroundImage: "linear-gradient(rgba(11, 15, 25, 0.88), rgba(30, 41, 59, 0.92)), url('https://images.unsplash.com/photo-1559526324-4b87b5e36e44?q=80&w=1200&auto=format&fit=crop')",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          color: "#ffffff"
+        }}
+      >
         <div className="auth-side-inner">
-          <h2>New Here?</h2>
-          <p>
+          <h2 style={{ color: "#ffffff" }}>New Here?</h2>
+          <p style={{ color: "#94a3b8" }}>
             Sign up and start managing goals, rules, accounts, and simulations.
           </p>
 
-          <Link to="/register" className="auth-secondary-btn">
+          <Link 
+            to="/register" 
+            className="auth-secondary-btn"
+            style={{
+              backgroundColor: "#2563eb",
+              color: "#ffffff",
+              border: "none"
+            }}
+          >
             Sign Up
           </Link>
         </div>
