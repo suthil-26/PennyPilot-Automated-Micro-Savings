@@ -118,42 +118,74 @@ const Dashboard = (props) => {
     <main
       className="main-content"
       style={{
-        maxWidth: "1200px",
+        maxWidth: "1320px",
         margin: "0 auto",
-        padding: "0.5rem 0"
+        padding: "2rem 1.5rem",
+        background: "linear-gradient(135deg, #f0f4ff 0%, #f8faff 50%, #ffffff 100%)",
+        minHeight: "calc(100vh - 80px)",
+        borderRadius: "24px",
+        position: "relative",
+        overflow: "hidden"
       }}
     >
-      <div style={{ marginBottom: "1.75rem" }}>
-        <h2
-          style={{
-            textAlign: "left",
-            fontSize: "1.75rem",
-            fontWeight: "800",
-            color: "#0f172a",
-            letterSpacing: "-0.025em",
-            margin: 0
-          }}
-        >
-          Dashboard Overview
-        </h2>
-        <p
-          style={{
-            color: "#64748b",
-            fontSize: "0.9375rem",
-            marginTop: "0.35rem"
-          }}
-        >
-          Track your personal savings progress, automated velocity, and account liquidity.
-        </p>
+      {/* Background Decorative Accents matching the reference design */}
+      <div style={{
+        position: "absolute",
+        top: "40px",
+        right: "60px",
+        width: "120px",
+        height: "120px",
+        background: "radial-gradient(circle, rgba(59, 130, 246, 0.12) 0%, transparent 70%)",
+        borderRadius: "50%",
+        pointerEvents: "none"
+      }} />
+
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "2rem", flexWrap: "wrap", gap: "1rem" }}>
+        <div>
+          <p style={{ color: "#64748b", fontSize: "0.95rem", fontWeight: "600", margin: "0 0 0.25rem 0" }}>
+            Good Evening, Suthil ☀️
+          </p>
+          <h2
+            style={{
+              textAlign: "left",
+              fontSize: "2.25rem",
+              fontWeight: "900",
+              color: "#0f172a",
+              letterSpacing: "-0.035em",
+              margin: 0
+            }}
+          >
+            Dashboard Overview
+          </h2>
+          <p
+            style={{
+              color: "#64748b",
+              fontSize: "0.95rem",
+              marginTop: "0.35rem",
+              margin: 0
+            }}
+          >
+            Track your personal savings progress, automated velocity, and account liquidity.
+          </p>
+        </div>
+
+        {/* Decorative Quote / Branding on Top Right */}
+        <div style={{ display: "none", "@media (min-width: 900px)": { display: "block" } }}>
+          <span style={{ fontStyle: "italic", fontWeight: "600", color: "#94a3b8", fontSize: "1.1rem", fontFamily: "cursive, sans-serif" }}>
+            Small Steps.<br />Big Dreams.
+          </span>
+        </div>
       </div>
 
+      {/* Control Filter Bar */}
       <div
         style={{
-          background: "#ffffff",
-          borderRadius: "0.75rem",
-          border: "1px solid #e2e8f0",
-          padding: "1.25rem",
-          boxShadow: "0 1px 3px rgba(0, 0, 0, 0.05)",
+          background: "rgba(255, 255, 255, 0.85)",
+          backdropFilter: "blur(10px)",
+          borderRadius: "1rem",
+          border: "1px solid rgba(226, 232, 240, 0.8)",
+          padding: "1rem 1.25rem",
+          boxShadow: "0 10px 25px -5px rgba(15, 23, 42, 0.04)",
           display: "flex",
           gap: "1rem",
           marginBottom: "2rem",
@@ -167,10 +199,10 @@ const Dashboard = (props) => {
           style={{
             flex: 1,
             minWidth: "260px",
-            padding: "0.625rem 1rem",
-            borderRadius: "0.5rem",
+            padding: "0.75rem 1rem",
+            borderRadius: "0.75rem",
             border: "1px solid #cbd5e1",
-            fontSize: "0.875rem",
+            fontSize: "0.9rem",
             outline: "none",
             backgroundColor: "#f8fafc"
           }}
@@ -184,12 +216,14 @@ const Dashboard = (props) => {
           style={{
             width: "auto",
             minWidth: "150px",
-            padding: "0.625rem 1rem",
-            borderRadius: "0.5rem",
+            padding: "0.75rem 1rem",
+            borderRadius: "0.75rem",
             border: "1px solid #cbd5e1",
-            fontSize: "0.875rem",
+            fontSize: "0.9rem",
             backgroundColor: "#ffffff",
-            outline: "none"
+            outline: "none",
+            fontWeight: "600",
+            color: "#334155"
           }}
           data-testid="filter-dropdown"
           value={filterStatus}
@@ -205,15 +239,15 @@ const Dashboard = (props) => {
             type="button"
             className="btn btn-primary"
             style={{
-              padding: "0.625rem 1.25rem",
-              borderRadius: "0.5rem",
+              padding: "0.75rem 1.25rem",
+              borderRadius: "0.75rem",
               backgroundColor: "#2563eb",
               color: "#ffffff",
               fontWeight: "600",
-              fontSize: "0.875rem",
+              fontSize: "0.9rem",
               border: "none",
               cursor: "pointer",
-              boxShadow: "0 1px 2px rgba(37, 99, 235, 0.2)"
+              boxShadow: "0 4px 12px rgba(37, 99, 235, 0.25)"
             }}
             onClick={handleAddSavingGoal}
           >
@@ -226,19 +260,19 @@ const Dashboard = (props) => {
           type="button"
           className="btn btn-primary"
           style={{
-            padding: "0.625rem 1.25rem",
-            borderRadius: "0.5rem",
+            padding: "0.75rem 1.25rem",
+            borderRadius: "0.75rem",
             backgroundColor: "#2563eb",
             color: "#ffffff",
             fontWeight: "600",
-            fontSize: "0.875rem",
+            fontSize: "0.9rem",
             border: "none",
             cursor: "pointer",
-            boxShadow: "0 1px 2px rgba(37, 99, 235, 0.2)"
+            boxShadow: "0 4px 12px rgba(37, 99, 235, 0.25)"
           }}
           onClick={handleTriggerRule}
         >
-          Trigger Automated Rule
+          ⚡ Trigger Automated Rule
         </button>
       </div>
 
@@ -247,41 +281,52 @@ const Dashboard = (props) => {
         className="chart-container"
         data-testid="chart-container"
         style={{
-          background: "#ffffff",
-          borderRadius: "0.75rem",
-          border: "1px solid #e2e8f0",
-          padding: "1.75rem",
-          boxShadow: "0 1px 3px rgba(0, 0, 0, 0.05)",
+          background: "linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)",
+          borderRadius: "1rem",
+          border: "1px solid rgba(226, 232, 240, 0.8)",
+          padding: "1.75rem 2rem",
+          boxShadow: "0 10px 30px -10px rgba(15, 23, 42, 0.05)",
           marginBottom: "2rem",
-          borderLeft: "4px solid #2563eb"
+          borderLeft: "6px solid #2563eb",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: "1rem"
         }}
       >
-        <h3
-          style={{
-            fontSize: "1.25rem",
-            fontWeight: "700",
-            color: "#0f172a",
-            margin: "0 0 0.5rem 0"
-          }}
-        >
-          Total Liquidity: ${Number(insights.totalLiquidity).toLocaleString(undefined, { minimumFractionDigits: 2 })}
-        </h3>
-        <p
-          style={{
-            color: "#64748b",
-            fontSize: "0.875rem",
-            margin: 0
-          }}
-        >
-          Daily Savings Velocity: +${Number(insights.dailySavingsVelocity).toLocaleString(undefined, { minimumFractionDigits: 2 })} / day
-        </p>
+        <div>
+          <h3
+            style={{
+              fontSize: "1.35rem",
+              fontWeight: "800",
+              color: "#0f172a",
+              margin: "0 0 0.35rem 0"
+            }}
+          >
+            Total Liquidity: ${Number(insights.totalLiquidity).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+          </h3>
+          <p
+            style={{
+              color: "#64748b",
+              fontSize: "0.9rem",
+              fontWeight: "500",
+              margin: 0
+            }}
+          >
+            Daily Savings Velocity: +${Number(insights.dailySavingsVelocity).toLocaleString(undefined, { minimumFractionDigits: 2 })} / day
+          </p>
+        </div>
+        <div style={{ color: "#94a3b8", fontSize: "0.85rem", fontWeight: "600", background: "rgba(37, 99, 235, 0.06)", padding: "0.5rem 1rem", borderRadius: "999px" }}>
+          🛡️ Save Smarter Live Better
+        </div>
       </div>
 
       <div
         className="insights-grid"
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))",
           gap: "1.5rem"
         }}
       >
@@ -301,14 +346,15 @@ const Dashboard = (props) => {
               data-testid="goal-card"
               style={{
                 background: "#ffffff",
-                borderRadius: "0.75rem",
-                border: "1px solid #e2e8f0",
-                padding: "1.5rem",
-                boxShadow: "0 1px 3px rgba(0, 0, 0, 0.05)",
-                borderTop: isCompleted ? "4px solid #10b981" : "4px solid #2563eb",
+                borderRadius: "1rem",
+                border: "1px solid rgba(226, 232, 240, 0.8)",
+                padding: "1.75rem",
+                boxShadow: "0 10px 25px -5px rgba(15, 23, 42, 0.05)",
+                borderTop: isCompleted ? "5px solid #10b981" : "5px solid #2563eb",
                 display: "flex",
                 flexDirection: "column",
-                gap: "0.75rem"
+                gap: "1rem",
+                transition: "transform 0.2s ease, box-shadow 0.2s ease"
               }}
             >
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "0.5rem" }}>
@@ -316,7 +362,7 @@ const Dashboard = (props) => {
                   style={{
                     color: "#0f172a",
                     fontWeight: "700",
-                    fontSize: "1.125rem",
+                    fontSize: "1.15rem",
                     margin: 0
                   }}
                 >
@@ -329,10 +375,11 @@ const Dashboard = (props) => {
                       backgroundColor: "#dcfce7",
                       color: "#15803d",
                       border: "1px solid #bbf7d0",
-                      padding: "3px 8px",
+                      padding: "4px 10px",
                       borderRadius: "9999px",
                       fontSize: "0.75rem",
-                      fontWeight: "600"
+                      fontWeight: "700",
+                      letterSpacing: "0.025em"
                     }}
                     data-testid="completed-badge"
                   >
@@ -344,10 +391,11 @@ const Dashboard = (props) => {
                       backgroundColor: "#dbeafe",
                       color: "#1d4ed8",
                       border: "1px solid #bfdbfe",
-                      padding: "3px 8px",
+                      padding: "4px 10px",
                       borderRadius: "9999px",
                       fontSize: "0.75rem",
-                      fontWeight: "600"
+                      fontWeight: "700",
+                      letterSpacing: "0.025em"
                     }}
                   >
                     ACTIVE
@@ -357,14 +405,15 @@ const Dashboard = (props) => {
 
               <h2
                 style={{
-                  fontSize: "1.75rem",
-                  fontWeight: "800",
+                  fontSize: "1.85rem",
+                  fontWeight: "900",
                   color: "#0f172a",
-                  margin: "0.5rem 0"
+                  margin: "0.25rem 0",
+                  letterSpacing: "-0.02em"
                 }}
               >
                 ${goal.currentAmount}{" "}
-                <span style={{ fontSize: "1rem", color: "#64748b", fontWeight: "500" }}>
+                <span style={{ fontSize: "1rem", color: "#64748b", fontWeight: "600" }}>
                   / ${goal.targetAmount}
                 </span>
               </h2>
@@ -372,7 +421,7 @@ const Dashboard = (props) => {
               <div
                 style={{
                   width: "100%",
-                  height: "6px",
+                  height: "8px",
                   backgroundColor: "#f1f5f9",
                   borderRadius: "9999px",
                   overflow: "hidden"
@@ -384,7 +433,7 @@ const Dashboard = (props) => {
                     height: "100%",
                     backgroundColor: isCompleted ? "#10b981" : "#2563eb",
                     borderRadius: "9999px",
-                    transition: "width 0.3s ease"
+                    transition: "width 0.4s ease"
                   }}
                 />
               </div>
