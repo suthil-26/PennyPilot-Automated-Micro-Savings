@@ -62,11 +62,11 @@ public class TransferServiceImpl implements TransferService {
             throw new RuntimeException("Insufficient balance for this transfer");
         }
 
-        // Deduct money from bank account
+        // Deduct money from bank account and save immediately
         bankAccount.setBalance(currentBalance - dto.getAmount());
-        bankAccountRepository.save(bankAccount);
+        bankAccountRepository.saveAndFlush(bankAccount);
 
-        // Update Saving Goal
+        // Update Saving Goal safely with explicit flush
         SavingGoal savingGoal = null;
         Long targetGoalId = dto.getSavingGoalId();
 
@@ -78,8 +78,15 @@ public class TransferServiceImpl implements TransferService {
                     ? savingGoal.getCurrentAmount()
                     : 0.0;
 
-            savingGoal.setCurrentAmount(currentGoalAmount + dto.getAmount());
-            savingGoalRepository.save(savingGoal);
+            Double newGoalAmount = currentGoalAmount + dto.getAmount();
+            savingGoal.setCurrentAmount(newGoalAmount);
+
+            // Trigger model status logic if target is met
+            if (savingGoal.getTargetAmount() != null && newGoalAmount >= savingGoal.getTargetAmount()) {
+                savingGoal.setStatus("COMPLETED");
+            }
+
+            savingGoal = savingGoalRepository.saveAndFlush(savingGoal);
         }
 
         // Create Transfer with fully automated properties
@@ -102,7 +109,7 @@ public class TransferServiceImpl implements TransferService {
             transfer.setUser(user);
         }
 
-        return repository.save(transfer);
+        return repository.saveAndFlush(transfer);
     }
 
     @Override
@@ -132,19 +139,25 @@ public class TransferServiceImpl implements TransferService {
         if (transfer.getSavingGoal() != null && transfer.getSavingGoal().getId() != null && savingGoalRepository != null) {
             savingGoalRepository.findById(transfer.getSavingGoal().getId()).ifPresent(goal -> {
                 Double current = goal.getCurrentAmount() != null ? goal.getCurrentAmount() : 0.0;
-                goal.setCurrentAmount(current + (transfer.getAmount() != null ? transfer.getAmount() : 0.0));
-                savingGoalRepository.save(goal);
-                transfer.setSavingGoal(goal);
+                Double added = transfer.getAmount() != null ? transfer.getAmount() : 0.0;
+                goal.setCurrentAmount(current + added);
+                
+                if (goal.getTargetAmount() != null && (current + added) >= goal.getTargetAmount()) {
+                    goal.setStatus("COMPLETED");
+                }
+                
+                SavingGoal savedGoal = savingGoalRepository.saveAndFlush(goal);
+                transfer.setSavingGoal(savedGoal);
             });
         }
-        return repository.save(transfer);
+        return repository.saveAndFlush(transfer);
     }
 
     @Override
     @Transactional
     public Transfer updateTransfer(Long id, Transfer transfer) {
         transfer.setId(id);
-        return repository.save(transfer);
+        return repository.saveAndFlush(transfer);
     }
 
     @Override
