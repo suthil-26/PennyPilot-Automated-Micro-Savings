@@ -5,6 +5,7 @@ import com.example.demo.repository.SavingGoalRepository;
 import com.example.demo.service.SavingGoalService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -16,6 +17,7 @@ public class SavingGoalServiceImpl implements SavingGoalService {
     private SavingGoalRepository repository;
 
     @Override
+    @Transactional
     public SavingGoal create(SavingGoal savingGoal) {
         return repository.save(savingGoal);
     }
@@ -31,6 +33,7 @@ public class SavingGoalServiceImpl implements SavingGoalService {
     }
 
     @Override
+    @Transactional
     public SavingGoal update(Long id, SavingGoal savingGoal) {
         SavingGoal existing = repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Saving Goal not found"));
@@ -51,6 +54,7 @@ public class SavingGoalServiceImpl implements SavingGoalService {
     }
 
     @Override
+    @Transactional
     public void delete(Long id) {
         repository.deleteById(id);
     }
@@ -66,16 +70,19 @@ public class SavingGoalServiceImpl implements SavingGoalService {
     }
 
     @Override
+    @Transactional
     public SavingGoal saveSavingGoal(SavingGoal savingGoal) {
         return create(savingGoal);
     }
 
     @Override
+    @Transactional
     public SavingGoal updateSavingGoal(Long id, SavingGoal savingGoal) {
         return update(id, savingGoal);
     }
 
     @Override
+    @Transactional
     public void deleteSavingGoal(Long id) {
         delete(id);
     }
