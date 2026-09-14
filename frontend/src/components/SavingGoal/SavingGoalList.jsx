@@ -31,6 +31,7 @@ const SavingGoalList = ({ onEdit, refreshKey }) => {
   }, [refreshKey, filterStatus]);
 
   const handleDelete = async (id) => {
+    if (!id) return;
     try {
       await savingGoalService.delete(id);
       const res = await savingGoalService.getAll();
