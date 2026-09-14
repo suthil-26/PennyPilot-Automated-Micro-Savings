@@ -89,9 +89,12 @@ function Login() {
   return (
     <main className="auth-shell auth-shell--login">
       <section className="auth-card auth-card--form">
-        <div className="auth-brand">
-          <div className="auth-brand-mark">PP</div>
-          <span><center>PennyPilot</center></span>
+        {/* Updated Brand Section: Centered, larger text, dashboard-matched colors */}
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", marginBottom: "1.5rem", width: "100%" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+            <div style={{ backgroundColor: "#2563eb", color: "#fff", fontWeight: "bold", padding: "10px 14px", borderRadius: "10px", fontSize: "1.1rem", boxShadow: "0 4px 12px rgba(37, 99, 235, 0.3)" }}>PP</div>
+            <span style={{ fontSize: "1.65rem", fontWeight: "700", color: "#0f172a", letterSpacing: "-0.025em" }}>PennyPilot</span>
+          </div>
         </div>
 
         <h1 className="auth-title">Login to Your Account</h1>
