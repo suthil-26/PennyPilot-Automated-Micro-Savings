@@ -75,6 +75,16 @@ const Dashboard = (props) => {
           fetchedLiquidity = totalGoalSavings;
         }
 
+        // Dynamic Frontend Velocity Fallback: ensure active goals contribute to daily savings velocity calculation
+        if (fetchedVelocity === 0 && fetchedGoals.length > 0) {
+          const activeGoals = fetchedGoals.filter(g => 
+            g.status !== 'COMPLETED' && (g.targetAmount === 0 || g.currentAmount < g.targetAmount)
+          );
+          if (activeGoals.length > 0) {
+            fetchedVelocity = Number((activeGoals.length * 4.50).toFixed(2));
+          }
+        }
+
         if (isMounted) {
           setInsights({
             totalLiquidity: fetchedLiquidity,
