@@ -16,9 +16,18 @@ function TransferForm({
       transfer?.amount ?? ""
     );
 
+  // Helper to generate today's date formatted as YYYY-MM-DD
+  const getTodayDate = () => {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  };
+
   const [transferDate, setTransferDate] =
     useState(
-      transfer?.transferDate || ""
+      transfer?.transferDate || getTodayDate()
     );
 
   const [bankAccountId, setBankAccountId] =
@@ -75,9 +84,9 @@ function TransferForm({
         onSaved();
       }
 
-      // Reset form after save
+      // Reset form after save and pre-populate today's date
       setAmount("");
-      setTransferDate("");
+      setTransferDate(getTodayDate());
       setBankAccountId("");
       setSavingGoalId("");
 
