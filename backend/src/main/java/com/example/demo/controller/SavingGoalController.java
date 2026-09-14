@@ -98,10 +98,11 @@ public class SavingGoalController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    public ResponseEntity<String> delete(@PathVariable Long id) {
         savingGoalService.delete(id);
-        return ResponseEntity.noContent().build(); // Returns HTTP 204 No Content cleanly
+        return ResponseEntity.ok("SavingGoal deleted successfully.");
     }
+
     private User resolveUser(Authentication authentication, SavingGoalDTO dto) {
         String email = null;
 
