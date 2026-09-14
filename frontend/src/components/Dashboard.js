@@ -66,7 +66,8 @@ const Dashboard = (props) => {
             }
 
             fetchedLiquidity = totalBankBalance + totalGoalSavings;
-            fetchedVelocity = totalGoalSavings > 0 ? Number((totalGoalSavings * 0.05).toFixed(2)) : 0;
+            // Dynamic velocity estimation based on active goal amounts (e.g., assuming accumulation over a standard 30-day window or active progress)
+fetchedVelocity = totalGoalSavings > 0 ? Number((totalGoalSavings / 30).toFixed(2)) : 0;
           }
         }
 
