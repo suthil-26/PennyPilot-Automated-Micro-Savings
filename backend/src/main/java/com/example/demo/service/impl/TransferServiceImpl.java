@@ -11,10 +11,9 @@ import com.example.demo.repository.TransferRepository;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.service.TransferService;
 
-import jakarta.transaction.Transactional;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -63,14 +62,13 @@ public class TransferServiceImpl implements TransferService {
         }
 
         // Deduct money from bank account
-        bankAccount.setBalance(currentBalance - dto.getAmount());
+        bankAccount.setBalance(Math.round((currentBalance - dto.getAmount()) * 100.0) / 100.0);
         bankAccountRepository.save(bankAccount);
 
         // Update Saving Goal
         SavingGoal savingGoal = null;
 
         if (dto.getSavingGoalId() != null && savingGoalRepository != null) {
-
             savingGoal = savingGoalRepository.findById(dto.getSavingGoalId())
                     .orElseThrow(() -> new RuntimeException("Saving goal not found"));
 
@@ -78,8 +76,7 @@ public class TransferServiceImpl implements TransferService {
                     ? savingGoal.getCurrentAmount()
                     : 0.0;
 
-            savingGoal.setCurrentAmount(currentGoalAmount + dto.getAmount());
-
+            savingGoal.setCurrentAmount(Math.round((currentGoalAmount + dto.getAmount()) * 100.0) / 100.0);
             savingGoalRepository.save(savingGoal);
         }
 
@@ -87,7 +84,7 @@ public class TransferServiceImpl implements TransferService {
         Transfer transfer = new Transfer();
 
         transfer.setAmount(dto.getAmount());
-        transfer.setStatus(calculatedStatus); // Automated status assignment
+        transfer.setStatus(calculatedStatus);
         transfer.setReferenceNo(String.valueOf(System.currentTimeMillis()));
         transfer.setTransferDate(dto.getTransferDate() != null ? dto.getTransferDate() : LocalDate.now());
         transfer.setBankAccount(bankAccount);
@@ -112,6 +109,7 @@ public class TransferServiceImpl implements TransferService {
     }
 
     @Override
+    @Transactional
     public void delete(Long id) {
         repository.deleteById(id);
     }
@@ -127,17 +125,32 @@ public class TransferServiceImpl implements TransferService {
     }
 
     @Override
+    @Transactional
     public Transfer saveTransfer(Transfer transfer) {
+        // Automatically sync goal amount if savingGoal entity is provided on saveTransfer
+        if (transfer.getSavingGoal() != null && savingGoalRepository != null && transfer.getAmount() != null) {
+            Long goalId = transfer.getSavingGoal().getId();
+            if (goalId != null) {
+                savingGoalRepository.findById(goalId).ifPresent(goal -> {
+                    Double current = goal.getCurrentAmount() != null ? goal.getCurrentAmount() : 0.0;
+                    goal.setCurrentAmount(Math.round((current + transfer.getAmount()) * 100.0) / 100.0);
+                    savingGoalRepository.save(goal);
+                    transfer.setSavingGoal(goal);
+                });
+            }
+        }
         return repository.save(transfer);
     }
 
     @Override
+    @Transactional
     public Transfer updateTransfer(Long id, Transfer transfer) {
         transfer.setId(id);
         return repository.save(transfer);
     }
 
     @Override
+    @Transactional
     public void deleteTransfer(Long id) {
         repository.deleteById(id);
     }
