@@ -19,6 +19,7 @@ public class SavingGoal {
     private Double currentAmount = 0.0;
 
     private String status = "ACTIVE";
+    
 
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
