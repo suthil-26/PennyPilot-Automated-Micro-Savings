@@ -19,7 +19,6 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 @RestController
@@ -54,14 +53,17 @@ public class SavingGoalController {
 
     @GetMapping
     public ResponseEntity<List<SavingGoal>> getAll(Authentication authentication) {
+        // Resolve the active user from the token/session
         User currentUser = resolveUser(authentication, null);
         
         List<SavingGoal> allGoals = savingGoalService.getAll();
 
+        // If the logged-in user is an ADMIN, let them see all goals across users
         if (currentUser != null && "ADMIN".equalsIgnoreCase(currentUser.getRole())) {
             return ResponseEntity.ok(allGoals);
         }
         
+        // Otherwise, strictly filter goals so standard users only see their own items
         if (currentUser != null && currentUser.getEmail() != null) {
             List<SavingGoal> userGoals = allGoals.stream()
                 .filter(goal -> goal.getUser() != null 
@@ -96,9 +98,9 @@ public class SavingGoalController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Map<String, String>> delete(@PathVariable Long id) {
+    public ResponseEntity<String> delete(@PathVariable Long id) {
         savingGoalService.delete(id);
-        return ResponseEntity.ok(Map.of("message", "SavingGoal deleted successfully."));
+        return ResponseEntity.ok("SavingGoal deleted successfully.");
     }
 
     private User resolveUser(Authentication authentication, SavingGoalDTO dto) {
