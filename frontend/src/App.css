@@ -1,5 +1,5 @@
 /* ======================================================================
-   PennyPilot - Clean polished UI
+    PennyPilot - Clean polished UI
    ====================================================================== */
 
 main {
@@ -816,7 +816,10 @@ section article p {
   }
 }
 
-/* Global Background matching the targeted soft blue/indigo gradient feel */
+/* ======================================================================
+   Exact Premium Fintech Background & Watermarks matching reference image
+   ====================================================================== */
+
 html,
 body,
 #root {
@@ -829,8 +832,10 @@ body {
     Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: linear-gradient(135deg, #eef3ff 0%, #f4f7fb 100%);
+  background: linear-gradient(135deg, #f0f4ff 0%, #f6f9fc 50%, #ffffff 100%);
   color: #0f172a;
+  position: relative;
+  overflow-x: hidden;
 }
 
 code {
@@ -858,4 +863,31 @@ code {
 
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
+}
+
+/* Glowing Cyan / Blue fintech background blobs & organic waves */
+body::before {
+  content: "";
+  position: fixed;
+  top: -100px;
+  right: -100px;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.12) 0%, rgba(20, 184, 166, 0.06) 50%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: -2;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  bottom: -150px;
+  right: -50px;
+  width: 650px;
+  height: 650px;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.08) 0%, rgba(37, 99, 235, 0.08) 50%, transparent 75%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: -2;
 }
