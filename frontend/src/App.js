@@ -551,13 +551,22 @@ function DashboardSidebarLayout({ children }) {
         </div>
       </aside>
 
-      {/* Main Content Area Offset by Sidebar Width */}
-      <div style={{ marginLeft: "260px", flex: 1, display: "flex", flexDirection: "column", minWidth: 0 }}>
+      {/* Main Content Area Offset by Sidebar Width with Premium Fintech Background */}
+      <div style={{ 
+        marginLeft: "260px", 
+        flex: 1, 
+        display: "flex", 
+        flexDirection: "column", 
+        minWidth: 0,
+        background: "linear-gradient(135deg, #f0f4ff 0%, #f7f9fc 50%, #ffffff 100%)",
+        position: "relative"
+      }}>
         {/* Top Header Bar with Live Account Role & Name */}
         <header style={{ height: "76px", backgroundColor: "#ffffff", borderBottom: "1px solid #e2e8f0", display: "flex", alignItems: "center", justifyContent: "flex-end", padding: "0 2.5rem", gap: "1.25rem", position: "sticky", top: 0, zIndex: 10, boxShadow: "0 1px 3px rgba(0, 0, 0, 0.02)" }}>
           <span style={{ fontSize: "0.875rem", color: "#334155", fontWeight: "600", backgroundColor: "#f1f5f9", padding: "0.45rem 0.9rem", borderRadius: "9999px", border: "1px solid #e2e8f0" }}>
             👤 {username} <span style={{ color: "#2563eb", fontWeight: "700" }}>({currentRole})</span>
           </span>
+
           <button
             onClick={() => {
               localStorage.clear();
