@@ -475,7 +475,7 @@ function TransfersPage() {
   );
 }
 
-// Professional Sidebar Shell Component with Perfectly Aligned Fintech Background Theme
+// Professional Sidebar Shell Component with Rich Fintech Background Elements
 function DashboardSidebarLayout({ children }) {
   const location = useLocation();
   
@@ -545,36 +545,36 @@ function DashboardSidebarLayout({ children }) {
         </div>
       </aside>
 
-      {/* Main Content Area Offset by Sidebar Width with Perfectly Aligned Fintech Background */}
+      {/* Main Content Area Offset by Sidebar Width with Enhanced Fintech Background & Graphics */}
       <div style={{ 
         marginLeft: "260px", 
         flex: 1, 
         display: "flex", 
         flexDirection: "column", 
         minWidth: 0,
-        background: "linear-gradient(135deg, #eef4ff 0%, #f4f8fe 50%, #fafcff 100%)",
+        background: "linear-gradient(135deg, #e6effd 0%, #f1f5f9 55%, #f8fafc 100%)",
         position: "relative",
         overflowX: "hidden"
       }}>
-        {/* Glowing Top-Left Background Aura Blob */}
-        <div style={{ position: "absolute", top: "20px", left: "40px", width: "320px", height: "320px", borderRadius: "50%", background: "radial-gradient(circle, rgba(59, 130, 246, 0.12) 0%, rgba(20, 184, 166, 0.05) 50%, transparent 75%)", pointerEvents: "none", zIndex: 0 }} />
+        {/* Rich Top-Left Glowing Blue/Cyan Blob */}
+        <div style={{ position: "absolute", top: "30px", left: "60px", width: "280px", height: "280px", borderRadius: "50%", background: "radial-gradient(circle, rgba(37, 99, 235, 0.15) 0%, rgba(20, 184, 166, 0.08) 60%, transparent 80%)", pointerEvents: "none", zIndex: 0 }} />
 
-        {/* Top-Right Cursive Watermark Text ("Small Steps Big Dreams") */}
-        <div style={{ position: "absolute", top: "28px", right: "45px", fontFamily: "cursive, sans-serif", fontSize: "1.4rem", fontWeight: "700", color: "#818cf8", opacity: 0.45, transform: "rotate(3deg)", pointerEvents: "none", zIndex: 0, lineHeight: "1.2", textAlign: "right" }}>
-          Small Steps<br />Big Dreams
+        {/* Top-Right Cursive Watermark ("Small Steps. Big Dreams.") */}
+        <div style={{ position: "absolute", top: "35px", right: "50px", fontFamily: "cursive, sans-serif", fontSize: "1.5rem", fontWeight: "700", color: "#94a3b8", opacity: 0.55, transform: "rotate(3deg)", pointerEvents: "none", zIndex: 0, lineHeight: "1.2", textAlign: "right" }}>
+          Small Steps.<br />Big Dreams.
         </div>
 
-        {/* Bottom-Left Clean Watermark Text ("BETTER HABITS BRIGHTER TOMORROW") */}
-        <div style={{ position: "absolute", bottom: "35px", left: "40px", fontFamily: "sans-serif", fontSize: "0.75rem", fontWeight: "800", color: "#64748b", opacity: 0.4, letterSpacing: "0.12em", pointerEvents: "none", zIndex: 0, lineHeight: "1.4" }}>
+        {/* Bottom-Left Watermark ("BETTER HABITS BRIGHTER TOMORROW") */}
+        <div style={{ position: "absolute", bottom: "40px", left: "50px", fontFamily: "sans-serif", fontSize: "0.85rem", fontWeight: "800", color: "#64748b", opacity: 0.45, letterSpacing: "0.1em", pointerEvents: "none", zIndex: 0, lineHeight: "1.4" }}>
           BETTER HABITS<br />BRIGHTER TOMORROW
         </div>
 
-        {/* Bottom-Right Minimalist Tree / Leaf Illustration Vector */}
-        <div style={{ position: "absolute", bottom: "10px", right: "25px", opacity: 0.5, pointerEvents: "none", zIndex: 0 }}>
-          <svg width="100" height="130" viewBox="0 0 100 130" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M50 130V45M50 45C32 45 15 28 15 15C15 32 32 48 50 45ZM50 45C68 45 85 28 85 15C85 32 68 48 50 45Z" stroke="#34d399" strokeWidth="3.5" strokeLinecap="round"/>
-            <path d="M50 85C38 85 22 72 22 58C22 72 38 88 50 85Z" fill="#34d399" opacity="0.6"/>
-            <path d="M50 65C62 65 78 52 78 46C78 60 62 74 50 65Z" fill="#34d399" opacity="0.6"/>
+        {/* Bottom-Right Mild Tree / Leaf Illustration Vector */}
+        <div style={{ position: "absolute", bottom: "15px", right: "30px", opacity: 0.55, pointerEvents: "none", zIndex: 0 }}>
+          <svg width="110" height="130" viewBox="0 0 100 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M50 130V50M50 50C30 50 12 32 12 18C12 36 30 54 50 50ZM50 50C70 50 88 32 88 18C88 36 70 54 50 50Z" stroke="#10b981" strokeWidth="4" strokeLinecap="round"/>
+            <path d="M50 90C38 90 24 78 24 66C24 80 38 94 50 90Z" fill="#10b981" opacity="0.7"/>
+            <path d="M50 70C62 70 76 58 76 46C76 60 62 74 50 70Z" fill="#10b981" opacity="0.7"/>
           </svg>
         </div>
 
