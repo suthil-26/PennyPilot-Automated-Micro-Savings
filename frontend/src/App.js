@@ -475,7 +475,7 @@ function TransfersPage() {
   );
 }
 
-// Professional Sidebar Shell Component with Dynamic Session Header
+// Professional Sidebar Shell Component with Dynamic Session Header & Exact Background Elements
 function DashboardSidebarLayout({ children }) {
   const location = useLocation();
   
@@ -485,7 +485,7 @@ function DashboardSidebarLayout({ children }) {
   
   const user = auth.user || JSON.parse(localStorage.getItem("user") || "{}");
   
-  // Accurately capture your username without any hardcoded fallbacks
+  // Accurately capture username without hardcoded fallbacks
   const username = 
     user.username || 
     user.name || 
@@ -551,7 +551,7 @@ function DashboardSidebarLayout({ children }) {
         </div>
       </aside>
 
-      {/* Main Content Area Offset by Sidebar Width with Premium Fintech Background */}
+      {/* Main Content Area Offset by Sidebar Width with Exact Reference Background Waves & Watermarks */}
       <div style={{ 
         marginLeft: "260px", 
         flex: 1, 
@@ -559,8 +559,31 @@ function DashboardSidebarLayout({ children }) {
         flexDirection: "column", 
         minWidth: 0,
         background: "linear-gradient(135deg, #f0f4ff 0%, #f7f9fc 50%, #ffffff 100%)",
-        position: "relative"
+        position: "relative",
+        overflowX: "hidden"
       }}>
+        {/* Top-left soft glowing blue circle */}
+        <div style={{ position: "absolute", top: "50px", left: "80px", width: "160px", height: "160px", borderRadius: "50%", background: "radial-gradient(circle, rgba(59, 130, 246, 0.12) 0%, transparent 70%)", pointerEvents: "none", zIndex: 0 }} />
+
+        {/* Top-right cursive watermark ("Small Steps. Big Dreams.") */}
+        <div style={{ position: "absolute", top: "45px", right: "70px", fontFamily: "cursive, sans-serif", fontSize: "1.35rem", fontWeight: "700", color: "#cbd5e1", opacity: 0.65, transform: "rotate(3deg)", pointerEvents: "none", zIndex: 0, lineHeight: "1.2", textAlign: "right" }}>
+          Small Steps.<br />Big Dreams.
+        </div>
+
+        {/* Bottom-left watermark ("BETTER HABITS BRIGHTER TOMORROW") */}
+        <div style={{ position: "absolute", bottom: "80px", left: "60px", fontFamily: "sans-serif", fontSize: "0.8rem", fontWeight: "800", color: "#94a3b8", opacity: 0.5, letterSpacing: "0.1em", pointerEvents: "none", zIndex: 0, lineHeight: "1.4" }}>
+          BETTER HABITS<br />BRIGHTER TOMORROW
+        </div>
+
+        {/* Bottom-right mild tree / leaf illustration vector */}
+        <div style={{ position: "absolute", bottom: "25px", right: "45px", opacity: 0.4, pointerEvents: "none", zIndex: 0 }}>
+          <svg width="90" height="110" viewBox="0 0 100 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M50 130V50M50 50C30 50 12 32 12 18C12 36 30 54 50 50ZM50 50C70 50 88 32 88 18C88 36 70 54 50 50Z" stroke="#10b981" strokeWidth="4" strokeLinecap="round"/>
+            <path d="M50 90C38 90 24 78 24 66C24 80 38 94 50 90Z" fill="#10b981" opacity="0.6"/>
+            <path d="M50 70C62 70 76 58 76 46C76 60 62 74 50 70Z" fill="#10b981" opacity="0.6"/>
+          </svg>
+        </div>
+
         {/* Top Header Bar with Live Account Role & Name */}
         <header style={{ height: "76px", backgroundColor: "#ffffff", borderBottom: "1px solid #e2e8f0", display: "flex", alignItems: "center", justifyContent: "flex-end", padding: "0 2.5rem", gap: "1.25rem", position: "sticky", top: 0, zIndex: 10, boxShadow: "0 1px 3px rgba(0, 0, 0, 0.02)" }}>
           <span style={{ fontSize: "0.875rem", color: "#334155", fontWeight: "600", backgroundColor: "#f1f5f9", padding: "0.45rem 0.9rem", borderRadius: "9999px", border: "1px solid #e2e8f0" }}>
@@ -579,7 +602,7 @@ function DashboardSidebarLayout({ children }) {
         </header>
 
         {/* Dynamic Page Body with generous padding so components look like elevated cards */}
-        <main style={{ padding: "2.5rem", flex: 1, boxSizing: "border-box" }}>{children}</main>
+        <main style={{ padding: "2.5rem", flex: 1, boxSizing: "border-box", position: "relative", zIndex: 1 }}>{children}</main>
       </div>
     </div>
   );
