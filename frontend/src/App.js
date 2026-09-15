@@ -475,7 +475,7 @@ function TransfersPage() {
   );
 }
 
-// Professional Sidebar Shell Component with Rich Fintech Background Elements
+// Professional Sidebar Shell Component with Exact Target Background Styling
 function DashboardSidebarLayout({ children }) {
   const location = useLocation();
   
@@ -545,40 +545,43 @@ function DashboardSidebarLayout({ children }) {
         </div>
       </aside>
 
-      {/* Main Content Area Offset by Sidebar Width with Enhanced Fintech Background & Graphics */}
+      {/* Main Content Area with Exact Target Reference Background Waves, Watermarks & Tree */}
       <div style={{ 
         marginLeft: "260px", 
         flex: 1, 
         display: "flex", 
         flexDirection: "column", 
         minWidth: 0,
-        background: "linear-gradient(135deg, #e6effd 0%, #f1f5f9 55%, #f8fafc 100%)",
+        background: "linear-gradient(135deg, #eef3ff 0%, #f4f8fe 50%, #f9fbff 100%)",
         position: "relative",
         overflowX: "hidden"
       }}>
-        {/* Rich Top-Left Glowing Blue/Cyan Blob */}
-        <div style={{ position: "absolute", top: "30px", left: "60px", width: "280px", height: "280px", borderRadius: "50%", background: "radial-gradient(circle, rgba(37, 99, 235, 0.15) 0%, rgba(20, 184, 166, 0.08) 60%, transparent 80%)", pointerEvents: "none", zIndex: 0 }} />
+        {/* Soft Flowing Abstract Wave Background Layer 1 (Top Left Glow) */}
+        <div style={{ position: "absolute", top: "-50px", left: "-50px", width: "400px", height: "400px", borderRadius: "50%", background: "radial-gradient(circle, rgba(59, 130, 246, 0.10) 0%, rgba(20, 184, 166, 0.04) 50%, transparent 70%)", pointerEvents: "none", zIndex: 0 }} />
 
-        {/* Top-Right Cursive Watermark ("Small Steps. Big Dreams.") */}
-        <div style={{ position: "absolute", top: "35px", right: "50px", fontFamily: "cursive, sans-serif", fontSize: "1.5rem", fontWeight: "700", color: "#94a3b8", opacity: 0.55, transform: "rotate(3deg)", pointerEvents: "none", zIndex: 0, lineHeight: "1.2", textAlign: "right" }}>
-          Small Steps.<br />Big Dreams.
+        {/* Soft Flowing Abstract Wave Background Layer 2 (Bottom Right Wave Curve) */}
+        <div style={{ position: "absolute", bottom: "0", right: "0", width: "500px", height: "400px", background: "radial-gradient(ellipse at bottom right, rgba(16, 185, 129, 0.10) 0%, rgba(59, 130, 246, 0.08) 55%, transparent 80%)", borderTopLeftRadius: "100%", pointerEvents: "none", zIndex: 0 }} />
+
+        {/* Top-Right Cursive Watermark Text ("Small Steps Big Dreams") */}
+        <div style={{ position: "absolute", top: "40px", right: "50px", fontFamily: "cursive, sans-serif", fontSize: "1.5rem", fontWeight: "700", color: "#a5b4fc", opacity: 0.55, transform: "rotate(3deg)", pointerEvents: "none", zIndex: 0, lineHeight: "1.2", textAlign: "right" }}>
+          Small Steps<br />Big Dreams
         </div>
 
-        {/* Bottom-Left Watermark ("BETTER HABITS BRIGHTER TOMORROW") */}
-        <div style={{ position: "absolute", bottom: "40px", left: "50px", fontFamily: "sans-serif", fontSize: "0.85rem", fontWeight: "800", color: "#64748b", opacity: 0.45, letterSpacing: "0.1em", pointerEvents: "none", zIndex: 0, lineHeight: "1.4" }}>
-          BETTER HABITS<br />BRIGHTER TOMORROW
+        {/* Bottom-Left Vertical Text Watermark ("BETTER HABITS BRIGHTER TOMORROW") */}
+        <div style={{ position: "absolute", bottom: "60px", left: "45px", fontFamily: "sans-serif", fontSize: "0.8rem", fontWeight: "800", color: "#94a3b8", opacity: 0.45, letterSpacing: "0.15em", pointerEvents: "none", zIndex: 0, lineHeight: "1.5" }}>
+          BETTER<br />HABITS<br />BRIGHTER TOMORROW
         </div>
 
-        {/* Bottom-Right Mild Tree / Leaf Illustration Vector */}
-        <div style={{ position: "absolute", bottom: "15px", right: "30px", opacity: 0.55, pointerEvents: "none", zIndex: 0 }}>
-          <svg width="110" height="130" viewBox="0 0 100 130" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M50 130V50M50 50C30 50 12 32 12 18C12 36 30 54 50 50ZM50 50C70 50 88 32 88 18C88 36 70 54 50 50Z" stroke="#10b981" strokeWidth="4" strokeLinecap="round"/>
-            <path d="M50 90C38 90 24 78 24 66C24 80 38 94 50 90Z" fill="#10b981" opacity="0.7"/>
-            <path d="M50 70C62 70 76 58 76 46C76 60 62 74 50 70Z" fill="#10b981" opacity="0.7"/>
+        {/* Bottom-Right Minimalist Tree / Leaf Illustration Vector */}
+        <div style={{ position: "absolute", bottom: "10px", right: "25px", opacity: 0.6, pointerEvents: "none", zIndex: 0 }}>
+          <svg width="120" height="150" viewBox="0 0 100 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M50 130V45M50 45C32 45 15 28 15 15C15 32 32 48 50 45ZM50 45C68 45 85 28 85 15C85 32 68 48 50 45Z" stroke="#34d399" strokeWidth="3.5" strokeLinecap="round"/>
+            <path d="M50 85C38 85 22 72 22 58C22 72 38 88 50 85Z" fill="#34d399" opacity="0.5"/>
+            <path d="M50 65C62 65 78 52 78 38C78 52 62 68 50 65Z" fill="#34d399" opacity="0.5"/>
           </svg>
         </div>
 
-        {/* Top Header Bar with Live Account Role & Name */}
+        {/* Top Header Bar */}
         <header style={{ height: "76px", backgroundColor: "#ffffff", borderBottom: "1px solid #e2e8f0", display: "flex", alignItems: "center", justifyContent: "flex-end", padding: "0 2.5rem", gap: "1.25rem", position: "sticky", top: 0, zIndex: 10, boxShadow: "0 1px 3px rgba(0, 0, 0, 0.02)" }}>
           <span style={{ fontSize: "0.875rem", color: "#334155", fontWeight: "600", backgroundColor: "#f1f5f9", padding: "0.45rem 0.9rem", borderRadius: "9999px", border: "1px solid #e2e8f0" }}>
             👤 {username} <span style={{ color: "#2563eb", fontWeight: "700" }}>({currentRole})</span>
@@ -595,7 +598,7 @@ function DashboardSidebarLayout({ children }) {
           </button>
         </header>
 
-        {/* Dynamic Page Body with generous padding so components look like elevated cards */}
+        {/* Dynamic Page Body Content */}
         <main style={{ padding: "2.5rem", flex: 1, boxSizing: "border-box", position: "relative", zIndex: 1 }}>{children}</main>
       </div>
     </div>
