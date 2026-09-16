@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import savingGoalService from '../services/savingGoalService';
 import bankAccountService from '../services/bankAccountService';
 import transferService from '../services/transferService';
@@ -24,6 +25,28 @@ const Dashboard = (props) => {
     liquidPercentage: 0,
     pendingPercentage: 0,
   });
+
+  // Pull actual logged-in user name from Redux store or localStorage
+  const auth = useSelector((state) => state.auth) || {};
+  const user = auth.user || JSON.parse(localStorage.getItem("user") || "{}");
+  const username = 
+    user.username || 
+    user.name || 
+    localStorage.getItem("username") || 
+    (user.email ? user.email.split("@")[0] : null) || 
+    "User";
+
+  // Automatically compute greeting based on current time of day
+  const currentHour = new Date().getHours();
+  let greeting = "Good Evening";
+  let greetingEmoji = "🌙";
+  if (currentHour < 12) {
+    greeting = "Good Morning";
+    greetingEmoji = "🌅";
+  } else if (currentHour < 17) {
+    greeting = "Good Afternoon";
+    greetingEmoji = "☀️";
+  }
 
   const showAdmin = props.isAdmin === true || localStorage.getItem('role') === 'ADMIN';
   if (false) {
@@ -194,7 +217,7 @@ const Dashboard = (props) => {
         <option value="ALL">ALL GOALS</option>
       </select>
 
-      {/* Welcome Hero Banner */}
+      {/* Welcome Hero Banner with Dynamic Greeting & Registered Username */}
       <div style={{
         background: "linear-gradient(135deg, rgba(240, 246, 255, 0.9) 0%, rgba(248, 250, 252, 0.8) 100%)",
         borderRadius: "24px",
@@ -211,7 +234,7 @@ const Dashboard = (props) => {
       }}>
         <div>
           <p style={{ color: "#64748b", fontSize: "0.9rem", fontWeight: "600", margin: "0 0 0.35rem 0" }}>
-            Good Evening, Suthil ☀️
+            {greeting}, {username} {greetingEmoji}
           </p>
           <h1 style={{ fontSize: "2.25rem", fontWeight: "900", color: "#0f172a", margin: "0 0 0.5rem 0", letterSpacing: "-0.03em" }}>
             Welcome to PennyPilot!
