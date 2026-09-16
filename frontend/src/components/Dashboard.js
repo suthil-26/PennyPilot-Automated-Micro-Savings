@@ -9,7 +9,6 @@ const Dashboard = (props) => {
   const navigate = useNavigate();
   
   const [goals, setGoals] = useState([]);
-  const [accounts, setAccounts] = useState([]);
   const [transfers, setTransfers] = useState([]);
   const [filterStatus] = useState('ALL');
   
@@ -99,7 +98,6 @@ const Dashboard = (props) => {
       const activeGoalsCount = fetchedGoals.filter(g => g.status !== 'COMPLETED' && (g.targetAmount === 0 || g.currentAmount < g.targetAmount)).length;
       const dailyVelocity = activeGoalsCount > 0 ? Number((activeGoalsCount * 4.50).toFixed(2)) : 0;
 
-      // Distribution percentages calculation
       const grandTotal = totalLiquidity > 0 ? totalLiquidity : 1;
       const goalPct = Math.round((totalGoalSavings / grandTotal) * 100);
       const liquidPct = Math.round((totalBankBalance / grandTotal) * 100);
@@ -107,7 +105,6 @@ const Dashboard = (props) => {
 
       if (isMounted) {
         setGoals(fetchedGoals);
-        setAccounts(fetchedAccounts);
         setTransfers(fetchedTransfers);
         setInsights({
           totalLiquidity,
