@@ -5,8 +5,10 @@ import com.example.demo.repository.SavingGoalRepository;
 import com.example.demo.repository.TransferRepository;
 import com.example.demo.service.SavingGoalService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -33,14 +35,15 @@ public class SavingGoalServiceImpl implements SavingGoalService {
 
     @Override
     public SavingGoal getById(Long id) {
-        return repository.findById(id).orElseThrow();
+        return repository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Saving Goal not found with id: " + id));
     }
 
     @Override
     @Transactional
     public SavingGoal update(Long id, SavingGoal savingGoal) {
         SavingGoal existing = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Saving Goal not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Saving Goal not found with id: " + id));
 
         existing.setTitle(savingGoal.getTitle());
         existing.setTargetAmount(savingGoal.getTargetAmount());
@@ -60,10 +63,13 @@ public class SavingGoalServiceImpl implements SavingGoalService {
     @Override
     @Transactional
     public void delete(Long id) {
+        if (!repository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Saving Goal not found with id: " + id);
+        }
+
         // Clean up linked transfer references if transferRepository exists
         if (transferRepository != null) {
             try {
-                // Find all transfers and delete those matching this saving goal id dynamically
                 transferRepository.findAll().forEach(transfer -> {
                     try {
                         var goalField = transfer.getClass().getDeclaredField("savingGoal");
