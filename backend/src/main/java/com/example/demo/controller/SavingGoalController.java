@@ -72,7 +72,6 @@ public class SavingGoalController {
             
             return ResponseEntity.ok(allGoals);
         } catch (Exception e) {
-            // Fallback safety to ensure standard or test requests never trigger a 500 error
             return ResponseEntity.ok(savingGoalService.getAll());
         }
     }
