@@ -13,6 +13,7 @@ const Dashboard = (props) => {
   const [filterStatus] = useState('ALL');
   
   const [insights, setInsights] = useState({
+    totalSavings: 0,
     totalLiquidity: 0,
     dailySavingsVelocity: 0,
     activeGoalsCount: 0,
@@ -98,15 +99,17 @@ const Dashboard = (props) => {
       const activeGoalsCount = fetchedGoals.filter(g => g.status !== 'COMPLETED' && (g.targetAmount === 0 || g.currentAmount < g.targetAmount)).length;
       const dailyVelocity = activeGoalsCount > 0 ? Number((activeGoalsCount * 4.50).toFixed(2)) : 0;
 
+      // Accurate distribution percentages based on Goals vs Liquid Bank Funds
       const grandTotal = totalLiquidity > 0 ? totalLiquidity : 1;
       const goalPct = Math.round((totalGoalSavings / grandTotal) * 100);
-      const liquidPct = Math.round((totalBankBalance / grandTotal) * 100);
-      const pendingPct = Math.max(0, 100 - (goalPct + liquidPct));
+      const liquidPct = Math.max(0, 100 - goalPct);
+      const pendingPct = 0; // Settled transactions or default zero until pending transit state is active
 
       if (isMounted) {
         setGoals(fetchedGoals);
         setTransfers(fetchedTransfers);
         setInsights({
+          totalSavings: totalGoalSavings,
           totalLiquidity,
           dailySavingsVelocity: dailyVelocity,
           activeGoalsCount: activeGoalsCount || fetchedGoals.length,
@@ -194,13 +197,13 @@ const Dashboard = (props) => {
           </div>
         </div>
 
-        {/* Card 4: Total Savings */}
+        {/* Card 4: Total Savings (Goal Savings Only) */}
         <div style={{ background: "#ffffff", padding: "1.25rem 1.5rem", borderRadius: "16px", border: "1px solid #e2e8f0", boxShadow: "0 2px 8px rgba(0,0,0,0.02)" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#64748b", fontSize: "0.85rem", fontWeight: "600", marginBottom: "0.5rem" }}>
             <span style={{ background: "#eff6ff", padding: "6px", borderRadius: "8px", color: "#2563eb" }}>👛</span> Total Savings
           </div>
           <div style={{ fontSize: "1.5rem", fontWeight: "900", color: "#0f172a", marginBottom: "0.25rem" }}>
-            ${Number(insights.totalLiquidity).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+            ${Number(insights.totalSavings).toLocaleString(undefined, { minimumFractionDigits: 2 })}
           </div>
           <div style={{ fontSize: "0.75rem", color: "#16a34a", fontWeight: "700" }}>
             ↑ 0% from last month
