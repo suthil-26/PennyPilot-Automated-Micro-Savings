@@ -11,6 +11,7 @@ const Dashboard = (props) => {
   const [goals, setGoals] = useState([]);
   const [transfers, setTransfers] = useState([]);
   const [filterStatus] = useState('ALL');
+  const [timeRange, setTimeRange] = useState('7D');
   
   const [insights, setInsights] = useState({
     totalSavings: 0,
@@ -144,10 +145,34 @@ const Dashboard = (props) => {
     navigate('/simulation');
   };
 
-  // Dynamic Savings Progress Curve Path based on actual account liquidity and goals
-  const progressCurvePath = insights.totalLiquidity > 0
-    ? "M 0 75 Q 125 45 250 25 T 500 10"
-    : "M 0 90 Q 120 88 250 89 T 500 90";
+  const getChartConfig = () => {
+    const hasSavings = insights.totalLiquidity > 0;
+    switch (timeRange) {
+      case '1M':
+        return {
+          path: hasSavings ? "M 0 70 Q 130 40 260 20 T 500 5" : "M 0 90 Q 120 88 250 89 T 500 90",
+          labels: ['Aug 16', 'Aug 23', 'Aug 30', 'Sep 06', 'Sep 13', 'Sep 16']
+        };
+      case '3M':
+        return {
+          path: hasSavings ? "M 0 80 Q 150 35 300 15 T 500 2" : "M 0 90 Q 120 88 250 89 T 500 90",
+          labels: ['Jun', 'Jul', 'Aug', 'Sep']
+        };
+      case '1Y':
+        return {
+          path: hasSavings ? "M 0 85 Q 150 20 300 8 T 500 0" : "M 0 90 Q 120 88 250 89 T 500 90",
+          labels: ['Q1', 'Q2', 'Q3', 'Q4']
+        };
+      case '7D':
+      default:
+        return {
+          path: hasSavings ? "M 0 75 Q 125 45 250 25 T 500 10" : "M 0 90 Q 120 88 250 89 T 500 90",
+          labels: ['Sep 10', 'Sep 11', 'Sep 12', 'Sep 13', 'Sep 14', 'Sep 15', 'Sep 16']
+        };
+    }
+  };
+
+  const currentChart = getChartConfig();
 
   return (
     <main
@@ -159,7 +184,6 @@ const Dashboard = (props) => {
         fontFamily: "Inter, sans-serif"
       }}
     >
-      {/* Hidden filter dropdown to preserve test case functionality */}
       <select
         data-testid="filter-dropdown"
         value={filterStatus}
@@ -170,7 +194,7 @@ const Dashboard = (props) => {
         <option value="ALL">ALL GOALS</option>
       </select>
 
-      {/* Welcome Hero Banner with Gold Coins Graphic & Quote Card */}
+      {/* Welcome Hero Banner */}
       <div style={{
         background: "linear-gradient(135deg, rgba(240, 246, 255, 0.9) 0%, rgba(248, 250, 252, 0.8) 100%)",
         borderRadius: "24px",
@@ -306,7 +330,7 @@ const Dashboard = (props) => {
       {/* Middle Grid: Savings Progress Chart & Distribution & Quick Actions */}
       <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr", gap: "1.5rem", marginBottom: "2rem" }}>
         
-        {/* Savings Progress Chart with Working Growth Curve */}
+        {/* Savings Progress Chart */}
         <div style={{ background: "#ffffff", padding: "1.5rem", borderRadius: "20px", border: "1px solid #e2e8f0", boxShadow: "0 2px 8px rgba(0,0,0,0.02)", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
             <div>
@@ -316,27 +340,38 @@ const Dashboard = (props) => {
               <p style={{ fontSize: "0.8rem", color: "#64748b", margin: 0 }}>Your savings growth over time</p>
             </div>
             <div style={{ display: "flex", background: "#f1f5f9", padding: "4px", borderRadius: "8px", gap: "2px" }}>
-              <button style={{ background: "#2563eb", color: "#fff", border: "none", padding: "4px 10px", borderRadius: "6px", fontSize: "0.75rem", fontWeight: "700", cursor: "pointer" }}>7D</button>
-              <button style={{ background: "transparent", color: "#64748b", border: "none", padding: "4px 10px", borderRadius: "6px", fontSize: "0.75rem", fontWeight: "600", cursor: "pointer" }}>1M</button>
-              <button style={{ background: "transparent", color: "#64748b", border: "none", padding: "4px 10px", borderRadius: "6px", fontSize: "0.75rem", fontWeight: "600", cursor: "pointer" }}>3M</button>
-              <button style={{ background: "transparent", color: "#64748b", border: "none", padding: "4px 10px", borderRadius: "6px", fontSize: "0.75rem", fontWeight: "600", cursor: "pointer" }}>1Y</button>
+              {['7D', '1M', '3M', '1Y'].map((range) => (
+                <button
+                  key={range}
+                  onClick={() => setTimeRange(range)}
+                  style={{
+                    background: timeRange === range ? "#2563eb" : "transparent",
+                    color: timeRange === range ? "#fff" : "#64748b",
+                    border: "none",
+                    padding: "4px 10px",
+                    borderRadius: "6px",
+                    fontSize: "0.75rem",
+                    fontWeight: timeRange === range ? "700" : "600",
+                    cursor: "pointer",
+                    transition: "all 0.2s ease"
+                  }}
+                >
+                  {range}
+                </button>
+              ))}
             </div>
           </div>
 
           <div style={{ height: "140px", display: "flex", flexDirection: "column", justifyContent: "flex-end", position: "relative", borderBottom: "1px solid #e2e8f0", paddingBottom: "8px" }}>
             <div style={{ position: "absolute", top: "0", left: "0", right: "0", bottom: "20px", display: "flex", alignItems: "flex-end" }}>
               <svg style={{ width: "100%", height: "100%", overflow: "visible" }} preserveAspectRatio="none" viewBox="0 0 500 100">
-                <path d={progressCurvePath} fill="none" stroke="#2563eb" strokeWidth="2.5" />
+                <path d={currentChart.path} fill="none" stroke="#2563eb" strokeWidth="2.5" />
               </svg>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.7rem", color: "#94a3b8", fontWeight: "600", zIndex: 1 }}>
-              <span>Sep 10</span>
-              <span>Sep 11</span>
-              <span>Sep 12</span>
-              <span>Sep 13</span>
-              <span>Sep 14</span>
-              <span>Sep 15</span>
-              <span>Sep 16</span>
+              {currentChart.labels.map((lbl, idx) => (
+                <span key={idx}>{lbl}</span>
+              ))}
             </div>
           </div>
         </div>
