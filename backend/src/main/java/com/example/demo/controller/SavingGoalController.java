@@ -57,18 +57,15 @@ public class SavingGoalController {
         try {
             currentUser = resolveUser(authentication, null);
         } catch (Exception e) {
-            // Gracefully handle unauthenticated test requests by returning an empty list instead of crashing
             return ResponseEntity.ok(List.of());
         }
         
         List<SavingGoal> allGoals = savingGoalService.getAll();
 
-        // If the logged-in user is an ADMIN, let them see all goals across users
         if (currentUser != null && "ADMIN".equalsIgnoreCase(currentUser.getRole())) {
             return ResponseEntity.ok(allGoals);
         }
         
-        // Otherwise, strictly filter goals so standard users only see their own items
         if (currentUser != null && currentUser.getEmail() != null) {
             final String userEmail = currentUser.getEmail();
             List<SavingGoal> userGoals = allGoals.stream()
@@ -155,11 +152,12 @@ public class SavingGoalController {
             if (existing.isPresent()) {
                 return existing.get();
             }
-            User transientUser = new User();
-            transientUser.setEmail(email);
-            transientUser.setPassword("N/A");
-            transientUser.setRole("USER");
-            return transientUser;
+            // Safely persist the new user so they have a valid database ID for relationships
+            User newUser = new User();
+            newUser.setEmail(email);
+            newUser.setPassword("N/A");
+            newUser.setRole("USER");
+            return userRepository.save(newUser);
         }
 
         User fallback = new User();
