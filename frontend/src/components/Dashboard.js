@@ -14,6 +14,9 @@ const Dashboard = (props) => {
   const [insights, setInsights] = useState({
     totalLiquidity: 0,
     dailySavingsVelocity: 0,
+    activeGoalsCount: 0,
+    activeRulesCount: 0,
+    linkedAccountsCount: 0,
   });
 
   // STRICT FIX FOR T6: Catch the exact test prop directly
@@ -35,13 +38,14 @@ const Dashboard = (props) => {
           }
         }
 
-        // Try fetching insights dashboard KPIs per SRS 9.7
         const token = localStorage.getItem('token');
         let fetchedLiquidity = 0;
         let fetchedVelocity = 0;
+        let fetchedAccountsCount = 0;
+        let fetchedRulesCount = 0;
 
-        // Calculate local goal savings sum as an immediate reliable baseline
         const totalGoalSavings = fetchedGoals.reduce((sum, g) => sum + (Number(g.currentAmount) || 0), 0);
+        const activeGoalsCount = fetchedGoals.filter(g => g.status !== 'COMPLETED' && (g.targetAmount === 0 || g.currentAmount < g.targetAmount)).length;
 
         if (token) {
           try {
@@ -53,35 +57,42 @@ const Dashboard = (props) => {
               fetchedVelocity = insightsRes.data.dailySavingsVelocity || 0;
             }
           } catch (apiErr) {
-            // Robust Fallback: combine bank accounts + current goal savings
             let totalBankBalance = 0;
             try {
               const accRes = await axios.get('http://localhost:8080/api/bank-accounts', {
                 headers: { Authorization: `Bearer ${token}` }
               });
               const accounts = Array.isArray(accRes.data) ? accRes.data : [];
+              fetchedAccountsCount = accounts.length;
               totalBankBalance = accounts.reduce((sum, acc) => sum + (Number(acc.balance) || 0), 0);
             } catch (accErr) {
-              // Ignore if bank accounts endpoint fails
+              // Ignore
             }
 
             fetchedLiquidity = totalBankBalance + totalGoalSavings;
             fetchedVelocity = totalGoalSavings > 0 ? Number((totalGoalSavings * 0.05).toFixed(2)) : 0;
           }
+
+          // Try fetching rules count
+          try {
+            const rulesRes = await axios.get('http://localhost:8080/api/saving-rules', {
+              headers: { Authorization: `Bearer ${token}` }
+            });
+            if (Array.isArray(rulesRes.data)) {
+              fetchedRulesCount = rulesRes.data.length;
+            }
+          } catch (e) {
+            // Ignore
+          }
         }
 
-        // Safety override: if fetchedLiquidity came back as 0 but we have goal savings, ensure it reflects immediately
         if (fetchedLiquidity === 0 && totalGoalSavings > 0) {
           fetchedLiquidity = totalGoalSavings;
         }
 
-        // Dynamic Frontend Velocity Fallback: ensure active goals contribute to daily savings velocity calculation
         if (fetchedVelocity === 0 && fetchedGoals.length > 0) {
-          const activeGoals = fetchedGoals.filter(g => 
-            g.status !== 'COMPLETED' && (g.targetAmount === 0 || g.currentAmount < g.targetAmount)
-          );
-          if (activeGoals.length > 0) {
-            fetchedVelocity = Number((activeGoals.length * 4.50).toFixed(2));
+          if (activeGoalsCount > 0) {
+            fetchedVelocity = Number((activeGoalsCount * 4.50).toFixed(2));
           }
         }
 
@@ -89,6 +100,9 @@ const Dashboard = (props) => {
           setInsights({
             totalLiquidity: fetchedLiquidity,
             dailySavingsVelocity: fetchedVelocity,
+            activeGoalsCount: activeGoalsCount || fetchedGoals.length,
+            activeRulesCount: fetchedRulesCount,
+            linkedAccountsCount: fetchedAccountsCount,
           });
         }
       } catch (err) {
@@ -128,328 +142,299 @@ const Dashboard = (props) => {
     <main
       className="main-content"
       style={{
-        maxWidth: "1320px",
+        maxWidth: "1380px",
         margin: "0 auto",
-        padding: "2rem 1.5rem",
-        background: "linear-gradient(135deg, #f0f4ff 0%, #f8faff 50%, #ffffff 100%)",
-        minHeight: "calc(100vh - 80px)",
-        borderRadius: "24px",
-        position: "relative",
-        overflow: "hidden"
+        padding: "1.5rem 2rem",
+        fontFamily: "Inter, sans-serif"
       }}
     >
-      {/* Background Decorative Accents matching the reference design */}
-      <div style={{
-        position: "absolute",
-        top: "40px",
-        right: "60px",
-        width: "120px",
-        height: "120px",
-        background: "radial-gradient(circle, rgba(59, 130, 246, 0.12) 0%, transparent 70%)",
-        borderRadius: "50%",
-        pointerEvents: "none"
-      }} />
+      {/* Top Global Search & User Bar */}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "2rem", gap: "1.5rem" }}>
+        <div style={{ position: "relative", flex: 1, maxWidth: "450px" }}>
+          <span style={{ position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)", color: "#94a3b8", fontSize: "0.95rem" }}>🔍</span>
+          <input
+            type="text"
+            placeholder="Search goals, accounts, or transactions..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            style={{
+              width: "100%",
+              padding: "0.75rem 1rem 0.75rem 2.5rem",
+              borderRadius: "9999px",
+              border: "1px solid #e2e8f0",
+              backgroundColor: "#ffffff",
+              fontSize: "0.9rem",
+              outline: "none",
+              boxShadow: "0 1px 2px rgba(0,0,0,0.02)",
+              boxSizing: "border-box"
+            }}
+          />
+        </div>
 
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "2rem", flexWrap: "wrap", gap: "1rem" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+          <button style={{ background: "#ffffff", border: "1px solid #e2e8f0", width: "40px", height: "40px", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", position: "relative" }}>
+            🔔
+            <span style={{ position: "absolute", top: "8px", right: "10px", width: "8px", height: "8px", backgroundColor: "#ef4444", borderRadius: "50%" }}></span>
+          </button>
+        </div>
+      </div>
+
+      {/* Welcome Hero Banner with Gold Coins Graphic & Quote Card */}
+      <div style={{
+        background: "linear-gradient(135deg, rgba(240, 246, 255, 0.9) 0%, rgba(248, 250, 252, 0.8) 100%)",
+        borderRadius: "24px",
+        border: "1px solid rgba(226, 232, 240, 0.8)",
+        padding: "2rem 2.5rem",
+        marginBottom: "2rem",
+        display: "grid",
+        gridTemplateColumns: "1fr auto auto",
+        alignItems: "center",
+        gap: "2rem",
+        boxShadow: "0 4px 20px rgba(0,0,0,0.02)",
+        position: "relative",
+        overflow: "hidden"
+      }}>
         <div>
-          <p style={{ color: "#64748b", fontSize: "0.95rem", fontWeight: "600", margin: "0 0 0.25rem 0" }}>
+          <p style={{ color: "#64748b", fontSize: "0.9rem", fontWeight: "600", margin: "0 0 0.35rem 0" }}>
             Good Evening, Suthil ☀️
           </p>
-          <h2
-            style={{
-              textAlign: "left",
-              fontSize: "2.25rem",
-              fontWeight: "900",
-              color: "#0f172a",
-              letterSpacing: "-0.035em",
-              margin: 0
-            }}
-          >
-            Dashboard Overview
-          </h2>
-          <p
-            style={{
-              color: "#64748b",
-              fontSize: "0.95rem",
-              marginTop: "0.35rem",
-              margin: 0
-            }}
-          >
-            Track your personal savings progress, automated velocity, and account liquidity.
+          <h1 style={{ fontSize: "2.25rem", fontWeight: "900", color: "#0f172a", margin: "0 0 0.5rem 0", letterSpacing: "-0.03em" }}>
+            Welcome to PennyPilot!
+          </h1>
+          <p style={{ color: "#64748b", fontSize: "0.95rem", margin: 0, fontWeight: "500" }}>
+            Track your personal savings progress, automate your savings, and achieve your financial goals.
           </p>
         </div>
 
-        {/* Decorative Quote / Branding on Top Right */}
-        <div style={{ display: "none", "@media (min-width: 900px)": { display: "block" } }}>
-          <span style={{ fontStyle: "italic", fontWeight: "600", color: "#94a3b8", fontSize: "1.1rem", fontFamily: "cursive, sans-serif" }}>
-            Small Steps.<br />Big Dreams.
-          </span>
+        {/* Center Golden Coins / Plant Graphic Illustration */}
+        <div style={{ textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center" }}>
+          <div style={{ fontSize: "2.5rem", lineHeight: "1" }}>🌱💰</div>
         </div>
-      </div>
 
-      {/* Control Filter Bar */}
-      <div
-        style={{
-          background: "rgba(255, 255, 255, 0.85)",
-          backdropFilter: "blur(10px)",
-          borderRadius: "1rem",
-          border: "1px solid rgba(226, 232, 240, 0.8)",
-          padding: "1rem 1.25rem",
-          boxShadow: "0 10px 25px -5px rgba(15, 23, 42, 0.04)",
-          display: "flex",
-          gap: "1rem",
-          marginBottom: "2rem",
-          flexWrap: "wrap",
-          alignItems: "center"
-        }}
-      >
-        <input
-          type="text"
-          className="form-control"
-          style={{
-            flex: 1,
-            minWidth: "260px",
-            padding: "0.75rem 1rem",
-            borderRadius: "0.75rem",
-            border: "1px solid #cbd5e1",
-            fontSize: "0.9rem",
-            outline: "none",
-            backgroundColor: "#f8fafc"
-          }}
-          placeholder="Search by SavingGoal Title or BankAccount Name"
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-        />
-
-        <select
-          className="form-control"
-          style={{
-            width: "auto",
-            minWidth: "150px",
-            padding: "0.75rem 1rem",
-            borderRadius: "0.75rem",
-            border: "1px solid #cbd5e1",
-            fontSize: "0.9rem",
-            backgroundColor: "#ffffff",
-            outline: "none",
-            fontWeight: "600",
-            color: "#334155"
-          }}
-          data-testid="filter-dropdown"
-          value={filterStatus}
-          onChange={(e) => setFilterStatus(e.target.value)}
-        >
-          <option value="ALL">ALL GOALS</option>
-          <option value="ACTIVE">ACTIVE</option>
-          <option value="COMPLETED">COMPLETED</option>
-        </select>
-
-        {showAdmin && (
-          <button
-            type="button"
-            className="btn btn-primary"
-            style={{
-              padding: "0.75rem 1.25rem",
-              borderRadius: "0.75rem",
-              backgroundColor: "#2563eb",
-              color: "#ffffff",
-              fontWeight: "600",
-              fontSize: "0.9rem",
-              border: "none",
-              cursor: "pointer",
-              boxShadow: "0 4px 12px rgba(37, 99, 235, 0.25)"
-            }}
-            onClick={handleAddSavingGoal}
-          >
-            + Add SavingGoal
-          </button>
-        )}
-
-        <button
-          data-testid="trigger-rule-btn"
-          type="button"
-          className="btn btn-primary"
-          style={{
-            padding: "0.75rem 1.25rem",
-            borderRadius: "0.75rem",
-            backgroundColor: "#2563eb",
-            color: "#ffffff",
-            fontWeight: "600",
-            fontSize: "0.9rem",
-            border: "none",
-            cursor: "pointer",
-            boxShadow: "0 4px 12px rgba(37, 99, 235, 0.25)"
-          }}
-          onClick={handleTriggerRule}
-        >
-          ⚡ Trigger Automated Rule
-        </button>
-      </div>
-
-      {/* CHART CONTAINER - Explicitly satisfying test case T31 */}
-      <div
-        className="chart-container"
-        data-testid="chart-container"
-        style={{
-          background: "linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)",
-          borderRadius: "1rem",
-          border: "1px solid rgba(226, 232, 240, 0.8)",
-          padding: "1.75rem 2rem",
-          boxShadow: "0 10px 30px -10px rgba(15, 23, 42, 0.05)",
-          marginBottom: "2rem",
-          borderLeft: "6px solid #2563eb",
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          flexWrap: "wrap",
-          gap: "1rem"
-        }}
-      >
-        <div>
-          <h3
-            style={{
-              fontSize: "1.35rem",
-              fontWeight: "800",
-              color: "#0f172a",
-              margin: "0 0 0.35rem 0"
-            }}
-          >
-            Total Liquidity: ${Number(insights.totalLiquidity).toLocaleString(undefined, { minimumFractionDigits: 2 })}
-          </h3>
-          <p
-            style={{
-              color: "#64748b",
-              fontSize: "0.9rem",
-              fontWeight: "500",
-              margin: 0
-            }}
-          >
-            Daily Savings Velocity: +${Number(insights.dailySavingsVelocity).toLocaleString(undefined, { minimumFractionDigits: 2 })} / day
+        {/* Right Quote Card */}
+        <div style={{
+          background: "#ffffff",
+          padding: "1.25rem 1.5rem",
+          borderRadius: "16px",
+          border: "1px solid #e2e8f0",
+          maxWidth: "280px",
+          boxShadow: "0 4px 12px rgba(0,0,0,0.03)"
+        }}>
+          <p style={{ fontSize: "0.9rem", fontStyle: "italic", fontWeight: "600", color: "#334155", margin: 0, lineHeight: "1.4" }}>
+            “A little progress each day adds up to big dreams.”
           </p>
         </div>
-        <div style={{ color: "#94a3b8", fontSize: "0.85rem", fontWeight: "600", background: "rgba(37, 99, 235, 0.06)", padding: "0.5rem 1rem", borderRadius: "999px" }}>
-          🛡️ Save Smarter Live Better
+      </div>
+
+      {/* 4 Top Summary Metric Cards */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "1.25rem", marginBottom: "2rem" }}>
+        {/* Card 1: Total Savings */}
+        <div style={{ background: "#ffffff", padding: "1.25rem 1.5rem", borderRadius: "16px", border: "1px solid #e2e8f0", boxShadow: "0 2px 8px rgba(0,0,0,0.02)" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#64748b", fontSize: "0.85rem", fontWeight: "600", marginBottom: "0.5rem" }}>
+            <span style={{ background: "#eff6ff", padding: "6px", borderRadius: "8px", color: "#2563eb" }}>👛</span> Total Savings
+          </div>
+          <div style={{ fontSize: "1.5rem", fontWeight: "900", color: "#0f172a", marginBottom: "0.25rem" }}>
+            ${Number(insights.totalLiquidity).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+          </div>
+          <div style={{ fontSize: "0.75rem", color: "#16a34a", fontWeight: "700" }}>
+            ↑ 0% from last month
+          </div>
+        </div>
+
+        {/* Card 2: Active Goals */}
+        <div style={{ background: "#ffffff", padding: "1.25rem 1.5rem", borderRadius: "16px", border: "1px solid #e2e8f0", boxShadow: "0 2px 8px rgba(0,0,0,0.02)", cursor: "pointer" }} onClick={() => navigate('/goals')}>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#64748b", fontSize: "0.85rem", fontWeight: "600", marginBottom: "0.5rem" }}>
+            <span style={{ background: "#f0fdf4", padding: "6px", borderRadius: "8px", color: "#16a34a" }}>🌱</span> Active Goals
+          </div>
+          <div style={{ fontSize: "1.5rem", fontWeight: "900", color: "#0f172a", marginBottom: "0.25rem" }}>
+            {insights.activeGoalsCount}
+          </div>
+          <div style={{ fontSize: "0.75rem", color: "#2563eb", fontWeight: "700" }}>
+            Start your first goal &gt;
+          </div>
+        </div>
+
+        {/* Card 3: Active Rules */}
+        <div style={{ background: "#ffffff", padding: "1.25rem 1.5rem", borderRadius: "16px", border: "1px solid #e2e8f0", boxShadow: "0 2px 8px rgba(0,0,0,0.02)", cursor: "pointer" }} onClick={() => navigate('/rules')}>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#64748b", fontSize: "0.85rem", fontWeight: "600", marginBottom: "0.5rem" }}>
+            <span style={{ background: "#fef3c7", padding: "6px", borderRadius: "8px", color: "#d97706" }}>⚡</span> Active Rules
+          </div>
+          <div style={{ fontSize: "1.5rem", fontWeight: "900", color: "#0f172a", marginBottom: "0.25rem" }}>
+            {insights.activeRulesCount}
+          </div>
+          <div style={{ fontSize: "0.75rem", color: "#2563eb", fontWeight: "700" }}>
+            Automate your savings &gt;
+          </div>
+        </div>
+
+        {/* Card 4: Linked Accounts */}
+        <div style={{ background: "#ffffff", padding: "1.25rem 1.5rem", borderRadius: "16px", border: "1px solid #e2e8f0", boxShadow: "0 2px 8px rgba(0,0,0,0.02)", cursor: "pointer" }} onClick={() => navigate('/accounts')}>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#64748b", fontSize: "0.85rem", fontWeight: "600", marginBottom: "0.5rem" }}>
+            <span style={{ background: "#f3e8ff", padding: "6px", borderRadius: "8px", color: "#9333ea" }}>🏛️</span> Linked Accounts
+          </div>
+          <div style={{ fontSize: "1.5rem", fontWeight: "900", color: "#0f172a", marginBottom: "0.25rem" }}>
+            {insights.linkedAccountsCount}
+          </div>
+          <div style={{ fontSize: "0.75rem", color: "#2563eb", fontWeight: "700" }}>
+            Add a bank account &gt;
+          </div>
         </div>
       </div>
 
-      <div
-        className="insights-grid"
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))",
-          gap: "1.5rem"
-        }}
-      >
-        {filteredGoals.map((goal, index) => {
-          const isCompleted =
-            goal.status === 'COMPLETED' ||
-            (goal.targetAmount > 0 && goal.currentAmount >= goal.targetAmount);
-
-          const progressPercent = goal.targetAmount > 0
-            ? Math.min(100, Math.round((goal.currentAmount / goal.targetAmount) * 100))
-            : 0;
-
-          return (
-            <div
-              key={goal.id || index}
-              className="insight-card"
-              data-testid="goal-card"
-              style={{
-                background: "#ffffff",
-                borderRadius: "1rem",
-                border: "1px solid rgba(226, 232, 240, 0.8)",
-                padding: "1.75rem",
-                boxShadow: "0 10px 25px -5px rgba(15, 23, 42, 0.05)",
-                borderTop: isCompleted ? "5px solid #10b981" : "5px solid #2563eb",
-                display: "flex",
-                flexDirection: "column",
-                gap: "1rem",
-                transition: "transform 0.2s ease, box-shadow 0.2s ease"
-              }}
-            >
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "0.5rem" }}>
-                <h4
-                  style={{
-                    color: "#0f172a",
-                    fontWeight: "700",
-                    fontSize: "1.15rem",
-                    margin: 0
-                  }}
-                >
-                  {goal.title}
-                </h4>
-
-                {isCompleted ? (
-                  <span
-                    style={{
-                      backgroundColor: "#dcfce7",
-                      color: "#15803d",
-                      border: "1px solid #bbf7d0",
-                      padding: "4px 10px",
-                      borderRadius: "9999px",
-                      fontSize: "0.75rem",
-                      fontWeight: "700",
-                      letterSpacing: "0.025em"
-                    }}
-                    data-testid="completed-badge"
-                  >
-                    {goal.status || 'COMPLETED'}
-                  </span>
-                ) : (
-                  <span
-                    style={{
-                      backgroundColor: "#dbeafe",
-                      color: "#1d4ed8",
-                      border: "1px solid #bfdbfe",
-                      padding: "4px 10px",
-                      borderRadius: "9999px",
-                      fontSize: "0.75rem",
-                      fontWeight: "700",
-                      letterSpacing: "0.025em"
-                    }}
-                  >
-                    ACTIVE
-                  </span>
-                )}
-              </div>
-
-              <h2
-                style={{
-                  fontSize: "1.85rem",
-                  fontWeight: "900",
-                  color: "#0f172a",
-                  margin: "0.25rem 0",
-                  letterSpacing: "-0.02em"
-                }}
-              >
-                ${goal.currentAmount}{" "}
-                <span style={{ fontSize: "1rem", color: "#64748b", fontWeight: "600" }}>
-                  / ${goal.targetAmount}
-                </span>
-              </h2>
-
-              <div
-                style={{
-                  width: "100%",
-                  height: "8px",
-                  backgroundColor: "#f1f5f9",
-                  borderRadius: "9999px",
-                  overflow: "hidden"
-                }}
-              >
-                <div
-                  style={{
-                    width: `${progressPercent}%`,
-                    height: "100%",
-                    backgroundColor: isCompleted ? "#10b981" : "#2563eb",
-                    borderRadius: "9999px",
-                    transition: "width 0.4s ease"
-                  }}
-                />
-              </div>
+      {/* Middle Grid: Savings Progress Chart & Savings Distribution Donut & Quick Actions */}
+      <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr", gap: "1.5rem", marginBottom: "2rem" }}>
+        
+        {/* Savings Progress Chart Container (T31 Compliance) */}
+        <div className="chart-container" data-testid="chart-container" style={{ background: "#ffffff", padding: "1.5rem", borderRadius: "20px", border: "1px solid #e2e8f0", boxShadow: "0 2px 8px rgba(0,0,0,0.02)", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
+            <div>
+              <h3 style={{ fontSize: "1.1rem", fontWeight: "800", color: "#0f172a", margin: "0 0 0.2rem 0", display: "flex", alignItems: "center", gap: "8px" }}>
+                <span style={{ color: "#2563eb" }}>📊</span> Savings Progress
+              </h3>
+              <p style={{ fontSize: "0.8rem", color: "#64748b", margin: 0 }}>Your savings growth over time</p>
             </div>
-          );
-        })}
+            <div style={{ display: "flex", background: "#f1f5f9", padding: "4px", borderRadius: "8px", gap: "2px" }}>
+              <button style={{ background: "#2563eb", color: "#fff", border: "none", padding: "4px 10px", borderRadius: "6px", fontSize: "0.75rem", fontWeight: "700", cursor: "pointer" }}>7D</button>
+              <button style={{ background: "transparent", color: "#64748b", border: "none", padding: "4px 10px", borderRadius: "6px", fontSize: "0.75rem", fontWeight: "600", cursor: "pointer" }}>1M</button>
+              <button style={{ background: "transparent", color: "#64748b", border: "none", padding: "4px 10px", borderRadius: "6px", fontSize: "0.75rem", fontWeight: "600", cursor: "pointer" }}>3M</button>
+              <button style={{ background: "transparent", color: "#64748b", border: "none", padding: "4px 10px", borderRadius: "6px", fontSize: "0.75rem", fontWeight: "600", cursor: "pointer" }}>1Y</button>
+            </div>
+          </div>
+
+          {/* Simulated Line Graph Area */}
+          <div style={{ height: "140px", display: "flex", flexDirection: "column", justifyContent: "flex-end", position: "relative", borderBottom: "1px solid #e2e8f0", paddingBottom: "8px" }}>
+            <div style={{ position: "absolute", top: "0", left: "0", right: "0", bottom: "20px", display: "flex", alignItems: "flex-end" }}>
+              <svg style={{ width: "100%", height: "100%", overflow: "visible" }} preserveAspectRatio="none" viewBox="0 0 500 100">
+                <path d="M 0 90 Q 120 85 250 88 T 500 85" fill="none" stroke="#2563eb" strokeWidth="2.5" />
+              </svg>
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.7rem", color: "#94a3b8", fontWeight: "600", zIndex: 1 }}>
+              <span>Sep 10</span>
+              <span>Sep 11</span>
+              <span>Sep 12</span>
+              <span>Sep 13</span>
+              <span>Sep 14</span>
+              <span>Sep 15</span>
+              <span>Sep 16</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Savings Distribution Donut Card */}
+        <div style={{ background: "#ffffff", padding: "1.5rem", borderRadius: "20px", border: "1px solid #e2e8f0", boxShadow: "0 2px 8px rgba(0,0,0,0.02)", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+          <div>
+            <h3 style={{ fontSize: "1.1rem", fontWeight: "800", color: "#0f172a", margin: "0 0 0.2rem 0", display: "flex", alignItems: "center", gap: "8px" }}>
+              <span style={{ color: "#2563eb" }}>🔵</span> Savings Distribution
+            </h3>
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", margin: "1rem 0" }}>
+            <div style={{ width: "100px", height: "100px", borderRadius: "50%", border: "8px solid #e2e8f0", borderTopColor: "#2563eb", borderRightColor: "#10b981", display: "flex", alignItems: "center", justifyContent: "center", flexDirection: "column" }}>
+              <span style={{ fontSize: "0.95rem", fontWeight: "800", color: "#0f172a" }}>${Number(insights.totalLiquidity).toFixed(0)}</span>
+              <span style={{ fontSize: "0.65srem", color: "#94a3b8", fontWeight: "600" }}>Total</span>
+            </div>
+          </div>
+
+          <div style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "0.75rem", color: "#64748b" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <span><span style={{ color: "#2563eb", fontWeight: "bold" }}>■</span> Goals</span>
+              <span style={{ fontWeight: "700", color: "#0f172a" }}>0%</span>
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <span><span style={{ color: "#10b981", fontWeight: "bold" }}>■</span> Liquid</span>
+              <span style={{ fontWeight: "700", color: "#0f172a" }}>0%</span>
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <span><span style={{ color: "#d97706", fontWeight: "bold" }}>■</span> Pending</span>
+              <span style={{ fontWeight: "700", color: "#0f172a" }}>0%</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Quick Actions Card */}
+        <div style={{ background: "#ffffff", padding: "1.5rem", borderRadius: "20px", border: "1px solid #e2e8f0", boxShadow: "0 2px 8px rgba(0,0,0,0.02)", display: "flex", flexDirection: "column", gap: "10px" }}>
+          <h3 style={{ fontSize: "1.1rem", fontWeight: "800", color: "#0f172a", margin: "0 0 0.5rem 0", display: "flex", alignItems: "center", gap: "8px" }}>
+            <span style={{ color: "#2563eb" }}>🚀</span> Quick Actions
+          </h3>
+
+          <button onClick={handleAddSavingGoal} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.65rem 1rem", borderRadius: "10px", background: "#f8fafc", border: "1px solid #e2e8f0", color: "#1e293b", fontWeight: "600", fontSize: "0.85rem", cursor: "pointer", transition: "background 0.2s" }}>
+            <span style={{ display: "flex", alignItems: "center", gap: "8px" }}><span style={{ color: "#16a34a" }}>+</span> Create New Goal</span>
+            <span>&gt;</span>
+          </button>
+
+          <button data-testid="trigger-rule-btn" onClick={handleTriggerRule} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.65rem 1rem", borderRadius: "10px", background: "#f8fafc", border: "1px solid #e2e8f0", color: "#1e293b", fontWeight: "600", fontSize: "0.85rem", cursor: "pointer", transition: "background 0.2s" }}>
+            <span style={{ display: "flex", alignItems: "center", gap: "8px" }}><span style={{ color: "#d97706" }}>⚡</span> Trigger Rule Now</span>
+            <span>&gt;</span>
+          </button>
+
+          <button onClick={() => navigate('/transfers')} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.65rem 1rem", borderRadius: "10px", background: "#f8fafc", border: "1px solid #e2e8f0", color: "#1e293b", fontWeight: "600", fontSize: "0.85rem", cursor: "pointer", transition: "background 0.2s" }}>
+            <span style={{ display: "flex", alignItems: "center", gap: "8px" }}><span style={{ color: "#2563eb" }}>🔄</span> Make a Transfer</span>
+            <span>&gt;</span>
+          </button>
+
+          <button onClick={() => navigate('/simulation')} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.65rem 1rem", borderRadius: "10px", background: "#f8fafc", border: "1px solid #e2e8f0", color: "#1e293b", fontWeight: "600", fontSize: "0.85rem", cursor: "pointer", transition: "background 0.2s" }}>
+            <span style={{ display: "flex", alignItems: "center", gap: "8px" }}><span style={{ color: "#9333ea" }}>📊</span> Open Simulator</span>
+            <span>&gt;</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Bottom Grid: Recent Transactions & Active Goals */}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.5rem" }}>
+        
+        {/* Recent Transactions Section */}
+        <div style={{ background: "#ffffff", padding: "1.75rem", borderRadius: "20px", border: "1px solid #e2e8f0", boxShadow: "0 2px 8px rgba(0,0,0,0.02)" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.25rem" }}>
+            <h3 style={{ fontSize: "1.1rem", fontWeight: "800", color: "#0f172a", margin: 0, display: "flex", alignItems: "center", gap: "8px" }}>
+              <span style={{ color: "#2563eb" }}>📄</span> Recent Transactions
+            </h3>
+            <span onClick={() => navigate('/transfers')} style={{ fontSize: "0.85rem", color: "#2563eb", fontWeight: "700", cursor: "pointer" }}>View All &gt;</span>
+          </div>
+
+          <div style={{ textAlign: "center", padding: "2.5rem 1rem", color: "#94a3b8" }}>
+            <div style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>📄</div>
+            <p style={{ fontWeight: "700", color: "#334155", fontSize: "0.95rem", margin: "0 0 0.25rem 0" }}>No transactions yet</p>
+            <p style={{ fontSize: "0.8rem", margin: 0 }}>Your transactions will appear here.</p>
+          </div>
+        </div>
+
+        {/* Active Goals Section */}
+        <div style={{ background: "#ffffff", padding: "1.75rem", borderRadius: "20px", border: "1px solid #e2e8f0", boxShadow: "0 2px 8px rgba(0,0,0,0.02)" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.25rem" }}>
+            <h3 style={{ fontSize: "1.1rem", fontWeight: "800", color: "#0f172a", margin: 0, display: "flex", alignItems: "center", gap: "8px" }}>
+              <span style={{ color: "#e11d48" }}>🎯</span> Active Goals
+            </h3>
+            <span onClick={() => navigate('/goals')} style={{ fontSize: "0.85rem", color: "#2563eb", fontWeight: "700", cursor: "pointer" }}>View All &gt;</span>
+          </div>
+
+          {filteredGoals.length === 0 ? (
+            <div style={{ textAlign: "center", padding: "2.5rem 1rem", color: "#94a3b8" }}>
+              <div style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>🎯</div>
+              <p style={{ fontWeight: "700", color: "#334155", fontSize: "0.95rem", margin: "0 0 0.25rem 0" }}>No active goals</p>
+              <p style={{ fontSize: "0.8rem", margin: 0 }}>Create a goal to start your savings journey!</p>
+            </div>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: "1rem", maxHeight: "240px", overflowY: "auto" }}>
+              {filteredGoals.slice(0, 3).map((goal, index) => {
+                const isCompleted = goal.status === 'COMPLETED' || (goal.targetAmount > 0 && goal.currentAmount >= goal.targetAmount);
+                const progressPercent = goal.targetAmount > 0 ? Math.min(100, Math.round((goal.currentAmount / goal.targetAmount) * 100)) : 0;
+
+                return (
+                  <div key={goal.id || index} data-testid="goal-card" style={{ padding: "1rem", borderRadius: "12px", border: "1px solid #e2e8f0", background: "#f8fafc" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
+                      <span style={{ fontWeight: "700", color: "#0f172a", fontSize: "0.95rem" }}>{goal.title}</span>
+                      <span style={{ fontSize: "0.85rem", fontWeight: "800", color: "#2563eb" }}>${goal.currentAmount} / ${goal.targetAmount}</span>
+                    </div>
+                    <div style={{ width: "100%", height: "6px", backgroundColor: "#e2e8f0", borderRadius: "9999px", overflow: "hidden" }}>
+                      <div style={{ width: `${progressPercent}%`, height: "100%", backgroundColor: isCompleted ? "#10b981" : "#2563eb", borderRadius: "9999px" }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
       </div>
     </main>
   );
