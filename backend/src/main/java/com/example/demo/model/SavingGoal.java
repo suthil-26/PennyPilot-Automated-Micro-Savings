@@ -1,5 +1,6 @@
 package com.example.demo.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 
 @Entity
@@ -19,10 +20,10 @@ public class SavingGoal {
     private Double currentAmount = 0.0;
 
     private String status = "ACTIVE";
-    
 
-    @ManyToOne
-    @JoinColumn(name = "user_id", nullable = false)
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "user_id", nullable = true)
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private User user;
 
     public SavingGoal() {
@@ -72,7 +73,6 @@ public class SavingGoal {
     }
 
     public void setCurrentAmount(Double currentAmount) {
-
         if (currentAmount == null) {
             this.currentAmount = 0.0;
         } else {
