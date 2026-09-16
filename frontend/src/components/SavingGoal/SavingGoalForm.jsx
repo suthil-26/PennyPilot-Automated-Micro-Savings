@@ -221,7 +221,9 @@ const SavingGoalForm = ({
       setTargetAmount("");
       setCurrentAmount("");
     } catch (err) {
-      console.error(err);
+      console.error("Failed to save saving goal:", err);
+      const serverMessage = err.response?.data?.message || err.response?.data || err.message;
+      alert(`Failed to save saving goal: ${typeof serverMessage === 'object' ? JSON.stringify(serverMessage) : serverMessage}`);
     }
   };
 
