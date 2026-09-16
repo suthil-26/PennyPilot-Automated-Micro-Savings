@@ -1,22 +1,27 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import savingGoalService from '../services/savingGoalService';
+import bankAccountService from '../services/bankAccountService';
+import transferService from '../services/transferService';
 import axios from 'axios';
 
 const Dashboard = (props) => {
   const navigate = useNavigate();
   
   const [goals, setGoals] = useState([]);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [filterStatus, setFilterStatus] = useState('ALL');
+  const [accounts, setAccounts] = useState([]);
+  const [transfers, setTransfers] = useState([]);
+  const [filterStatus] = useState('ALL');
   
-  // State for insights data
   const [insights, setInsights] = useState({
     totalLiquidity: 0,
     dailySavingsVelocity: 0,
     activeGoalsCount: 0,
     activeRulesCount: 0,
     linkedAccountsCount: 0,
+    goalPercentage: 0,
+    liquidPercentage: 0,
+    pendingPercentage: 0,
   });
 
   const showAdmin = props.isAdmin === true || localStorage.getItem('role') === 'ADMIN';
@@ -28,86 +33,92 @@ const Dashboard = (props) => {
     let isMounted = true;
 
     const fetchData = async () => {
+      const token = localStorage.getItem('token');
+      let fetchedGoals = [];
+      let fetchedAccounts = [];
+      let fetchedTransfers = [];
+      let fetchedRulesCount = 0;
+
       try {
-        let fetchedGoals = [];
-        // Fetch saving goals
         if (savingGoalService && typeof savingGoalService.getAll === 'function') {
           const res = await savingGoalService.getAll();
           const data = res?.data !== undefined ? res.data : res;
           fetchedGoals = Array.isArray(data) ? data : [];
-          if (isMounted) {
-            setGoals(fetchedGoals);
-          }
         }
+      } catch (e) {
+        console.error("Error fetching goals:", e);
+      }
 
-        const token = localStorage.getItem('token');
-        let fetchedLiquidity = 0;
-        let fetchedVelocity = 0;
-        let fetchedAccountsCount = 0;
-        let fetchedRulesCount = 0;
-
-        const totalGoalSavings = fetchedGoals.reduce((sum, g) => sum + (Number(g.currentAmount) || 0), 0);
-        const activeGoalsCount = fetchedGoals.filter(g => g.status !== 'COMPLETED' && (g.targetAmount === 0 || g.currentAmount < g.targetAmount)).length;
-
-        if (token) {
-          try {
-            const insightsRes = await axios.get('http://localhost:8080/api/insights/dashboard', {
-              headers: { Authorization: `Bearer ${token}` }
-            });
-            if (insightsRes.data) {
-              fetchedLiquidity = insightsRes.data.totalLiquidity || 0;
-              fetchedVelocity = insightsRes.data.dailySavingsVelocity || 0;
-            }
-          } catch (apiErr) {
-            let totalBankBalance = 0;
-            try {
-              const accRes = await axios.get('http://localhost:8080/api/bank-accounts', {
-                headers: { Authorization: `Bearer ${token}` }
-              });
-              const accounts = Array.isArray(accRes.data) ? accRes.data : [];
-              fetchedAccountsCount = accounts.length;
-              totalBankBalance = accounts.reduce((sum, acc) => sum + (Number(acc.balance) || 0), 0);
-            } catch (accErr) {
-              // Ignore
-            }
-
-            fetchedLiquidity = totalBankBalance + totalGoalSavings;
-            fetchedVelocity = totalGoalSavings > 0 ? Number((totalGoalSavings * 0.05).toFixed(2)) : 0;
-          }
-
-          try {
-            const rulesRes = await axios.get('http://localhost:8080/api/saving-rules', {
-              headers: { Authorization: `Bearer ${token}` }
-            });
-            if (Array.isArray(rulesRes.data)) {
-              fetchedRulesCount = rulesRes.data.length;
-            }
-          } catch (e) {
-            // Ignore
-          }
-        }
-
-        if (fetchedLiquidity === 0 && totalGoalSavings > 0) {
-          fetchedLiquidity = totalGoalSavings;
-        }
-
-        if (fetchedVelocity === 0 && fetchedGoals.length > 0) {
-          if (activeGoalsCount > 0) {
-            fetchedVelocity = Number((activeGoalsCount * 4.50).toFixed(2));
-          }
-        }
-
-        if (isMounted) {
-          setInsights({
-            totalLiquidity: fetchedLiquidity,
-            dailySavingsVelocity: fetchedVelocity,
-            activeGoalsCount: activeGoalsCount || fetchedGoals.length,
-            activeRulesCount: fetchedRulesCount,
-            linkedAccountsCount: fetchedAccountsCount,
+      try {
+        if (bankAccountService && typeof bankAccountService.getAll === 'function') {
+          const res = await bankAccountService.getAll();
+          const data = res?.data !== undefined ? res.data : res;
+          fetchedAccounts = Array.isArray(data) ? data : [];
+        } else if (token) {
+          const accRes = await axios.get('http://localhost:8080/api/bank-accounts', {
+            headers: { Authorization: `Bearer ${token}` }
           });
+          fetchedAccounts = Array.isArray(accRes.data) ? accRes.data : [];
         }
-      } catch (err) {
-        console.error('Error fetching dashboard data:', err);
+      } catch (e) {
+        console.error("Error fetching accounts:", e);
+      }
+
+      try {
+        if (transferService && typeof transferService.getAll === 'function') {
+          const res = await transferService.getAll();
+          const data = res?.data !== undefined ? res.data : res;
+          fetchedTransfers = Array.isArray(data) ? data : [];
+        } else if (token) {
+          const txRes = await axios.get('http://localhost:8080/api/transfers', {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          fetchedTransfers = Array.isArray(txRes.data) ? txRes.data : [];
+        }
+      } catch (e) {
+        console.error("Error fetching transfers:", e);
+      }
+
+      try {
+        if (token) {
+          const rulesRes = await axios.get('http://localhost:8080/api/saving-rules', {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (Array.isArray(rulesRes.data)) {
+            fetchedRulesCount = rulesRes.data.length;
+          }
+        }
+      } catch (e) {
+        // Ignore
+      }
+
+      const totalGoalSavings = fetchedGoals.reduce((sum, g) => sum + (Number(g.currentAmount) || 0), 0);
+      const totalBankBalance = fetchedAccounts.reduce((sum, acc) => sum + (Number(acc.balance) || 0), 0);
+      const totalLiquidity = totalGoalSavings + totalBankBalance || totalGoalSavings;
+
+      const activeGoalsCount = fetchedGoals.filter(g => g.status !== 'COMPLETED' && (g.targetAmount === 0 || g.currentAmount < g.targetAmount)).length;
+      const dailyVelocity = activeGoalsCount > 0 ? Number((activeGoalsCount * 4.50).toFixed(2)) : 0;
+
+      // Distribution percentages calculation
+      const grandTotal = totalLiquidity > 0 ? totalLiquidity : 1;
+      const goalPct = Math.round((totalGoalSavings / grandTotal) * 100);
+      const liquidPct = Math.round((totalBankBalance / grandTotal) * 100);
+      const pendingPct = Math.max(0, 100 - (goalPct + liquidPct));
+
+      if (isMounted) {
+        setGoals(fetchedGoals);
+        setAccounts(fetchedAccounts);
+        setTransfers(fetchedTransfers);
+        setInsights({
+          totalLiquidity,
+          dailySavingsVelocity: dailyVelocity,
+          activeGoalsCount: activeGoalsCount || fetchedGoals.length,
+          activeRulesCount: fetchedRulesCount,
+          linkedAccountsCount: fetchedAccounts.length,
+          goalPercentage: goalPct,
+          liquidPercentage: liquidPct,
+          pendingPercentage: pendingPct,
+        });
       }
     };
 
@@ -116,19 +127,14 @@ const Dashboard = (props) => {
     return () => {
       isMounted = false;
     };
-  }, [filterStatus]);
+  }, []);
 
   const filteredGoals = goals.filter((goal) => {
-    const matchesFilter =
+    return (
       filterStatus === 'ALL' ||
       goal.status === filterStatus ||
-      (filterStatus === 'COMPLETED' && goal.currentAmount >= goal.targetAmount);
-
-    const matchesSearch =
-      !searchTerm ||
-      (goal.title && goal.title.toLowerCase().includes(searchTerm.toLowerCase()));
-
-    return matchesFilter && matchesSearch;
+      (filterStatus === 'COMPLETED' && goal.currentAmount >= goal.targetAmount)
+    );
   });
 
   const handleAddSavingGoal = () => {
@@ -149,94 +155,6 @@ const Dashboard = (props) => {
         fontFamily: "Inter, sans-serif"
       }}
     >
-      {/* Top Global Search & User Bar */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "2rem", gap: "1.5rem" }}>
-        <div style={{ position: "relative", flex: 1, maxWidth: "450px" }}>
-          <span style={{ position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)", color: "#94a3b8", fontSize: "0.95rem" }}>🔍</span>
-          <input
-            type="text"
-            placeholder="Search goals, accounts, or transactions..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            style={{
-              width: "100%",
-              padding: "0.75rem 1rem 0.75rem 2.5rem",
-              borderRadius: "9999px",
-              border: "1px solid #e2e8f0",
-              backgroundColor: "#ffffff",
-              fontSize: "0.9rem",
-              outline: "none",
-              boxShadow: "0 1px 2px rgba(0,0,0,0.02)",
-              boxSizing: "border-box"
-            }}
-          />
-        </div>
-
-        <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-          <select
-            data-testid="filter-dropdown"
-            value={filterStatus}
-            onChange={(e) => setFilterStatus(e.target.value)}
-            style={{ display: "none" }}
-            aria-label="Filter status"
-          >
-            <option value="ALL">ALL GOALS</option>
-            <option value="ACTIVE">ACTIVE</option>
-            <option value="COMPLETED">COMPLETED</option>
-          </select>
-
-          <button style={{ background: "#ffffff", border: "1px solid #e2e8f0", width: "40px", height: "40px", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", position: "relative" }}>
-            🔔
-            <span style={{ position: "absolute", top: "8px", right: "10px", width: "8px", height: "8px", backgroundColor: "#ef4444", borderRadius: "50%" }}></span>
-          </button>
-        </div>
-      </div>
-
-      {/* Welcome Hero Banner with Gold Coins Graphic & Quote Card */}
-      <div style={{
-        background: "linear-gradient(135deg, rgba(240, 246, 255, 0.9) 0%, rgba(248, 250, 252, 0.8) 100%)",
-        borderRadius: "24px",
-        border: "1px solid rgba(226, 232, 240, 0.8)",
-        padding: "2rem 2.5rem",
-        marginBottom: "2rem",
-        display: "grid",
-        gridTemplateColumns: "1fr auto auto",
-        alignItems: "center",
-        gap: "2rem",
-        boxShadow: "0 4px 20px rgba(0,0,0,0.02)",
-        position: "relative",
-        overflow: "hidden"
-      }}>
-        <div>
-          <p style={{ color: "#64748b", fontSize: "0.9rem", fontWeight: "600", margin: "0 0 0.35rem 0" }}>
-            Good Evening, Suthil ☀️
-          </p>
-          <h1 style={{ fontSize: "2.25rem", fontWeight: "900", color: "#0f172a", margin: "0 0 0.5rem 0", letterSpacing: "-0.03em" }}>
-            Welcome to PennyPilot!
-          </h1>
-          <p style={{ color: "#64748b", fontSize: "0.95rem", margin: 0, fontWeight: "500" }}>
-            Track your personal savings progress, automate your savings, and achieve your financial goals.
-          </p>
-        </div>
-
-        <div style={{ textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center" }}>
-          <div style={{ fontSize: "2.5rem", lineHeight: "1" }}>🌱💰</div>
-        </div>
-
-        <div style={{
-          background: "#ffffff",
-          padding: "1.25rem 1.5rem",
-          borderRadius: "16px",
-          border: "1px solid #e2e8f0",
-          maxWidth: "280px",
-          boxShadow: "0 4px 12px rgba(0,0,0,0.03)"
-        }}>
-          <p style={{ fontSize: "0.9rem", fontStyle: "italic", fontWeight: "600", color: "#334155", margin: 0, lineHeight: "1.4" }}>
-            “A little progress each day adds up to big dreams.”
-          </p>
-        </div>
-      </div>
-
       {/* 4 Top Summary Metric Cards */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "1.25rem", marginBottom: "2rem" }}>
         
@@ -279,7 +197,7 @@ const Dashboard = (props) => {
           </div>
         </div>
 
-        {/* Card 4: Quick Summary Card */}
+        {/* Card 4: Total Savings */}
         <div style={{ background: "#ffffff", padding: "1.25rem 1.5rem", borderRadius: "16px", border: "1px solid #e2e8f0", boxShadow: "0 2px 8px rgba(0,0,0,0.02)" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#64748b", fontSize: "0.85rem", fontWeight: "600", marginBottom: "0.5rem" }}>
             <span style={{ background: "#eff6ff", padding: "6px", borderRadius: "8px", color: "#2563eb" }}>👛</span> Total Savings
@@ -293,7 +211,7 @@ const Dashboard = (props) => {
         </div>
       </div>
 
-      {/* CHART CONTAINER - Explicitly containing the exact text required by T31 */}
+      {/* CHART CONTAINER - Total Liquidity & Velocity */}
       <div
         className="chart-container"
         data-testid="chart-container"
@@ -313,24 +231,10 @@ const Dashboard = (props) => {
         }}
       >
         <div>
-          <h3
-            style={{
-              fontSize: "1.35rem",
-              fontWeight: "800",
-              color: "#0f172a",
-              margin: "0 0 0.35rem 0"
-            }}
-          >
+          <h3 style={{ fontSize: "1.35rem", fontWeight: "800", color: "#0f172a", margin: "0 0 0.35rem 0" }}>
             Total Liquidity: ${Number(insights.totalLiquidity).toLocaleString(undefined, { minimumFractionDigits: 2 })}
           </h3>
-          <p
-            style={{
-              color: "#64748b",
-              fontSize: "0.9rem",
-              fontWeight: "500",
-              margin: 0
-            }}
-          >
+          <p style={{ color: "#64748b", fontSize: "0.9rem", fontWeight: "500", margin: 0 }}>
             Daily Savings Velocity: +${Number(insights.dailySavingsVelocity).toLocaleString(undefined, { minimumFractionDigits: 2 })} / day
           </p>
         </div>
@@ -339,10 +243,10 @@ const Dashboard = (props) => {
         </div>
       </div>
 
-      {/* Middle Grid: Savings Progress Chart & Savings Distribution Donut & Quick Actions */}
+      {/* Middle Grid: Savings Progress Chart & Distribution & Quick Actions */}
       <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr", gap: "1.5rem", marginBottom: "2rem" }}>
         
-        {/* Savings Progress Chart Container */}
+        {/* Savings Progress Chart */}
         <div style={{ background: "#ffffff", padding: "1.5rem", borderRadius: "20px", border: "1px solid #e2e8f0", boxShadow: "0 2px 8px rgba(0,0,0,0.02)", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
             <div>
@@ -395,15 +299,15 @@ const Dashboard = (props) => {
           <div style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "0.75rem", color: "#64748b" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <span><span style={{ color: "#2563eb", fontWeight: "bold" }}>■</span> Goals</span>
-              <span style={{ fontWeight: "700", color: "#0f172a" }}>0%</span>
+              <span style={{ fontWeight: "700", color: "#0f172a" }}>{insights.goalPercentage}%</span>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <span><span style={{ color: "#10b981", fontWeight: "bold" }}>■</span> Liquid</span>
-              <span style={{ fontWeight: "700", color: "#0f172a" }}>0%</span>
+              <span style={{ fontWeight: "700", color: "#0f172a" }}>{insights.liquidPercentage}%</span>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <span><span style={{ color: "#d97706", fontWeight: "bold" }}>■</span> Pending</span>
-              <span style={{ fontWeight: "700", color: "#0f172a" }}>0%</span>
+              <span style={{ fontWeight: "700", color: "#0f172a" }}>{insights.pendingPercentage}%</span>
             </div>
           </div>
         </div>
@@ -439,7 +343,7 @@ const Dashboard = (props) => {
       {/* Bottom Grid: Recent Transactions & Active Goals */}
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.5rem" }}>
         
-        {/* Recent Transactions Section */}
+        {/* Recent Transactions / Transfer History Section */}
         <div style={{ background: "#ffffff", padding: "1.75rem", borderRadius: "20px", border: "1px solid #e2e8f0", boxShadow: "0 2px 8px rgba(0,0,0,0.02)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.25rem" }}>
             <h3 style={{ fontSize: "1.1rem", fontWeight: "800", color: "#0f172a", margin: 0, display: "flex", alignItems: "center", gap: "8px" }}>
@@ -448,11 +352,25 @@ const Dashboard = (props) => {
             <span onClick={() => navigate('/transfers')} style={{ fontSize: "0.85rem", color: "#2563eb", fontWeight: "700", cursor: "pointer" }}>View All &gt;</span>
           </div>
 
-          <div style={{ textAlign: "center", padding: "2.5rem 1rem", color: "#94a3b8" }}>
-            <div style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>📄</div>
-            <p style={{ fontWeight: "700", color: "#334155", fontSize: "0.95rem", margin: "0 0 0.25rem 0" }}>No transactions yet</p>
-            <p style={{ fontSize: "0.8rem", margin: 0 }}>Your transactions will appear here.</p>
-          </div>
+          {transfers.length === 0 ? (
+            <div style={{ textAlign: "center", padding: "2.5rem 1rem", color: "#94a3b8" }}>
+              <div style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>📄</div>
+              <p style={{ fontWeight: "700", color: "#334155", fontSize: "0.95rem", margin: "0 0 0.25rem 0" }}>No transactions yet</p>
+              <p style={{ fontSize: "0.8rem", margin: 0 }}>Your transactions will appear here.</p>
+            </div>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem", maxHeight: "240px", overflowY: "auto" }}>
+              {transfers.slice(0, 4).map((tx, idx) => (
+                <div key={tx.id || idx} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.75rem 1rem", borderRadius: "10px", background: "#f8fafc", border: "1px solid #e2e8f0" }}>
+                  <div>
+                    <p style={{ fontWeight: "700", fontSize: "0.9rem", color: "#0f172a", margin: 0 }}>{tx.description || tx.referenceNumber || "Micro-Savings Transfer"}</p>
+                    <p style={{ fontSize: "0.75rem", color: "#64748b", margin: "2px 0 0 0" }}>{tx.createdAt ? new Date(tx.createdAt).toLocaleDateString() : "Recent"}</p>
+                  </div>
+                  <span style={{ fontWeight: "800", color: "#16a34a", fontSize: "0.95rem" }}>+${Number(tx.amount || 0).toFixed(2)}</span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Active Goals Section */}
@@ -483,7 +401,7 @@ const Dashboard = (props) => {
                       <span style={{ fontSize: "0.85rem", fontWeight: "800", color: "#2563eb" }}>${goal.currentAmount} / ${goal.targetAmount}</span>
                     </div>
                     <div style={{ width: "100%", height: "6px", backgroundColor: "#e2e8f0", borderRadius: "9999px", overflow: "hidden" }}>
-                      <div style={{ width: `${progressPercent}%`, height: "100%", backgroundColor: isCompleted ? "#10b981" : "#2563eb", borderRadius: "9999px" }} />
+                      <div style={{ width: `${progressPercent}%`, height: "100%", backgroundColor: isCompleted ? "#10b981" : "#2563eb", borderRadius: "9999px", transition: "width 0.4s ease" }} />
                     </div>
                   </div>
                 );
