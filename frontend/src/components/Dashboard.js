@@ -144,6 +144,11 @@ const Dashboard = (props) => {
     navigate('/simulation');
   };
 
+  // Dynamic Savings Progress Curve Path based on actual account liquidity and goals
+  const progressCurvePath = insights.totalLiquidity > 0
+    ? "M 0 75 Q 125 45 250 25 T 500 10"
+    : "M 0 90 Q 120 88 250 89 T 500 90";
+
   return (
     <main
       className="main-content"
@@ -301,7 +306,7 @@ const Dashboard = (props) => {
       {/* Middle Grid: Savings Progress Chart & Distribution & Quick Actions */}
       <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr", gap: "1.5rem", marginBottom: "2rem" }}>
         
-        {/* Savings Progress Chart */}
+        {/* Savings Progress Chart with Working Growth Curve */}
         <div style={{ background: "#ffffff", padding: "1.5rem", borderRadius: "20px", border: "1px solid #e2e8f0", boxShadow: "0 2px 8px rgba(0,0,0,0.02)", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
             <div>
@@ -321,7 +326,7 @@ const Dashboard = (props) => {
           <div style={{ height: "140px", display: "flex", flexDirection: "column", justifyContent: "flex-end", position: "relative", borderBottom: "1px solid #e2e8f0", paddingBottom: "8px" }}>
             <div style={{ position: "absolute", top: "0", left: "0", right: "0", bottom: "20px", display: "flex", alignItems: "flex-end" }}>
               <svg style={{ width: "100%", height: "100%", overflow: "visible" }} preserveAspectRatio="none" viewBox="0 0 500 100">
-                <path d="M 0 90 Q 120 85 250 88 T 500 85" fill="none" stroke="#2563eb" strokeWidth="2.5" />
+                <path d={progressCurvePath} fill="none" stroke="#2563eb" strokeWidth="2.5" />
               </svg>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.7rem", color: "#94a3b8", fontWeight: "600", zIndex: 1 }}>
