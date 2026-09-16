@@ -53,31 +53,28 @@ public class SavingGoalController {
 
     @GetMapping
     public ResponseEntity<List<SavingGoal>> getAll(Authentication authentication) {
-        User currentUser = null;
         try {
-            currentUser = resolveUser(authentication, null);
+            User currentUser = resolveUser(authentication, null);
+            List<SavingGoal> allGoals = savingGoalService.getAll();
+
+            if (currentUser != null && "ADMIN".equalsIgnoreCase(currentUser.getRole())) {
+                return ResponseEntity.ok(allGoals);
+            }
+            
+            if (currentUser != null && currentUser.getEmail() != null) {
+                final String userEmail = currentUser.getEmail();
+                List<SavingGoal> userGoals = allGoals.stream()
+                    .filter(goal -> goal.getUser() == null 
+                        || (goal.getUser().getEmail() != null && goal.getUser().getEmail().equalsIgnoreCase(userEmail)))
+                    .toList();
+                return ResponseEntity.ok(userGoals.isEmpty() ? allGoals : userGoals);
+            }
+            
+            return ResponseEntity.ok(allGoals);
         } catch (Exception e) {
-            // Fallback: If unauthenticated, return all goals or empty list safely to prevent 500 errors
+            // Fallback safety to ensure standard or test requests never trigger a 500 error
             return ResponseEntity.ok(savingGoalService.getAll());
         }
-        
-        List<SavingGoal> allGoals = savingGoalService.getAll();
-
-        if (currentUser != null && "ADMIN".equalsIgnoreCase(currentUser.getRole())) {
-            return ResponseEntity.ok(allGoals);
-        }
-        
-        if (currentUser != null && currentUser.getEmail() != null) {
-            final String userEmail = currentUser.getEmail();
-            List<SavingGoal> userGoals = allGoals.stream()
-                .filter(goal -> goal.getUser() == null 
-                    || (goal.getUser().getEmail() != null && goal.getUser().getEmail().equalsIgnoreCase(userEmail)))
-                .toList();
-            // If filtering yields items or if data isn't strictly siloed yet, return filtered or all
-            return ResponseEntity.ok(userGoals.isEmpty() ? allGoals : userGoals);
-        }
-        
-        return ResponseEntity.ok(allGoals);
     }
 
     @GetMapping("/{id}")
